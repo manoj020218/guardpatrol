@@ -9,7 +9,9 @@
 
 - Billing platform (`D:\IOT Device\Billing at IOT soft`, branch `feature/guardpatrol-bridge`): `/api/guardpatrol/signup`, `/api/guardpatrol/usage`, `/superadmin/guardpatrol/*` — tested, plus a live run against this API (signup → agency created, extend / suspend / unsuspend / activate reach the agency)
 
-**Next action:** M2 — sites (minimal, pulled from M3 for geofence), device binding, face enrolment + approval, duty check-in/out, mobile app skeleton.
+- M2 API (commit 2aae317): sites + emergency numbers, agency settings, one phone per guard, face enrolment + approval (AES-GCM), duty check-in/out with GPS + face rules and offline flags, supervisor manual check-in — 38 server tests pass
+
+**Next action:** M2 web screens (Sites, Guards face approval / allow new phone / assign site, Settings, Attendance today), then the mobile app skeleton (Capacitor 7: login + phone id, bootstrap, face enrol, check-in/out, offline queue), then shifts + attendance rules + payroll Excel.
 **Waiting on owner:** Hindi check (HINDI_STRINGS.md); paid-plan limits; merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally

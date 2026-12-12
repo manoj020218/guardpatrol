@@ -24,11 +24,16 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] deploy: VPS (owner confirms) — nginx `guardpatrol.iotsoft.in`, PM2 API, Mongo db `guardpatrol`, env secrets
 
 ## M2 Guards and attendance
-- [ ] guards: Excel import; device binding + first-login OTP on new phone (WhatsApp) — moved from M1
+- [x] API: one phone per guard (first PIN login binds; admin "allow new phone") — OTP on new phone waits for the WhatsApp provider
+- [x] API: sites (minimal, pulled from M3: geofence, accuracy, emergency numbers), agency settings
+- [x] API: face enrol (1–3 captures, encrypted) → admin approve / redo; template only to the bound phone
+- [x] API: duty check-in/out (face score + GPS rules, offline replay flags), supervisor manual check-in/out
+- [ ] web: Sites page (map pin, radius, emergency editor), Guards face column + approval card + allow new phone + assign site, Settings (default numbers, face threshold), Attendance today
+- [ ] guards: Excel import
 - [x] guards create / disable / reset PIN + limits (done in M1)
 - [ ] mobile app skeleton (Capacitor 7), login, i18n, offline store
-- [ ] face enrol (cap-face-liveness) + approval + encrypted template
-- [ ] check-in/out face + GPS + manual fallback
+- [ ] mobile: face enrol screen with cap-face-liveness (+ plugin change: return a small JPEG thumbnail)
+- [ ] mobile: check-in/out face + GPS, offline queue (EdgeFolio offlineQueue pattern)
 - [ ] shifts, assignments, attendance rules, monthly grid, corrections, payroll Excel
 
 ## M3 Core patrol
