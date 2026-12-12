@@ -8,7 +8,7 @@ import { logger } from '../config/logger'
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof AppError) {
     if (err.statusCode >= 500) logger.error({ err, path: req.path }, err.message)
-    res.status(err.statusCode).json({ ok: false, code: err.code, message: err.statusCode >= 500 ? 'Server error' : err.message })
+    res.status(err.statusCode).json({ ok: false, code: err.code, message: err.statusCode >= 500 ? 'Server error' : err.message, ...(err.details && err.statusCode < 500 ? { details: err.details } : {}) })
     return
   }
   if (err instanceof ZodError) {

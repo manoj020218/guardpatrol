@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit'
 import { z } from 'zod'
 import { User } from '../models/User'
 import { Tenant } from '../models/Tenant'
+import { Device } from '../models/Device'
 import { runUnscoped, runWithTenant } from '../db/tenantContext'
 import { authenticate } from '../middleware/auth'
 import { validateBody } from '../middleware/validate'
@@ -22,13 +23,14 @@ const loginBody = z.object({
   login: z.string().trim().min(3).max(120),
   password: z.string().min(1).max(200).optional(),
   pin: z.string().regex(/^\d{4,6}$/).optional(),
-  deviceUid: z.string().trim().max(120).optional(),
+  deviceUid: z.string().trim().min(8).max(120).optional(),
+  deviceModel: z.string().trim().max(120).optional(),
 }).refine((b) => b.password || b.pin, { message: 'Password or PIN required' })
 
 const FAIL = () => AppError.unauthorized('Wrong login or password', 'LOGIN_FAILED')
 
 authRouter.post('/login', loginLimiter, validateBody(loginBody), asyncHandler(async (req, res) => {
-  const { login, password, pin, deviceUid } = req.body as z.infer<typeof loginBody>
+  const { login, password, pin, deviceUid, deviceModel } = req.body as z.infer<typeof loginBody>
   const filter = login.includes('@') ? { email: login.toLowerCase() } : isPhone(login) ? { phone: normalizePhone(login) } : null
   if (!filter) throw FAIL()
   const user = await runUnscoped(() => User.findOne(filter).select('+passwordHash +pinHash'))
@@ -38,6 +40,20 @@ authRouter.post('/login', loginLimiter, validateBody(loginBody), asyncHandler(as
   if (!ok) {
     await runWithTenant(tenantId, () => audit(req, { tenantId, action: 'auth.login_failed', targetType: 'user', targetId: String(user._id), actorLabel: login }))
     throw FAIL()
+  }
+  if (user.role === 'guard') {
+    // One phone per guard (spec B3): first PIN login binds it, any other phone is refused until an admin allows a new one.
+    if (!deviceUid) throw AppError.badRequest('Use the Guard Patrol phone app', 'DEVICE_REQUIRED')
+    await runWithTenant(tenantId, async () => {
+      const bound = await Device.findOne({ userId: user._id, active: true }).lean()
+      if (!bound) {
+        await Device.create({ userId: user._id, deviceUid, model: deviceModel })
+        await audit(req, { tenantId, action: 'device.bound', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel } })
+      } else if (bound.deviceUid !== deviceUid) {
+        await audit(req, { tenantId, action: 'device.refused', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel } })
+        throw AppError.forbidden('This phone is not registered for you. Ask your supervisor to allow a new phone.', 'DEVICE_NOT_ALLOWED')
+      }
+    })
   }
   const refreshToken = await openSession(tenantId, String(user._id), deviceUid, req.headers['user-agent'])
   const tenant = await Tenant.findById(tenantId, { name: 1 }).lean()

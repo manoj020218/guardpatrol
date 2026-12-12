@@ -32,7 +32,7 @@ describe('cross-tenant isolation (spec A1)', () => {
     const a = await newAgency()
     const phone = nextPhone()
     await request(app).post('/api/users').set(a.auth).send({ role: 'guard', name: 'Guard G', phone, pin: '3333' })
-    const g = await request(app).post('/api/auth/login').send({ login: phone, pin: '3333' })
+    const g = await request(app).post('/api/auth/login').send({ login: phone, pin: '3333', deviceUid: 'test-phone-0003' })
     const r = await request(app).get('/api/users').set({ Authorization: `Bearer ${g.body.accessToken}` })
     expect(r.status).toBe(403)
   })

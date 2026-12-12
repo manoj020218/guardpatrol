@@ -9,6 +9,7 @@ const schema = z.object({
   JWT_ACCESS_TTL: z.string().default('15m'),
   REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(30),
   BRIDGE_SECRET: z.string().min(24, 'BRIDGE_SECRET must be at least 24 characters'),
+  FACE_KEY: z.string().refine((s) => Buffer.from(s, 'base64').length === 32, 'FACE_KEY must be 32 random bytes, base64'),
   BILLING_BASE: z.string().url().default('https://iotsoft.in'),
   APP_LOGIN_URL: z.string().url().default('https://guardpatrol.iotsoft.in/app'),
   CORS_ORIGINS: z.string().default(''),

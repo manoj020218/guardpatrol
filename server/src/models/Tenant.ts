@@ -1,5 +1,5 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose'
-import { GRACE_DAYS } from '@jgp/shared'
+import { DEFAULT_FACE_THRESHOLD, GRACE_DAYS } from '@jgp/shared'
 
 /** One security agency. Not tenant-scoped itself (it IS the tenant). */
 const emergencySchema = new Schema({ label: { type: String, required: true, trim: true, maxlength: 60 }, number: { type: String, required: true, trim: true, maxlength: 20 }, onSos: { type: Boolean, default: true } }, { _id: false })
@@ -28,7 +28,8 @@ const tenantSchema = new Schema(
     branding: { logoUrl: String, color: String, reportHeader: String, contactLine: String },
     defaultEmergency: { type: [emergencySchema], default: [] },
     settings: {
-      faceThreshold: { type: Number, default: 80 },
+      faceThreshold: { type: Number, default: DEFAULT_FACE_THRESHOLD, min: 40, max: 95 },
+      keepFacePhotos: { type: Boolean, default: false },
       randomFaceRate: { type: Number, default: 0.25 },
       offlineLoginHours: { type: Number, default: 72 },
       sosAdminAfterSec: { type: Number, default: 120 },
@@ -39,6 +40,17 @@ const tenantSchema = new Schema(
   },
   { timestamps: true },
 )
+
+/** Settings with defaults filled in (older documents may lack some). */
+export function settingsOf(t: { settings?: Partial<Record<string, unknown>> | null } | null | undefined) {
+  const s = (t?.settings ?? {}) as Record<string, any>
+  return {
+    faceThreshold: (s.faceThreshold as number) ?? DEFAULT_FACE_THRESHOLD,
+    randomFaceRate: (s.randomFaceRate as number) ?? 0.25,
+    offlineLoginHours: (s.offlineLoginHours as number) ?? 72,
+    keepFacePhotos: Boolean(s.keepFacePhotos),
+  }
+}
 
 export type TenantShape = InferSchemaType<typeof tenantSchema>
 export type TenantDoc = HydratedDocument<TenantShape>

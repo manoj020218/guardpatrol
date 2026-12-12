@@ -1,6 +1,6 @@
 /** Operational error with an HTTP status and a stable machine code for the apps. */
 export class AppError extends Error {
-  constructor(public statusCode: number, public code: string, message: string) {
+  constructor(public statusCode: number, public code: string, message: string, public details?: Record<string, unknown>) {
     super(message)
   }
   static badRequest(message = 'Bad request', code = 'BAD_REQUEST') { return new AppError(400, code, message) }

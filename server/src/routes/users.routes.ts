@@ -2,7 +2,9 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { Types } from 'mongoose'
 import { User } from '../models/User'
-import { Tenant } from '../models/Tenant'
+import { Tenant, settingsOf } from '../models/Tenant'
+import { Device } from '../models/Device'
+import { FaceTemplate } from '../models/FaceTemplate'
 import { authenticate, requirePermission } from '../middleware/auth'
 import { requireWritableSubscription } from '../middleware/subscriptionGate'
 import { validateBody } from '../middleware/validate'
@@ -41,7 +43,59 @@ const view = (u: { _id: unknown; role: string; name: string; email?: string | nu
 usersRouter.get('/', asyncHandler(async (req, res) => {
   const role = typeof req.query.role === 'string' ? req.query.role : undefined
   const users = await User.find(role ? { role } : {}).sort({ role: 1, name: 1 }).limit(2000).lean()
-  res.json({ ok: true, users: users.map(view) })
+  const guardIds = users.filter((u) => u.role === 'guard').map((u) => u._id)
+  const [faces, devices] = guardIds.length
+    ? await Promise.all([
+        FaceTemplate.find({ userId: { $in: guardIds } }, { userId: 1, state: 1, enrolledAt: 1, enrolledByName: 1, liveness: 1 }).lean(),
+        Device.find({ userId: { $in: guardIds }, active: true }, { userId: 1, model: 1, boundAt: 1 }).lean(),
+      ])
+    : [[], []]
+  const faceBy = new Map(faces.map((f) => [String(f.userId), f]))
+  const devBy = new Map(devices.map((d) => [String(d.userId), d]))
+  res.json({
+    ok: true,
+    users: users.map((u) => {
+      if (u.role !== 'guard') return view(u)
+      const f = faceBy.get(String(u._id))
+      const d = devBy.get(String(u._id))
+      return { ...view(u), face: f ? { state: f.state, enrolledAt: f.enrolledAt, enrolledByName: f.enrolledByName ?? null, liveness: f.liveness } : { state: 'none' }, device: d ? { model: d.model ?? null, boundAt: d.boundAt } : null }
+    }),
+  })
+}))
+
+/** Thumbnails of a pending enrolment, for the approval card. */
+usersRouter.get('/:id/face', asyncHandler(async (req, res) => {
+  const f = await FaceTemplate.findOne({ userId: req.params.id }).select('+thumbs').lean()
+  if (!f) throw AppError.notFound('Face enrolment')
+  res.set('Cache-Control', 'no-store')
+  res.json({ ok: true, face: { state: f.state, liveness: f.liveness, captures: f.captures, enrolledAt: f.enrolledAt, enrolledByName: f.enrolledByName ?? null, rejectReason: f.rejectReason ?? null, thumbs: f.thumbs ?? [] } })
+}))
+
+const decideBody = z.object({ decision: z.enum(['approve', 'redo']), reason: z.string().trim().max(200).optional() }).strict()
+
+/** Approve, or ask the guard to enrol again (spec C1). Thumbnails are dropped unless the agency keeps photos. */
+usersRouter.post('/:id/face', validateBody(decideBody), asyncHandler(async (req, res) => {
+  const b = req.body as z.infer<typeof decideBody>
+  const f = await FaceTemplate.findOne({ userId: req.params.id })
+  if (!f) throw AppError.notFound('Face enrolment')
+  if (f.state !== 'pending') throw AppError.conflict('This enrolment was already decided', 'ALREADY_DECIDED')
+  const t = await Tenant.findById(req.user!.tenantId, { settings: 1 }).lean()
+  f.state = b.decision === 'approve' ? 'approved' : 'rejected'
+  f.decidedBy = new Types.ObjectId(req.user!.id) as never
+  f.decidedAt = new Date()
+  f.rejectReason = b.decision === 'redo' ? (b.reason || 'Please enrol again') : undefined
+  if (!(b.decision === 'approve' && settingsOf(t).keepFacePhotos)) f.set('thumbs', undefined)
+  await f.save()
+  await audit(req, { tenantId: req.user!.tenantId, action: b.decision === 'approve' ? 'face.approved' : 'face.redo', targetType: 'user', targetId: String(req.params.id), meta: { reason: b.reason } })
+  res.json({ ok: true, face: { state: f.state } })
+}))
+
+/** "Allow a new phone": releases the bound phone; the guard's next PIN login binds the new one. */
+usersRouter.post('/:id/device/release', asyncHandler(async (req, res) => {
+  const d = await Device.findOneAndUpdate({ userId: req.params.id, active: true }, { $set: { active: false, revokedAt: new Date(), revokedBy: req.user!.id } })
+  if (!d) throw AppError.notFound('Bound phone')
+  await audit(req, { tenantId: req.user!.tenantId, action: 'device.released', targetType: 'user', targetId: String(req.params.id), meta: { deviceUid: d.deviceUid } })
+  res.json({ ok: true })
 }))
 
 usersRouter.post('/', validateBody(createBody), asyncHandler(async (req, res) => {

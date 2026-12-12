@@ -6,6 +6,10 @@ import { authRouter } from './routes/auth.routes'
 import { bridgeRouter } from './routes/bridge.routes'
 import { subscriptionRouter } from './routes/subscription.routes'
 import { usersRouter } from './routes/users.routes'
+import { sitesRouter } from './routes/sites.routes'
+import { tenantRouter } from './routes/tenant.routes'
+import { mobileRouter } from './routes/mobile.routes'
+import { attendanceRouter } from './routes/attendance.routes'
 import { errorHandler, notFound } from './middleware/errorHandler'
 
 export function createApp() {
@@ -22,6 +26,11 @@ export function createApp() {
   app.use('/api/bridge', bridgeRouter)
   app.use('/api/subscription', subscriptionRouter)
   app.use('/api/users', usersRouter)
+  app.use('/api/sites', sitesRouter)
+  app.use('/api/tenant', tenantRouter)
+  // Duty paths: never behind the subscription gate.
+  app.use('/api/mobile', mobileRouter)
+  app.use('/api/attendance', attendanceRouter)
 
   app.use('/api', notFound)
   app.use(errorHandler)
