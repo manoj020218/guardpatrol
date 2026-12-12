@@ -1,0 +1,947 @@
+# MASTER DEVELOPMENT PROMPT — JENIX GUARD PATROL
+
+## 1. Project objective
+
+Develop a production-ready, commercially sellable Guard Patrolling and Security Workforce Management System under the Jenix brand by IOTSoft.in.
+
+Product name: **Jenix Guard Patrol**
+
+Tagline: Every Guard. Every Round. Every Checkpoint. Verified.
+
+The product must be suitable for:
+
+- Security agencies
+- Factories and warehouses
+- Residential societies
+- Hospitals
+- Schools and universities
+- Commercial buildings
+- Construction sites
+- Hotels
+- Solar power plants
+
+The primary objective is to eliminate the need for expensive dedicated guard tour hardware by using Android smartphones, face recognition, QR codes and GPS verification.
+
+Design the product as a multi-tenant, subscription-based commercial platform.
+
+Prioritize reliability, low operating cost, data security, simplicity, scalability and ease of deployment.
+
+## 2. Mandatory development and token optimization rules
+
+Follow these instructions throughout development:
+
+1. Inspect the existing repository once and identify reusable components.
+2. Do not repeatedly scan the entire repository.
+3. Do not rewrite working code unnecessarily.
+4. Reuse existing libraries, components, APIs and database structures wherever suitable.
+5. If an existing EdgeFolio face recognition or attendance implementation is available and authorized for reuse, reuse its tested components.
+6. Do not introduce unnecessary dependencies or overengineer the architecture.
+7. Read only files relevant to the current task.
+8. Use targeted searches instead of loading large files or directories into context.
+9. Apply incremental code patches instead of regenerating entire files.
+10. Do not repeatedly explain completed work.
+11. Keep terminal output, logs and responses concise.
+12. Complete development independently without repeatedly requesting approval for routine technical decisions.
+13. Ask questions only when a decision is genuinely blocking, requires credentials, or involves an irreversible action.
+14. Never claim that an untested feature is working.
+15. Do not stop after creating a development plan. Implement and test the features.
+16. Avoid placeholder functionality in production features.
+17. Never hardcode credentials, API keys, tenant IDs or production URLs.
+
+### Persistent development memory
+
+Create and maintain the following files:
+
+- `AGENTS.md` — Permanent development instructions.
+- `PROJECT_SPEC.md` — Functional requirements and acceptance criteria.
+- `ARCHITECTURE.md` — Architecture, database relationships, APIs and important decisions.
+- `TASKS.md` — Pending, ongoing and completed tasks.
+- `PROGRESS.md` — Current milestone, last completed task, next task and known issues.
+- `TEST_STATUS.md` — Test results and unresolved failures.
+
+Keep these files concise. Do not duplicate information between them.
+
+Update `PROGRESS.md` after each completed milestone.
+
+When a new session begins, read these files first and inspect only the source files needed for the next pending task.
+
+Treat these files as persistent project memory instead of relying on conversation history.
+
+If context becomes limited, record the current state and exact next action before ending the session.
+
+## 3. System architecture
+
+Develop three primary interfaces:
+
+### A. Android application
+
+Role-based access for:
+
+- Security guards
+- Supervisors
+- Site managers
+
+### B. Web administration dashboard
+
+For:
+
+- Jenix Super Admin
+- Security agency administrators
+- Supervisors
+- HR and operations managers
+
+### C. Client dashboard
+
+For customers who have hired security agencies.
+
+Clients must be able to monitor only their authorized premises, guards, patrols and reports.
+
+Use the existing technology stack if suitable.
+
+For a new project, prefer:
+
+- Android: React Native with native Kotlin modules where required
+- Backend: Node.js or another suitable existing backend
+- Database: PostgreSQL
+- Local mobile database: SQLite
+- Web dashboard: React
+- Notifications: Firebase Cloud Messaging
+- Maps: OpenStreetMap-compatible or configurable map provider
+
+Avoid paid third-party services where reliable, economical alternatives exist.
+
+Use a modular monolithic backend initially. Do not introduce unnecessary microservices.
+
+## 4. User roles and permissions
+
+Implement role-based access control.
+
+### Super Admin — Jenix
+
+- Create and manage security agencies.
+- Manage subscription plans.
+- Activate and deactivate accounts.
+- Monitor license utilization.
+- Manage trials and renewals.
+- Configure feature availability.
+- Monitor system health.
+- View usage statistics.
+- Manage payment records.
+- Provide controlled, audited customer support access.
+
+### Security Agency Admin
+
+- Create clients and sites.
+- Register guards and supervisors.
+- Assign guards to sites.
+- Create shifts and patrol schedules.
+- Generate QR checkpoints.
+- Monitor attendance and patrol activity.
+- Manage incidents and alerts.
+- Export reports.
+- Configure agency branding.
+
+### Supervisor
+
+- Monitor assigned guards and sites.
+- Manage shift assignments.
+- Receive missed patrol alerts.
+- Verify incidents.
+- Acknowledge SOS alerts.
+- Approve attendance corrections.
+- Manage guard replacements.
+- Monitor guard availability.
+
+### Client
+
+- View authorized sites only.
+- View deployed guards.
+- View attendance and patrol completion.
+- View incidents and resolutions.
+- Receive security alerts.
+- Download site-specific reports.
+
+### Guard
+
+- Secure account login.
+- Face-based duty check-in/check-out.
+- View assigned shifts and patrols.
+- Scan checkpoints.
+- Report incidents.
+- Trigger SOS.
+- Complete duty handover.
+- View personal duty history.
+
+Enforce tenant isolation and authorization at backend level, not only in the user interface.
+
+## 5. Guard registration and face recognition
+
+Implement:
+
+- Guard employee ID.
+- Name and mobile number.
+- Profile photograph.
+- Face enrollment.
+- Assigned agency, site and supervisor.
+- Emergency contact.
+- Employment status.
+- Optional identification documents.
+
+Face recognition requirements:
+
+- Face enrollment with authorized administrator approval.
+- One-to-one face matching against the assigned guard.
+- Liveness detection.
+- Blink detection combined with additional anti-spoofing checks.
+- Detection of multiple faces.
+- Configurable face matching threshold.
+- Live camera capture only.
+- Face-based shift check-in and check-out.
+- Random face verification during patrol.
+- Face enrollment reset with admin authorization.
+- Offline face verification where technically supported.
+
+Prefer on-device face matching to reduce server costs and protect biometric information.
+
+Do not treat simple blink detection as complete spoof protection.
+
+Provide a supervised manual verification process when face verification fails, with reason and audit trail.
+
+## 6. Site and GPS geofencing management
+
+Allow each security agency to manage multiple clients and multiple sites.
+
+Each site must support:
+
+- Site name.
+- Address.
+- GPS coordinates.
+- Geofence radius.
+- Site manager.
+- Assigned supervisors.
+- Assigned guards.
+- Shift timings.
+- Multiple patrol routes.
+- Multiple checkpoints.
+- Emergency contact numbers.
+
+Support separate GPS tolerance for attendance and individual checkpoints.
+
+Provide map-based location selection.
+
+Check GPS accuracy before accepting location verification.
+
+Poor GPS accuracy must be distinguishable from an actual out-of-range violation.
+
+Support authorized exceptions for indoor and basement checkpoints.
+
+## 7. QR checkpoint management
+
+Allow administrators to create unlimited checkpoints subject to subscription limits.
+
+Each checkpoint must contain:
+
+- Unique checkpoint ID.
+- Site ID.
+- Checkpoint name.
+- GPS latitude and longitude.
+- Allowed GPS radius.
+- Description.
+- Reference photograph.
+- Active/inactive status.
+- Optional verification instructions.
+
+Checkpoint functionality:
+
+- Generate unique, non-guessable QR codes.
+- Download individual QR codes.
+- Bulk QR code generation.
+- Printable checkpoint labels in PDF.
+- Agency or Jenix branding.
+- Replace damaged QR codes.
+- Revoke compromised QR codes.
+- Preserve historical records after replacement.
+
+QR codes must not contain sensitive employee or client information.
+
+Design the checkpoint verification engine so that NFC and BLE verification can be added later without restructuring the complete application.
+
+## 8. Patrol route and scheduling engine
+
+Implement professional patrol scheduling.
+
+Administrators must be able to:
+
+- Create multiple patrol routes per site.
+- Assign checkpoints to routes.
+- Specify mandatory checkpoints.
+- Enable fixed sequence or flexible sequence scanning.
+- Assign routes to individual guards or shifts.
+- Configure patrol start and end times.
+- Configure repeating patrol intervals.
+- Set grace periods.
+- Configure minimum and maximum round duration.
+- Schedule random patrols.
+- Define critical checkpoints.
+- Allow authorized reassignment of patrols.
+
+Support:
+
+- Hourly patrols.
+- Custom interval patrols.
+- Day and night shifts.
+- Overnight shifts crossing midnight.
+- Multiple guards per site.
+- Guard replacements.
+- Weekly and date-specific schedules.
+
+Patrol statuses:
+
+- Scheduled
+- In progress
+- Completed
+- Partially completed
+- Late
+- Missed
+- Cancelled
+- Under verification
+
+Prevent duplicate patrol completion and correctly handle overnight shifts and timezone differences.
+
+## 9. Guard patrol execution
+
+Guard workflow:
+
+1. Login to the application.
+2. Complete face and GPS-based duty check-in.
+3. View assigned patrol schedule.
+4. Receive patrol reminder.
+5. Start assigned patrol.
+6. Visit physical checkpoint.
+7. Scan QR code through live camera.
+8. Capture GPS coordinates and accuracy.
+9. Perform configured verification.
+10. Save checkpoint event.
+11. Proceed to next checkpoint.
+12. Complete patrol.
+13. Submit incident report if required.
+14. Perform duty handover.
+15. Complete face-based duty check-out.
+
+For every checkpoint scan, record:
+
+- Guard ID.
+- Tenant ID.
+- Site ID.
+- Route ID.
+- Patrol instance ID.
+- Checkpoint ID.
+- Device identifier.
+- GPS coordinates.
+- GPS accuracy.
+- Distance from registered checkpoint.
+- Device timestamp.
+- Server receipt timestamp.
+- Verification result.
+- Face verification result, if required.
+- Offline/online status.
+- Suspicious activity flags.
+
+Use unique event IDs and idempotent synchronization to prevent duplicate records.
+
+## 10. Anti-cheating and anti-fraud mechanisms
+
+Implement practical fraud detection without claiming that QR or GPS verification is impossible to bypass.
+
+Required protections:
+
+- Disable QR scanning from gallery.
+- Use live camera scanning.
+- GPS proximity verification.
+- Android mock location checks.
+- Device integrity checks where available.
+- Suspicious device change detection.
+- Configurable device binding.
+- Multiple device login detection.
+- Duplicate checkpoint detection.
+- Invalid QR code detection.
+- Cross-site QR scanning detection.
+- Suspiciously fast checkpoint completion.
+- Impossible travel speed detection.
+- Device time manipulation detection.
+- Random face verification.
+- Optional live checkpoint photograph.
+- Unauthorized checkpoint sequence detection.
+- Audit trail for administrative corrections.
+
+Generate suspicious activity alerts with reason codes.
+
+Do not automatically accuse a guard of fraud based solely on weak GPS accuracy or one suspicious signal.
+
+Support supervisor review and documented resolution.
+
+## 11. Offline operation
+
+Offline operation is mandatory.
+
+Many factories, basements, warehouses and remote sites have poor internet connectivity.
+
+The application must support:
+
+- Previously authenticated guard access.
+- Cached assigned shifts and routes.
+- Cached authorized checkpoints.
+- Offline QR scanning.
+- GPS verification without mobile internet.
+- Offline face verification where supported.
+- Local attendance storage.
+- Local incident storage.
+- Pending synchronization queue.
+- Automatic synchronization after internet restoration.
+- Retry handling.
+- Duplicate prevention.
+- Visible pending sync count.
+
+Encrypt sensitive locally stored data.
+
+Clearly distinguish offline events from server-verified online events.
+
+Do not display an offline SOS as successfully delivered until delivery is confirmed.
+
+Handle expired offline authorization and revoked accounts according to a configurable security policy.
+
+## 12. Attendance and shift management
+
+Implement:
+
+- Face-based check-in/check-out.
+- GPS-based attendance.
+- Shift assignment.
+- Rotational shifts.
+- Night shifts.
+- Multiple shifts.
+- Late arrival.
+- Early departure.
+- Overtime calculation.
+- Absence marking.
+- Weekly off.
+- Leave records.
+- Guard replacement.
+- Attendance correction requests.
+- Supervisor approval.
+- Duty handover register.
+- Monthly attendance summary.
+- Excel export for payroll integration.
+
+Keep full payroll processing modular and optional.
+
+Support future integration with EdgeFolio payroll software.
+
+## 13. Incident reporting
+
+Allow guards to report incidents during duty.
+
+Incident categories:
+
+- Unauthorized entry
+- Fire
+- Theft
+- Water leakage
+- Electrical fault
+- Suspicious activity
+- Equipment damage
+- Medical emergency
+- Open door
+- Property damage
+- Other
+
+Each incident should support:
+
+- Description.
+- Multiple photographs.
+- Optional voice note.
+- GPS location.
+- Guard details.
+- Site and checkpoint details.
+- Timestamp.
+- Severity level.
+- Supervisor assignment.
+- Corrective action.
+- Resolution notes.
+- Resolution timestamp.
+
+Incident lifecycle:
+
+Open ? Acknowledged ? Under Investigation ? Resolved ? Closed.
+
+Maintain a complete incident history.
+
+## 14. SOS emergency system
+
+Provide a prominently accessible SOS button.
+
+On activation:
+
+- Capture guard identity.
+- Capture current or last known GPS location.
+- Capture timestamp.
+- Send alert to assigned supervisor.
+- Notify configured agency administrators.
+- Notify client if authorized and configured.
+- Display emergency contact calling options.
+- Track acknowledgement.
+- Escalate unacknowledged alerts after configurable intervals.
+
+Show whether an SOS is pending, delivered, acknowledged or resolved.
+
+Provide direct emergency calling fallback when internet is unavailable.
+
+The application must not claim to replace official emergency services.
+
+## 15. Notifications and escalation engine
+
+Implement configurable alerts for:
+
+- Upcoming patrol.
+- Patrol started late.
+- Missed patrol.
+- Missed checkpoint.
+- Incomplete patrol.
+- Guard absent.
+- Late attendance.
+- Early departure.
+- Suspicious GPS.
+- Failed face verification.
+- Incident reported.
+- SOS activated.
+- SOS not acknowledged.
+- Device offline.
+- Pending synchronization.
+- Subscription expiry.
+
+Support push notifications, in-app notifications and configurable email notifications.
+
+Keep SMS and WhatsApp integrations optional because they introduce recurring costs.
+
+Generate automatic escalation when critical alerts remain unacknowledged.
+
+Prevent repeated duplicate notifications.
+
+## 16. Live monitoring dashboard
+
+Provide a professional dashboard showing:
+
+- Total guards.
+- Guards currently on duty.
+- Guards absent.
+- Total active sites.
+- Scheduled patrols.
+- Completed patrols.
+- Missed patrols.
+- Patrol completion percentage.
+- Pending incidents.
+- Active SOS alerts.
+- Suspicious activities.
+- Offline devices.
+- Last synchronization status.
+
+Allow filtering by:
+
+- Agency
+- Client
+- Site
+- Supervisor
+- Guard
+- Date range
+- Shift
+- Patrol status
+
+Provide optional map-based monitoring showing the last verified guard location and its timestamp.
+
+Continuous GPS tracking must be configurable, limited to authorized duty hours and disabled by default.
+
+Optimize battery and mobile data consumption.
+
+## 17. Reports and analytics
+
+Generate professional reports for security agencies and their clients.
+
+Required reports:
+
+- Daily guard attendance.
+- Monthly attendance.
+- Guard duty hours.
+- Overtime report.
+- Site-wise patrol report.
+- Guard-wise patrol report.
+- Checkpoint-wise report.
+- Missed checkpoint report.
+- Missed patrol report.
+- Incident report.
+- SOS history.
+- Suspicious activity report.
+- GPS verification report.
+- Supervisor performance.
+- Client security compliance.
+- Duty handover report.
+
+Support:
+
+- PDF export.
+- Excel export.
+- CSV export.
+- Date range selection.
+- Agency logo.
+- Client information.
+- Report generation timestamp.
+- Configurable report headers.
+- Scheduled report delivery.
+
+Clearly distinguish verified events, exceptions, pending synchronization and unverified records.
+
+## 18. Subscription and commercial management
+
+Build the system as a multi-tenant SaaS product.
+
+Support configurable subscription models:
+
+- Per guard per month.
+- Per guard per year.
+- Per site.
+- Fixed enterprise package.
+- Free trial.
+- Custom agency pricing.
+
+Do not hardcode commercial pricing.
+
+Subscription management:
+
+- Maximum active guards.
+- Maximum sites.
+- Maximum administrators.
+- Feature restrictions.
+- Trial period.
+- Subscription expiry.
+- Renewal reminders.
+- License utilization.
+- Grace period.
+- Manual payment approval.
+- Invoice generation.
+- GST information.
+- Payment gateway integration provision.
+
+Allow critical SOS functionality and authorized historical data access according to a defined expiry policy.
+
+Never delete customer data automatically because of subscription expiry.
+
+## 19. Branding and white-label support
+
+Default branding:
+
+- Jenix Guard Patrol
+- Developed by IOTSoft.in
+
+Allow configurable:
+
+- Security agency logo.
+- Agency name.
+- Dashboard theme.
+- Report header.
+- Agency contact information.
+- Client logo.
+- Optional white-label subscription.
+
+Keep branding separate from business logic.
+
+## 20. User interface requirements
+
+The guard application must be extremely simple because many security guards may have limited technical knowledge.
+
+Requirements:
+
+- Large buttons.
+- Minimum text.
+- Clear icons.
+- English and Hindi initially.
+- Architecture for additional regional languages.
+- Dark and light mode.
+- Clear patrol countdown.
+- Large QR scan button.
+- Easy incident reporting.
+- Voice instructions where useful.
+- Clear GPS and internet status.
+- Clear success and failure indicators.
+- Low-end Android phone compatibility.
+- Minimal battery consumption.
+- Minimal mobile data consumption.
+
+Guard home screen should primarily contain:
+
+- Current duty status.
+- Next patrol time.
+- Start patrol / Scan checkpoint.
+- Patrol progress.
+- Report incident.
+- SOS.
+- Duty check-out.
+
+Do not clutter the guard interface with administrative functionality.
+
+## 21. Security and privacy
+
+Implement:
+
+- Secure authentication and session management.
+- Role-based access control.
+- Strict tenant data isolation.
+- Password hashing.
+- HTTPS communication.
+- Encrypted biometric templates.
+- Encrypted sensitive local data.
+- Secure file storage.
+- API rate limiting.
+- Input validation.
+- Secure upload validation.
+- Database backup and recovery.
+- Audit logs.
+- Data retention settings.
+- Authorized data export and deletion workflows.
+- Device session revocation.
+- Administrative access logging.
+
+Never expose face templates through ordinary APIs.
+
+Do not retain unnecessary raw face photographs.
+
+Restrict location monitoring to legitimate duty-related purposes.
+
+Provide employee privacy notices and configurable data retention policies consistent with applicable Indian data protection requirements.
+
+Implement documented recovery procedures for server failure and accidental data loss.
+
+## 22. Database design
+
+Design normalized relational database tables for:
+
+- Tenants
+- Users
+- Roles
+- Permissions
+- Clients
+- Sites
+- Guards
+- Supervisors
+- Face templates
+- Registered devices
+- Shifts
+- Shift assignments
+- Attendance
+- Checkpoints
+- Patrol routes
+- Route checkpoints
+- Patrol schedules
+- Patrol instances
+- Checkpoint events
+- Incidents
+- SOS events
+- Notifications
+- Escalation rules
+- Subscriptions
+- Subscription plans
+- Payments
+- Audit logs
+- Duty handovers
+- Synchronization events
+
+Modify this list where appropriate to avoid unnecessary duplication.
+
+Use proper foreign keys, indexes, unique constraints and tenant isolation.
+
+Use database migrations instead of manual production schema changes.
+
+Store timestamps consistently and render them in the configured site timezone.
+
+## 23. Future expansion provisions
+
+Keep architecture extensible for:
+
+- NFC checkpoint tags.
+- BLE checkpoint beacons.
+- Dedicated ESP32-based patrolling devices.
+- Smartwatch SOS button.
+- Visitor management.
+- Vehicle entry management.
+- Electronic access control.
+- Security equipment maintenance.
+- Payroll integration.
+- Jenix hardware integration.
+- External ERP APIs.
+- Automated client compliance reports.
+
+Do not implement speculative hardware functionality in the initial release.
+
+## 24. Development execution sequence
+
+Complete development milestone by milestone.
+
+### Milestone 1 — Foundation
+
+- Repository inspection.
+- Architecture.
+- Database.
+- Authentication.
+- Multi-tenant management.
+- Role permissions.
+- Basic dashboards.
+
+### Milestone 2 — Guard and attendance
+
+- Guard registration.
+- Face enrollment.
+- Face verification.
+- GPS attendance.
+- Shift management.
+
+### Milestone 3 — Core patrol system
+
+- Site management.
+- QR checkpoint management.
+- Route management.
+- Scheduling engine.
+- Guard patrol execution.
+- Checkpoint validation.
+
+### Milestone 4 — Reliability and fraud detection
+
+- Offline operation.
+- Synchronization.
+- Duplicate prevention.
+- Device binding.
+- Anti-cheating mechanisms.
+- Random face verification.
+
+### Milestone 5 — Security operations
+
+- Incident reporting.
+- SOS.
+- Notifications.
+- Escalation.
+- Duty handover.
+
+### Milestone 6 — Commercial dashboard
+
+- Client dashboard.
+- Supervisor dashboard.
+- Analytics.
+- PDF and Excel reports.
+- Subscription management.
+- Branding.
+
+### Milestone 7 — Production readiness
+
+- Security testing.
+- Tenant isolation testing.
+- Performance testing.
+- Offline recovery testing.
+- Battery consumption testing.
+- Android permission handling.
+- Deployment configuration.
+- Backup and recovery.
+- Installation documentation.
+- Production release preparation.
+
+Do not unnecessarily restart earlier milestones.
+
+Mark a milestone complete only after its acceptance tests pass.
+
+## 25. Mandatory testing
+
+Test at minimum:
+
+- Multiple agencies accessing the same platform.
+- Cross-tenant data access prevention.
+- Multiple clients per agency.
+- Multiple guards per site.
+- Invalid QR codes.
+- QR scans outside permitted GPS radius.
+- Poor GPS accuracy.
+- Incorrect face recognition.
+- Photo-based spoof attempts.
+- Offline patrol completion.
+- Internet interruption during scanning.
+- Duplicate synchronization.
+- Overnight shifts.
+- Missed patrol detection.
+- Device time manipulation.
+- Device replacement.
+- SOS delivery failure.
+- SOS escalation.
+- Subscription expiry.
+- Report accuracy.
+- Android app termination and restart.
+- Database backup restoration.
+
+Use automated tests wherever practical.
+
+Record real test results in TEST_STATUS.md.
+
+## 26. Initial scalability target
+
+Design the initial system to support:
+
+- 100 security agencies.
+- 1,000 sites.
+- 10,000 registered guards.
+- Configurable checkpoint counts.
+- High-volume concurrent checkpoint submissions.
+
+These are design targets, not verified capacity claims.
+
+Use indexed queries, pagination, efficient synchronization, background job processing and economical media storage.
+
+Avoid excessive GPS uploads, repeated API requests and unnecessary storage of large photographs.
+
+## 27. Final deliverables
+
+Deliver:
+
+- Functional Android application.
+- Web administration dashboard.
+- Client monitoring dashboard.
+- Backend APIs.
+- Database migration files.
+- Environment configuration template.
+- API documentation.
+- Installation instructions.
+- Deployment instructions.
+- Automated tests.
+- Demo data.
+- Backup and recovery instructions.
+- Production build instructions.
+- Feature completion status.
+- Known limitations.
+
+## 28. Execution instruction
+
+Start immediately.
+
+First inspect the repository and determine what is already implemented and reusable.
+
+Create the persistent project tracking files and begin implementation of the first incomplete milestone.
+
+Do not respond with only a theoretical development plan.
+
+Do not repeatedly request instructions already defined in this document.
+
+Continue implementing, testing and correcting the project within available execution limits.
+
+After each execution session, provide only:
+
+- Completed tasks.
+- Test status.
+- Pending blockers.
+- Next task.
+
+Keep responses concise to conserve tokens.
+
+The final objective is a reliable commercial product that Jenix can demonstrate, deploy, license and sell to security agencies across India.

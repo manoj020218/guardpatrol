@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.env.local
+*.jks
+keystore.properties
+local.properties
+*.apk
+*.aab
