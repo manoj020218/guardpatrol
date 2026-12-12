@@ -1,0 +1,24 @@
+import { createApp } from './app'
+import { connectDb, disconnectDb } from './config/db'
+import { env } from './config/env'
+import { logger } from './config/logger'
+import { startUsageReporter } from './services/usageReporter'
+
+async function main(): Promise<void> {
+  await connectDb()
+  const server = createApp().listen(env.PORT, '127.0.0.1', () => logger.info({ port: env.PORT }, 'Guard Patrol API listening'))
+  const stopReporter = startUsageReporter()
+  const shutdown = (sig: string) => {
+    logger.info({ sig }, 'shutting down')
+    stopReporter()
+    server.close(() => void disconnectDb().finally(() => process.exit(0)))
+    setTimeout(() => process.exit(1), 10_000).unref()
+  }
+  process.on('SIGTERM', () => shutdown('SIGTERM'))
+  process.on('SIGINT', () => shutdown('SIGINT'))
+}
+
+main().catch((err) => {
+  logger.fatal({ err }, 'startup failed')
+  process.exit(1)
+})

@@ -1,0 +1,34 @@
+import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose'
+import { ROLES } from '@jgp/shared'
+import { tenantIdField, tenantPlugin } from '../db/tenantPlugin'
+
+/**
+ * Everyone who logs in: agency admin, supervisor, client, guard.
+ * Email and phone are unique across the whole platform (they are login names).
+ */
+const userSchema = new Schema(
+  {
+    tenantId: tenantIdField,
+    role: { type: String, enum: ROLES, required: true },
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    email: { type: String, lowercase: true, trim: true },
+    phone: { type: String, trim: true },
+    passwordHash: { type: String, select: false },
+    pinHash: { type: String, select: false },
+    siteIds: { type: [Schema.Types.ObjectId], ref: 'Site', default: [] },
+    clientId: { type: Schema.Types.ObjectId, ref: 'Client' },
+    empId: { type: String, trim: true },
+    status: { type: String, enum: ['active', 'disabled'], default: 'active' },
+    mustChangePassword: { type: Boolean, default: false },
+    lastLoginAt: Date,
+  },
+  { timestamps: true },
+)
+userSchema.plugin(tenantPlugin)
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } })
+userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: 'string' } } })
+userSchema.index({ tenantId: 1, role: 1, status: 1 })
+
+export type UserShape = InferSchemaType<typeof userSchema>
+export type UserDoc = HydratedDocument<UserShape>
+export const User = model('User', userSchema)
