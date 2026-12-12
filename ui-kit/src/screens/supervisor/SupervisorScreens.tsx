@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { Check, ChevronRight, MapPin, Phone, ScanFace, ShieldAlert, Siren, Users, X } from 'lucide-react'
 import { ALERTS, GUARDS, SITES, SUSPICIOUS } from '../../data/mock'
-import { DUTY_STATUS, REASON } from '../../lib/status'
-import { Avatar, Button, StatusBadge, cx } from '../../components/ui/basic'
-import { StatusBar } from '../../components/ui/mobile'
-import { AlertRow } from '../../components/ui/rows'
-import { MapView, type MapPin as Pin } from '../../components/ui/MapView'
+import { DUTY_STATUS, REASON } from '@jgp/shared'
+import { Avatar, Button, StatusBadge, cx } from '@jgp/ui'
+import { StatusBar } from '@jgp/ui'
+import { AlertRow } from '@jgp/ui'
+import { MapView, type MapPin as Pin } from '@jgp/ui'
 
 const S1 = SITES[3]!
 const SOS_PINS: Pin[] = [{ lat: 26.6424, lng: 75.9507, label: 'Kailash Saini — SOS', tone: 'bad', radius: 7 }]

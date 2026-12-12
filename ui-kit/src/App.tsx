@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Shield } from 'lucide-react'
-import { cx } from './components/ui/basic'
+import { cx } from '@jgp/ui'
 import { FlowsPage, KitPage, OverviewPage } from './pages/InfoPages'
 import { GuardAppPage } from './pages/GuardAppPage'
 import { AdminPage, ClientPage, SuperPage, SupervisorPage } from './pages/RolePages'

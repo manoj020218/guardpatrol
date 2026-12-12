@@ -1,5 +1,5 @@
 /** Demo data only — one agency, three clients, Jaipur sites. Names are fictitious. */
-import type { DutyStatus, IncidentStatus, PatrolStatus, SosStatus, SubscriptionState } from '../lib/status'
+import type { DutyStatus, IncidentStatus, PatrolStatus, SosStatus, SubscriptionState } from '@jgp/shared'
 
 export const AGENCY = { name: 'Shield Force Security Services', city: 'Jaipur', plan: 'Per guard / month', guardsLimit: 60 }
 

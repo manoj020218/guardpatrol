@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Activity, Building2, CheckCircle2, Download, FileText, Gauge, LogIn, Plus, ShieldCheck, Siren, Timer, Users } from 'lucide-react'
 import { AGENCIES, INCIDENTS, PATROLS, PLANS, SITES } from '../../data/mock'
-import { INCIDENT_STATUS, SUBSCRIPTION } from '../../lib/status'
-import { Button, Card, Field, KpiTile, ProgressRing, StatusBadge, Toggle } from '../../components/ui/basic'
-import { DataTable, PatrolRow } from '../../components/ui/rows'
-import { MapView, type MapPin as Pin } from '../../components/ui/MapView'
-import { PageHead } from '../../components/ui/AppShell'
+import { INCIDENT_STATUS, SUBSCRIPTION } from '@jgp/shared'
+import { Button, Card, Field, KpiTile, ProgressRing, StatusBadge, Toggle } from '@jgp/ui'
+import { DataTable, PatrolRow } from '@jgp/ui'
+import { MapView, type MapPin as Pin } from '@jgp/ui'
+import { PageHead } from '@jgp/ui'
 
 const S = SITES[0]!
 const ONE_SITE: Pin[] = [{ lat: S.lat, lng: S.lng, label: S.name, tone: 'ok', number: 1 }]

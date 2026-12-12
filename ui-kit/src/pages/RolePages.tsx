@@ -2,9 +2,9 @@ import { useState } from 'react'
 import {
   BarChart3, Building2, CalendarCheck, CreditCard, FileText, LayoutDashboard, MapPinned, QrCode, Route, Settings, ShieldAlert, Siren, Users,
 } from 'lucide-react'
-import { AppShell, type NavItem } from '../components/ui/AppShell'
-import { Banner } from '../components/ui/basic'
-import { PhoneFrame } from '../components/ui/mobile'
+import { AppShell, type NavItem } from '@jgp/ui'
+import { Banner } from '@jgp/ui'
+import { PhoneFrame } from '@jgp/ui'
 import { AdminCheckpoints, AdminDashboard, AdminGuards, AdminPatrolSummary, AdminRoutes, AdminSite } from '../screens/admin/AdminOps'
 import { AdminAttendance, AdminFlags, AdminIncidents, AdminReports, AdminSettings, AdminSubscription } from '../screens/admin/AdminBiz'
 import { ClientDashboard, SignupPage, SuperAgencies, SuperPlans } from '../screens/other/ClientAndSuper'

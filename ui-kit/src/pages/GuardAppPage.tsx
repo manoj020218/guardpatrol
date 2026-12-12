@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Languages, Moon, Sun, WifiOff } from 'lucide-react'
-import { makeT, type Lang } from '../lib/i18n'
-import { PhoneFrame } from '../components/ui/mobile'
-import { Tabs, cx } from '../components/ui/basic'
+import { makeT, type Lang } from '@jgp/shared'
+import { PhoneFrame } from '@jgp/ui'
+import { Tabs, cx } from '@jgp/ui'
 import { GHome, GUARD_SCREENS, type GuardScreen } from '../screens/guard/GuardScreens'
 
 /** Guard app: a live clickable phone + every screen side by side. */

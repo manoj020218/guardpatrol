@@ -4,12 +4,12 @@ import {
   ScanFace, ShieldAlert, Siren, Smartphone, Upload, Users, WifiOff,
 } from 'lucide-react'
 import { ALERTS, CHECKPOINTS, GUARDS, PATROLS, SITES, SITE_EMERGENCY, type EmergencyContact } from '../../data/mock'
-import { DUTY_STATUS } from '../../lib/status'
-import { Avatar, Button, Card, Field, KpiTile, ProgressRing, StatusBadge, Tabs, Toggle, cx } from '../../components/ui/basic'
-import { AlertRow, DataTable, PatrolRow } from '../../components/ui/rows'
-import { MapView, type MapPin as Pin } from '../../components/ui/MapView'
-import { QrLabel } from '../../components/ui/QrLabel'
-import { PageHead } from '../../components/ui/AppShell'
+import { DUTY_STATUS } from '@jgp/shared'
+import { Avatar, Button, Card, Field, KpiTile, ProgressRing, StatusBadge, Tabs, Toggle, cx } from '@jgp/ui'
+import { AlertRow, DataTable, PatrolRow } from '@jgp/ui'
+import { MapView, type MapPin as Pin } from '@jgp/ui'
+import { QrLabel } from '@jgp/ui'
+import { PageHead } from '@jgp/ui'
 
 const SITE = SITES[0]!
 const SITE_CENTER: [number, number] = [SITE.lat, SITE.lng]

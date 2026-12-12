@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { TONE_CLASS, type Tone } from '../../lib/status'
+import type { Tone } from '@jgp/shared'
+import { TONE_CLASS } from './tones'
 
 const cx = (...c: Array<string | false | undefined | null>) => c.filter(Boolean).join(' ')
 

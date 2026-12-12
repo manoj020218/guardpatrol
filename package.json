@@ -1,0 +1,21 @@
+{
+  "name": "jenix-guard-patrol",
+  "private": true,
+  "description": "Jenix Guard Patrol \u00e2\u20ac\u201d guard tour patrolling SaaS by IOTSoft.in",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "mongodb-memory-server"
+    ]
+  }
+}

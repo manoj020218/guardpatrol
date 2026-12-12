@@ -1,7 +1,8 @@
-import type { T } from '../../lib/i18n'
+import type { T } from '@jgp/shared'
 import type { ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, Circle, Clock, MapPin, ShieldAlert, Siren, WifiOff, XCircle } from 'lucide-react'
-import { PATROL_STATUS, TONE_CLASS, type PatrolStatus, type Tone } from '../../lib/status'
+import { PATROL_STATUS, type PatrolStatus, type Tone } from '@jgp/shared'
+import { TONE_CLASS } from './tones'
 import { ProgressBar, StatusBadge, cx } from './basic'
 
 /** One alert in an inbox (admin, supervisor, client). */

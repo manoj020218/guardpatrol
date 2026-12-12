@@ -3,10 +3,10 @@ import {
   Smartphone, Timer,
 } from 'lucide-react'
 import { ATT_DAYS, ATT_ROWS, INCIDENTS, SUSPICIOUS } from '../../data/mock'
-import { INCIDENT_STATUS, REASON, type IncidentStatus } from '../../lib/status'
-import { Avatar, Banner, Button, Card, Field, ProgressBar, StatusBadge, Toggle, cx } from '../../components/ui/basic'
-import { DataTable, Timeline } from '../../components/ui/rows'
-import { PageHead } from '../../components/ui/AppShell'
+import { INCIDENT_STATUS, REASON, type IncidentStatus } from '@jgp/shared'
+import { Avatar, Banner, Button, Card, Field, ProgressBar, StatusBadge, Toggle, cx } from '@jgp/ui'
+import { DataTable, Timeline } from '@jgp/ui'
+import { PageHead } from '@jgp/ui'
 
 const MARK: Record<string, [string, string]> = {
   P: ['P', 'bg-ok-soft text-ok'], L: ['L', 'bg-warn-soft text-warn'], A: ['A', 'bg-bad-soft text-bad'], W: ['WO', 'bg-slate-100 text-slate-400'], V: ['LV', 'bg-info-soft text-info'], H: ['½', 'bg-warn-soft text-warn'],

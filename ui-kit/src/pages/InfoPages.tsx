@@ -3,11 +3,11 @@ import {
   ArrowRight, Building2, CheckCircle2, ClipboardList, CloudUpload, CreditCard, Fingerprint, LayoutDashboard, MapPin, QrCode, ScanFace,
   Shield, ShieldAlert, Siren, Smartphone, Users, Wifi,
 } from 'lucide-react'
-import { Avatar, Banner, Button, Card, KpiTile, ProgressBar, ProgressRing, StatusBadge, StatusDot, Tabs, Toggle, VerifyChip, cx } from '../components/ui/basic'
-import { AlertRow, CheckpointStep, PatrolRow, Timeline } from '../components/ui/rows'
-import { ConnStrip, SosButton } from '../components/ui/mobile'
-import { QrLabel } from '../components/ui/QrLabel'
-import { DUTY_STATUS, INCIDENT_STATUS, PATROL_STATUS, SOS_STATUS, SUBSCRIPTION, type Tone } from '../lib/status'
+import { Avatar, Banner, Button, Card, KpiTile, ProgressBar, ProgressRing, StatusBadge, StatusDot, Tabs, Toggle, VerifyChip, cx } from '@jgp/ui'
+import { AlertRow, CheckpointStep, PatrolRow, Timeline } from '@jgp/ui'
+import { ConnStrip, SosButton } from '@jgp/ui'
+import { QrLabel } from '@jgp/ui'
+import { DUTY_STATUS, INCIDENT_STATUS, PATROL_STATUS, SOS_STATUS, SUBSCRIPTION, type Tone } from '@jgp/shared'
 import { useState } from 'react'
 
 /* ---------------- Overview (cover page for the client) ---------------- */

@@ -3,11 +3,11 @@ import {
   AlertTriangle, ArrowLeft, Camera, CheckCircle2, ChevronRight, Clock, CloudUpload, DoorOpen, Droplets, Flame, History,
   KeyRound, LogOut, MapPin, MapPinOff, Mic, Phone, QrCode, ScanFace, ShieldAlert, ShieldCheck, Siren, Stethoscope, Users, Wrench, XCircle, Zap,
 } from 'lucide-react'
-import type { StringKey, T } from '../../lib/i18n'
+import type { StringKey, T } from '@jgp/shared'
 import { CHECKPOINTS, SITE_EMERGENCY } from '../../data/mock'
-import { Button, ProgressRing, StatusBadge, VerifyChip, cx } from '../../components/ui/basic'
-import { CameraView, ConnStrip, G, SosButton, StatusBar } from '../../components/ui/mobile'
-import { CheckpointStep } from '../../components/ui/rows'
+import { Button, ProgressRing, StatusBadge, VerifyChip, cx } from '@jgp/ui'
+import { CameraView, ConnStrip, G, SosButton, StatusBar } from '@jgp/ui'
+import { CheckpointStep } from '@jgp/ui'
 
 export type GuardScreen =
   | 'login' | 'offduty' | 'face' | 'checkedin' | 'home' | 'round' | 'scan' | 'scan_ok' | 'scan_far' | 'scan_weak'

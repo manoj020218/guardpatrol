@@ -1,4 +1,4 @@
-import type { T } from '../../lib/i18n'
+import type { T } from '@jgp/shared'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BatteryMedium, CloudOff, Satellite, Signal, Wifi } from 'lucide-react'
 import { cx } from './basic'
