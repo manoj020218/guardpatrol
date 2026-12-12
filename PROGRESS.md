@@ -1,14 +1,16 @@
 # Progress
 
-**Current milestone:** M1 Foundation — code done in this repo; billing-platform side and VPS deploy pending
+**Current milestone:** M2 Guards and attendance (M1 done except VPS deploy, which waits for owner go-ahead)
 **Repo:** https://github.com/manoj020218/guardpatrol (branch `main`)
 **Last completed (2026-12-12):**
 - pnpm workspace: `packages/shared` (status, i18n en/hi, roles, subscription rules), `packages/ui` (approved kit components), kit builds from them
 - `server/`: tenant isolation plugin, auth (password / guard PIN, rotating refresh), billing bridge (provision 90-day trial, subscription update), subscription gate, users API with plan limits, usage reporter — 27 tests pass
 - `web/`: login, forced password change, role menus, overview, guards, team & clients, subscription page + banners — checked end to end in Chrome against a local API + MongoDB (trial, add guard, expired block, supervisor first login)
 
-**Next action:** billing platform side of the bridge in `D:\IOT Device\Billing at IOT soft` (copy the FireGuard product wiring: signup → `/api/bridge/provision`, usage ingest, superadmin actions → `/api/bridge/subscription`). Then M2 (mobile app skeleton, face enrolment, duty check-in).
-**Waiting on owner:** Hindi check (HINDI_STRINGS.md); go-ahead before any VPS deploy.
+- Billing platform (`D:\IOT Device\Billing at IOT soft`, branch `feature/guardpatrol-bridge`): `/api/guardpatrol/signup`, `/api/guardpatrol/usage`, `/superadmin/guardpatrol/*` — tested, plus a live run against this API (signup → agency created, extend / suspend / unsuspend / activate reach the agency)
+
+**Next action:** M2 — sites (minimal, pulled from M3 for geofence), device binding, face enrolment + approval, duty check-in/out, mobile app skeleton.
+**Waiting on owner:** Hindi check (HINDI_STRINGS.md); paid-plan limits; merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally
 - `pnpm install` at repo root

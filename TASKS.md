@@ -19,7 +19,8 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] users API with plan limits (guards, admins)
 - [x] web: login, forced password change, role menu, overview, guards, team & clients, subscription page + banners
 - [x] tenant isolation test suite (plugin + API level)
-- [ ] billing platform (`Billing at IOT soft` repo): product guardpatrol, signup → bridge provision, usage ingest, superadmin list/extend/activate/suspend → bridge subscription
+- [x] billing platform (`Billing at IOT soft` repo, branch `feature/guardpatrol-bridge`, not merged/deployed): product seed, signup → bridge provision (90-day trial), usage ingest, superadmin list/extend/activate/suspend/unsuspend/sync → bridge subscription; 10 tests + live check against this API
+- [ ] owner: confirm paid-plan limits (provisional 500 guards / 100 sites / 20 admins / 5000 checkpoints)
 - [ ] deploy: VPS (owner confirms) — nginx `guardpatrol.iotsoft.in`, PM2 API, Mongo db `guardpatrol`, env secrets
 
 ## M2 Guards and attendance

@@ -8,6 +8,8 @@
 | 2026-12-12 | server: production bundle (tsup) builds and starts | pass |
 | 2026-12-12 | web: typecheck + build | pass |
 | 2026-12-12 | web in Chrome vs local API: login, overview, add guard, subscription page, expired banner + 402 on add, supervisor forced password change | pass |
+| 2026-12-12 | billing repo: Guard Patrol signup / usage / superadmin (10 tests); full billing suite 166/167 (bs01 appClientId test already failing before this change) | pass |
+| 2026-12-12 | live: billing signup + extend/suspend/unsuspend/activate → local Guard Patrol API; agency state + audit checked in DB | pass |
 
-Spec coverage (PROJECT_SPEC.md): A1 ✔ A2 ✔ A3 ✔ (bridge side; billing side pending) A4 ✔ A5 ✔ (users route; later management routes reuse the same gate) A6 ✔ A7 ✔ B1 ✔.
-Not yet tested: real billing platform calling the bridge; deployment.
+Spec coverage (PROJECT_SPEC.md): A1 ✔ A2 ✔ A3 ✔ A4 ✔ A5 ✔ (users route; later management routes reuse the same gate) A6 ✔ A7 ✔ B1 ✔.
+Not yet tested: deployment; Guard Patrol → billing daily usage call over the network (payload shape covered by tests on both sides).
