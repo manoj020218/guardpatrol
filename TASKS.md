@@ -12,16 +12,19 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] Owner checks HINDI_STRINGS.md
 
 ## M1 Foundation
-- [ ] pnpm workspace; move kit components to packages/ui, status/i18n/types to packages/shared
-- [ ] server skeleton: env config, Mongo, tenant plugin, zod, errors, audit, rate limit, tests (vitest + mongodb-memory-server)
-- [ ] auth: users, roles/permissions, JWT + refresh, device sessions, OTP hook
-- [ ] bridge provision + subscription state + gate + GET /subscription + usage reporter
-- [ ] billing platform: product guardpatrol, signup, usage ingest, superadmin routes
-- [ ] web: shell, login, role routing, subscription page + banners
-- [ ] tenant isolation test suite
+- [x] pnpm workspace; kit components → packages/ui, status/i18n/roles/subscription → packages/shared
+- [x] server skeleton: env (zod), Mongo, tenant plugin, errors, audit, rate limit, vitest + mongodb-memory-server
+- [x] auth: users, roles/permissions, JWT + rotating refresh (reuse detection), device sessions, password change
+- [x] bridge provision + bridge subscription update + gate (402) + GET /subscription + daily usage reporter
+- [x] users API with plan limits (guards, admins)
+- [x] web: login, forced password change, role menu, overview, guards, team & clients, subscription page + banners
+- [x] tenant isolation test suite (plugin + API level)
+- [ ] billing platform (`Billing at IOT soft` repo): product guardpatrol, signup → bridge provision, usage ingest, superadmin list/extend/activate/suspend → bridge subscription
+- [ ] deploy: VPS (owner confirms) — nginx `guardpatrol.iotsoft.in`, PM2 API, Mongo db `guardpatrol`, env secrets
 
 ## M2 Guards and attendance
-- [ ] guards CRUD + Excel import + limits; device binding
+- [ ] guards: Excel import; device binding + first-login OTP on new phone (WhatsApp) — moved from M1
+- [x] guards create / disable / reset PIN + limits (done in M1)
 - [ ] mobile app skeleton (Capacitor 7), login, i18n, offline store
 - [ ] face enrol (cap-face-liveness) + approval + encrypted template
 - [ ] check-in/out face + GPS + manual fallback

@@ -16,10 +16,10 @@ const BTN: Record<ButtonKind, string> = {
   subtle: 'bg-navy-50 text-navy hover:bg-navy-100',
 }
 export function Button({
-  kind = 'primary', size = 'md', icon: Icon, children, onClick, disabled, full, className,
+  kind = 'primary', size = 'md', icon: Icon, children, onClick, disabled, full, className, type = 'button',
 }: {
   kind?: ButtonKind; size?: 'sm' | 'md' | 'lg' | 'xl'; icon?: LucideIcon; children?: ReactNode
-  onClick?: () => void; disabled?: boolean; full?: boolean; className?: string
+  onClick?: () => void; disabled?: boolean; full?: boolean; className?: string; type?: 'button' | 'submit'
 }) {
   const sz = { sm: 'h-8 px-3 text-xs rounded-lg', md: 'h-10 px-4 text-sm rounded-xl', lg: 'h-12 px-5 text-[15px] rounded-xl', xl: 'h-16 px-6 text-lg rounded-2xl' }[size]
   return (
@@ -27,7 +27,7 @@ export function Button({
       className={cx('inline-flex items-center justify-center gap-2 font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none', BTN[kind], sz, full && 'w-full', className)}
       disabled={disabled}
       onClick={onClick}
-      type="button"
+      type={type}
     >
       {Icon ? <Icon size={size === 'xl' ? 24 : size === 'sm' ? 14 : 17} strokeWidth={2.2} /> : null}
       {children}

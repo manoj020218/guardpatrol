@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Bell, ChevronDown, Search, ShieldCheck } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, Search, ShieldCheck } from 'lucide-react'
 import { Avatar, cx } from './basic'
 
 export type NavItem = { key: string; label: string; icon: LucideIcon; badge?: number; section?: string }
@@ -10,14 +10,17 @@ export type NavItem = { key: string; label: string; icon: LucideIcon; badge?: nu
  * Role decides the nav items; the brand block shows the agency's logo/name when white-labelled.
  */
 export function AppShell({
-  role, brand, nav, active, onNav, user, children, banner, alerts = 0,
+  role, brand, nav, active, onNav, user, children, banner, alerts = 0, fullScreen, tools = true, onLogout,
 }: {
   role: string; brand: { name: string; sub: string }; nav: NavItem[]; active: string; onNav: (k: string) => void
   user: string; children: ReactNode; banner?: ReactNode; alerts?: number
+  /** Real app: fill the window. Kit: framed card. */ fullScreen?: boolean
+  /** Search, site picker and alerts bell (hidden until those features exist). */ tools?: boolean
+  onLogout?: () => void
 }) {
   let lastSection = ''
   return (
-    <div className="flex min-h-[760px] overflow-hidden rounded-3xl border border-line bg-page shadow-card">
+    <div className={cx('flex overflow-hidden bg-page', fullScreen ? 'h-screen' : 'min-h-[760px] rounded-3xl border border-line shadow-card')}>
       <aside className="flex w-60 shrink-0 flex-col bg-navy text-white">
         <div className="flex items-center gap-2.5 px-5 py-5">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber"><ShieldCheck className="text-navy" size={20} /></span>
@@ -50,20 +53,27 @@ export function AppShell({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center gap-3 border-b border-line bg-white px-5">
-          <div className="flex h-10 flex-1 items-center gap-2 rounded-xl bg-slate-100 px-3 text-sm text-slate-400">
-            <Search size={16} /> Search guard, site, checkpoint…
-          </div>
-          <button className="flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold" type="button">All sites <ChevronDown size={15} /></button>
-          <button className="relative grid h-10 w-10 place-items-center rounded-xl border border-line" type="button">
-            <Bell size={18} />
-            {alerts ? <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold text-white">{alerts}</span> : null}
-          </button>
+          {tools ? (
+            <>
+              <div className="flex h-10 flex-1 items-center gap-2 rounded-xl bg-slate-100 px-3 text-sm text-slate-400">
+                <Search size={16} /> Search guard, site, checkpoint…
+              </div>
+              <button className="flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold" type="button">All sites <ChevronDown size={15} /></button>
+              <button className="relative grid h-10 w-10 place-items-center rounded-xl border border-line" type="button">
+                <Bell size={18} />
+                {alerts ? <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold text-white">{alerts}</span> : null}
+              </button>
+            </>
+          ) : <div className="flex-1" />}
           <div className="flex items-center gap-2 pl-1">
             <Avatar name={user} size={34} />
             <div className="leading-tight">
               <div className="text-sm font-bold">{user}</div>
               <div className="text-[11px] text-slate-500">{role}</div>
             </div>
+            {onLogout ? (
+              <button aria-label="Log out" className="ml-2 grid h-10 w-10 place-items-center rounded-xl border border-line text-slate-500 hover:text-bad" onClick={onLogout} title="Log out" type="button"><LogOut size={17} /></button>
+            ) : null}
           </div>
         </header>
         {banner ? <div className="px-5 pt-4">{banner}</div> : null}

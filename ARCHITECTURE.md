@@ -46,7 +46,7 @@ All carry `tenantId` (except `tenants`, `plans_cache`) and `createdAt/updatedAt`
 
 | Collection | Main fields | Indexes |
 |---|---|---|
-| tenants | name, branding{logo,color,header,contact}, defaultEmergency[{label,number,onSos}], subscription{state,trialEndsAt,periodEnd,graceDays,limits,features}, billingClientId, settings{faceThreshold,randomFaceRate,offlineLoginHours,escalation} | billingClientId uniq |
+| tenants | name, city, contact, createdVia, limits{guards,sites,admins,checkpoints}, features[], branding{logo,color,header,contact}, defaultEmergency[{label,number,onSos}], subscription{state,trialEndsAt,periodEnd,graceDays,limits,features}, billingClientId, settings{faceThreshold,randomFaceRate,offlineLoginHours,escalation} | billingClientId uniq |
 | users | role(agency_admin\|supervisor\|client\|guard), name, phone, email, passwordHash/pinHash, siteIds[], clientId?, status | (tenantId,phone) uniq, (tenantId,email) uniq |
 | clients | name, contacts, logo | |
 | sites | clientId, name, address, location{lat,lng}, geofenceM, cpRadiusM, minAccuracyM, timezone, emergency[{label,number,onSos}] (max 4 onSos; copied from tenant defaults on create) | (tenantId,clientId) |
@@ -84,7 +84,17 @@ Plans, invoices, payments live in the **billing platform**, not here (tenant kee
 - `incidents`, `reviews`, `patrols`, `dashboard/live`, `reports/:type` (pdf|xlsx|csv), `audit`
 - Socket.IO rooms: `tenant:<id>`, `site:<id>`, `user:<id>` for live dashboard and SOS
 
-Errors: `{ error: { code, message } }`; `SUBSCRIPTION_EXPIRED` → 402.
+Errors: `{ ok: false, code, message, errors? }` (FireGuard shape); `SUBSCRIPTION_EXPIRED` → 402, `PLAN_LIMIT` → 403.
+
+## 4a. Implementation notes (M1)
+
+- Tenant context: `runWithTenant(tid, fn)` / `runUnscoped(fn)` await the result **inside** the context (Mongoose queries are lazy). `authenticate` continues the request inside the user's tenant.
+- Email and phone are unique across the whole platform (they are login names); phones stored as last 10 digits.
+- Refresh tokens: random, stored as SHA-256, rotated on every refresh; re-use of a rotated token revokes all the user's sessions.
+- The subscription gate is mounted only on management routers; SOS / duty / scan / incident routers must never mount it.
+- Bridge: `POST /api/bridge/provision`, `POST /api/bridge/subscription` (by `billingClientId`); outbound daily `POST {BILLING_BASE}/api/guardpatrol/usage`.
+- Tests: vitest + supertest + mongodb-memory-server (MongoDB 7.0.24 binary, cached on the dev PC).
+- Server build: tsup bundles `@jgp/shared` (TS source) into `dist/server.js`.
 
 ## 5. Mobile app structure
 
