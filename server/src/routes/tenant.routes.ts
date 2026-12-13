@@ -31,6 +31,12 @@ const patch = z.object({
     randomFaceRate: z.number().min(0).max(1),
     keepFacePhotos: z.boolean(),
     backupChannel: z.enum(['whatsapp', 'none']),
+    attendance: z.object({
+      lateAfterMin: z.number().int().min(0).max(240),
+      earlyBeforeMin: z.number().int().min(0).max(240),
+      otAfterMin: z.number().int().min(60).max(1440),
+      halfDayBelowMin: z.number().int().min(0).max(720),
+    }).partial().strict(),
   }).partial().strict().optional(),
 }).strict()
 
@@ -41,7 +47,10 @@ tenantRouter.patch('/', requireWritableSubscription, validateBody(patch), asyncH
   if (b.city !== undefined) set.city = b.city
   if (b.defaultEmergency) set.defaultEmergency = b.defaultEmergency
   for (const [k, v] of Object.entries(b.branding ?? {})) set[`branding.${k}`] = v
-  for (const [k, v] of Object.entries(b.settings ?? {})) set[`settings.${k}`] = v
+  for (const [k, v] of Object.entries(b.settings ?? {})) {
+    if (k === 'attendance') for (const [ak, av] of Object.entries(v as Record<string, unknown>)) set[`settings.attendance.${ak}`] = av
+    else set[`settings.${k}`] = v
+  }
   const t = await Tenant.findByIdAndUpdate(req.user!.tenantId, { $set: set }, { new: true, runValidators: true }).lean()
   if (!t) throw AppError.notFound('Agency')
   await audit(req, { tenantId: req.user!.tenantId, action: 'tenant.updated', meta: { fields: Object.keys(set) } })

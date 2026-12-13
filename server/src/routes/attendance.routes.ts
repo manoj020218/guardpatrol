@@ -13,6 +13,13 @@ import { assertSiteAccess, siteScope } from '../services/siteAccess'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
 import { objectId } from '../utils/zod'
+import { daysOfMonth } from '@jgp/shared'
+import { Correction } from '../models/Correction'
+import { DayLeave } from '../models/DayLeave'
+import { Shift } from '../models/Shift'
+import { correctionView } from '../services/correction.service'
+import { edgefolioLog, payrollWorkbook } from '../services/export.service'
+import { MONTH_RE, monthGrid } from '../services/month.service'
 
 /** Supervisors / admins. Not subscription-gated: duty records must keep flowing. */
 export const attendanceRouter = Router()
@@ -75,4 +82,62 @@ attendanceRouter.post('/manual', requirePermission('attendance.manage'), validat
   await open.save()
   await audit(req, { tenantId: me.tenantId, action: 'duty.manual_checkout', targetType: 'attendance', targetId: String(open._id), meta: { guardId: b.guardId, reason: b.reason } })
   return res.json({ ok: true, attendance: attendanceView(open.toObject()) })
+}))
+
+/** Month + site filter from the query, limited to the caller's sites. */
+function monthQuery(req: import('express').Request): { month: string; sites: string[] | null } {
+  const month = typeof req.query.month === 'string' && MONTH_RE.test(req.query.month) ? req.query.month : localDate(new Date()).slice(0, 7)
+  const scope = siteScope(req)
+  if (typeof req.query.siteId === 'string' && req.query.siteId) {
+    assertSiteAccess(req, req.query.siteId)
+    return { month, sites: [req.query.siteId] }
+  }
+  return { month, sites: scope }
+}
+
+/** Monthly grid (kit A6): one row per guard, one mark per day, totals. */
+attendanceRouter.get('/month', requirePermission('attendance.view'), asyncHandler(async (req, res) => {
+  const { month, sites } = monthQuery(req)
+  const grid = await monthGrid(req.user!.tenantId, month, sites)
+  res.json({ ok: true, ...grid })
+}))
+
+/** One guard-day: duties, leave mark and correction requests (grid cell drawer). */
+attendanceRouter.get('/guard-day', requirePermission('attendance.view'), asyncHandler(async (req, res) => {
+  const guardId = String(req.query.guardId ?? '')
+  const date = String(req.query.date ?? '')
+  if (!objectId.safeParse(guardId).success || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw AppError.badRequest('guardId and date are needed', 'VALIDATION')
+  const guard = await User.findById(guardId, { name: 1, role: 1, siteIds: 1 }).lean()
+  if (!guard || guard.role !== 'guard') throw AppError.notFound('Guard')
+  const scope = siteScope(req)
+  if (scope && !(guard.siteIds ?? []).some((s) => scope.includes(String(s)))) throw AppError.forbidden('Not your guard')
+  const [duties, leave, corrections] = await Promise.all([
+    Attendance.find({ guardId, shiftDate: date }).sort({ 'in.at': 1 }).lean(),
+    DayLeave.findOne({ guardId, date }).lean(),
+    Correction.find({ guardId, date }).sort({ createdAt: -1 }).lean(),
+  ])
+  res.json({ ok: true, date, guard: { id: guardId, name: guard.name, siteIds: (guard.siteIds ?? []).map(String) }, duties: duties.map((d) => ({ ...attendanceView(d), correctedFrom: d.correctedFrom?.inAt ? d.correctedFrom : null })), leave: Boolean(leave), corrections: corrections.map(correctionView) })
+}))
+
+/** Payroll workbook (Summary + Daily). */
+attendanceRouter.get('/export.xlsx', requirePermission('attendance.view'), asyncHandler(async (req, res) => {
+  const { month, sites } = monthQuery(req)
+  const grid = await monthGrid(req.user!.tenantId, month, sites)
+  const [siteRows, shiftRows] = await Promise.all([Site.find({}, { name: 1 }).lean(), Shift.find({}, { name: 1 }).lean()])
+  const buf = await payrollWorkbook(grid, new Map(siteRows.map((s) => [String(s._id), s.name])), new Map(shiftRows.map((s) => [String(s._id), s.name])))
+  await audit(req, { tenantId: req.user!.tenantId, action: 'attendance.exported', meta: { month, format: 'xlsx', sites } })
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  res.setHeader('Content-Disposition', `attachment; filename="guard-attendance-${month}.xlsx"`)
+  res.send(buf)
+}))
+
+/** EdgeFolio for Windows import file (ALOG punch log). */
+attendanceRouter.get('/export-edgefolio.txt', requirePermission('attendance.view'), asyncHandler(async (req, res) => {
+  const { month, sites } = monthQuery(req)
+  const days = daysOfMonth(month)
+  const text = await edgefolioLog(month, days[0]!, days[days.length - 1]!, sites)
+  await audit(req, { tenantId: req.user!.tenantId, action: 'attendance.exported', meta: { month, format: 'edgefolio', sites } })
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+  res.setHeader('Content-Disposition', `attachment; filename="AGL_guardpatrol_${month}.txt"`)
+  res.send(text)
 }))

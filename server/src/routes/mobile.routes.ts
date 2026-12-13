@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { FACE_DIM, averageTemplate } from '@jgp/shared'
+import { FACE_DIM, addDays, averageTemplate, localDate } from '@jgp/shared'
+import { Correction } from '../models/Correction'
+import { correctionView } from '../services/correction.service'
 import { Attendance } from '../models/Attendance'
 import { FaceTemplate } from '../models/FaceTemplate'
 import { Site } from '../models/Site'
@@ -102,4 +104,34 @@ mobileRouter.get('/duty/history', asyncHandler(async (req, res) => {
   const month = typeof req.query.month === 'string' && /^\d{4}-\d{2}$/.test(req.query.month) ? req.query.month : new Date().toISOString().slice(0, 7)
   const list = await Attendance.find({ guardId: req.user!.id, shiftDate: { $regex: `^${month}` } }).sort({ shiftDate: -1, 'in.at': -1 }).limit(100).lean()
   res.json({ ok: true, month, duties: list.map(attendanceView) })
+}))
+
+const guardCorrectionBody = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  kind: z.enum(['times', 'leave']),
+  inTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  outTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  reason: z.string().trim().min(3).max(300),
+}).strict().refine((b) => b.kind === 'leave' || b.inTime || b.outTime, { message: 'Give a check-in or check-out time', path: ['inTime'] })
+
+/** Guard asks for a correction of one of their own days (last 31 days); a supervisor decides. */
+mobileRouter.post('/corrections', validateBody(guardCorrectionBody), asyncHandler(async (req, res) => {
+  const b = req.body as z.infer<typeof guardCorrectionBody>
+  const me = req.user!
+  const today = localDate(new Date())
+  if (b.date > today || b.date < addDays(today, -31)) throw AppError.badRequest('Choose a day from the last month', 'DATE_RANGE')
+  if ((await Correction.countDocuments({ guardId: me.id, date: b.date, status: 'pending' })) > 0) throw AppError.conflict('A request for this day is already waiting', 'ALREADY_PENDING')
+  const duty = await Attendance.findOne({ guardId: me.id, shiftDate: b.date }, { siteId: 1 }).lean()
+  const self = await User.findById(me.id, { siteIds: 1 }).lean()
+  const siteId = duty?.siteId ?? self?.siteIds?.[0]
+  if (!siteId) throw AppError.conflict('No site assigned', 'NO_SITE')
+  const c = await Correction.create({ ...b, guardId: me.id, guardName: me.name, siteId, requestedBy: me.id, requestedByName: me.name, requestedRole: 'guard' })
+  await audit(req, { tenantId: me.tenantId, action: 'correction.requested', targetType: 'correction', targetId: String(c._id), meta: { date: b.date, kind: b.kind, by: 'guard' } })
+  res.status(201).json({ ok: true, correction: correctionView(c.toObject()) })
+}))
+
+/** The guard's own requests (newest first). */
+mobileRouter.get('/corrections', asyncHandler(async (req, res) => {
+  const list = await Correction.find({ guardId: req.user!.id }).sort({ createdAt: -1 }).limit(30).lean()
+  res.json({ ok: true, corrections: list.map(correctionView) })
 }))

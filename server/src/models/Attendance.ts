@@ -32,6 +32,9 @@ const attendanceSchema = new Schema(
     out: { type: punchSchema, default: undefined },
     status: { type: String, enum: ['on_duty', 'completed'], default: 'on_duty' },
     workedMin: Number,
+    // Set when an approved correction changed this duty (original times kept for audit).
+    correctionId: { type: Schema.Types.ObjectId, ref: 'Correction' },
+    correctedFrom: { inAt: Date, outAt: Date },
   },
   { timestamps: true },
 )

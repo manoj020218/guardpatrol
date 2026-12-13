@@ -18,6 +18,7 @@ const userSchema = new Schema(
     siteIds: { type: [Schema.Types.ObjectId], ref: 'Site', default: [] },
     clientId: { type: Schema.Types.ObjectId, ref: 'Client' },
     empId: { type: String, trim: true },
+    shiftId: { type: Schema.Types.ObjectId, ref: 'Shift' }, // guards; none = the agency's default shift
     status: { type: String, enum: ['active', 'disabled'], default: 'active' },
     mustChangePassword: { type: Boolean, default: false },
     lastLoginAt: Date,

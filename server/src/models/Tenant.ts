@@ -1,5 +1,5 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose'
-import { DEFAULT_FACE_THRESHOLD, GRACE_DAYS } from '@jgp/shared'
+import { DEFAULT_FACE_THRESHOLD, DEFAULT_RULES, GRACE_DAYS, type AttendanceRules } from '@jgp/shared'
 
 /** One security agency. Not tenant-scoped itself (it IS the tenant). */
 const emergencySchema = new Schema({ label: { type: String, required: true, trim: true, maxlength: 60 }, number: { type: String, required: true, trim: true, maxlength: 20 }, onSos: { type: Boolean, default: true } }, { _id: false })
@@ -35,6 +35,12 @@ const tenantSchema = new Schema(
       sosAdminAfterSec: { type: Number, default: 120 },
       sosClientAfterSec: { type: Number, default: 300 },
       backupChannel: { type: String, enum: ['whatsapp', 'none'], default: 'whatsapp' },
+      attendance: {
+        lateAfterMin: { type: Number, default: DEFAULT_RULES.lateAfterMin, min: 0, max: 240 },
+        earlyBeforeMin: { type: Number, default: DEFAULT_RULES.earlyBeforeMin, min: 0, max: 240 },
+        otAfterMin: { type: Number, default: DEFAULT_RULES.otAfterMin, min: 60, max: 1440 },
+        halfDayBelowMin: { type: Number, default: DEFAULT_RULES.halfDayBelowMin, min: 0, max: 720 },
+      },
     },
     lastUsageReportAt: Date,
   },
@@ -49,6 +55,17 @@ export function settingsOf(t: { settings?: Partial<Record<string, unknown>> | nu
     randomFaceRate: (s.randomFaceRate as number) ?? 0.25,
     offlineLoginHours: (s.offlineLoginHours as number) ?? 72,
     keepFacePhotos: Boolean(s.keepFacePhotos),
+  }
+}
+
+/** Attendance rules with defaults filled in. */
+export function rulesOf(t: { settings?: Partial<Record<string, unknown>> | null } | null | undefined): AttendanceRules {
+  const a = ((t?.settings ?? {}) as Record<string, any>).attendance ?? {}
+  return {
+    lateAfterMin: a.lateAfterMin ?? DEFAULT_RULES.lateAfterMin,
+    earlyBeforeMin: a.earlyBeforeMin ?? DEFAULT_RULES.earlyBeforeMin,
+    otAfterMin: a.otAfterMin ?? DEFAULT_RULES.otAfterMin,
+    halfDayBelowMin: a.halfDayBelowMin ?? DEFAULT_RULES.halfDayBelowMin,
   }
 }
 
