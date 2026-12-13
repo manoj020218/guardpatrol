@@ -33,7 +33,7 @@ export function SitesPage() {
           />
         )}
       </Card>
-      {sites.length ? <p className="mt-2 text-xs text-slate-500">{sites.length} active site{sites.length === 1 ? '' : 's'}. Checkpoints, routes and QR labels for each site arrive in the next release.</p> : null}
+      {sites.length ? <p className="mt-2 text-xs text-slate-500">{sites.length} active site{sites.length === 1 ? '' : 's'}. Checkpoints and QR labels: Set up → Checkpoints. Rounds: Set up → Routes.</p> : null}
     </>
   )
 }
