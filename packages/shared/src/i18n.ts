@@ -170,6 +170,21 @@ const STRINGS = {
   back: { en: 'Back', hi: 'वापस' },
   gpsOn: { en: 'GPS on', hi: 'GPS चालू' },
   gpsOff: { en: 'GPS off', hi: 'GPS बंद' },
+  fixDay: { en: 'Report a wrong day', hi: 'किसी दिन की गलती बताएं' },
+  fixHint: { en: 'Forgot to end duty, phone was dead, or on leave? Tell your supervisor.', hi: 'ड्यूटी ख़त्म करना भूल गए, फ़ोन बंद था, या छुट्टी थी? सुपरवाइज़र को बताएं।' },
+  fixDate: { en: 'Day', hi: 'दिन' },
+  fixTimes: { en: 'Time wrong or missing', hi: 'समय गलत या छूटा' },
+  fixLeave: { en: 'I was on leave', hi: 'उस दिन मेरी छुट्टी थी' },
+  checkIn: { en: 'Came at', hi: 'आने का समय' },
+  checkOut: { en: 'Left at', hi: 'जाने का समय' },
+  fixReason: { en: 'What happened?', hi: 'क्या हुआ?' },
+  fixSent: { en: 'Sent to your supervisor.', hi: 'सुपरवाइज़र को भेज दिया।' },
+  myRequests: { en: 'My requests', hi: 'मेरे अनुरोध' },
+  reqPending: { en: 'Waiting', hi: 'इंतज़ार में' },
+  reqApproved: { en: 'Approved', hi: 'मंज़ूर' },
+  reqRejected: { en: 'Not approved', hi: 'मंज़ूर नहीं' },
+  errAlreadyPending: { en: 'A request for this day is already waiting.', hi: 'इस दिन का अनुरोध पहले से इंतज़ार में है।' },
+  errDateRange: { en: 'Choose a day from the last month.', hi: 'पिछले एक महीने का कोई दिन चुनें।' },
 } as const
 
 export type StringKey = keyof typeof STRINGS

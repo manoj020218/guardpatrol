@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { Building2, CalendarCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
+import { Building2, CalendarCheck, Clock, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
 import { AppShell, EmptyState, type NavItem } from '@jgp/ui'
 import { can, type Role } from '@jgp/shared'
 import { useAuth } from '../lib/auth'
@@ -12,6 +12,7 @@ import { ChangePasswordPage } from './ChangePasswordPage'
 import { SiteEditor, SitesPage } from './SitesPage'
 import { SettingsPage } from './SettingsPage'
 import { AttendancePage } from './AttendancePage'
+import { ShiftsPage } from './ShiftsPage'
 import type { SubscriptionInfo } from './types'
 
 const ROLE_LABEL: Record<Role, string> = { agency_admin: 'Agency admin', supervisor: 'Supervisor', client: 'Client', guard: 'Guard' }
@@ -26,6 +27,7 @@ function navFor(role: Role): NavItem[] {
   if (can(role, 'sites.manage')) items.push({ key: 'sites', label: 'Sites', icon: Building2, section: 'Set up' })
   if (can(role, 'users.manage')) {
     items.push({ key: 'guards', label: 'Guards', icon: Users, section: 'Set up' })
+    items.push({ key: 'shifts', label: 'Shifts', icon: Clock, section: 'Set up' })
     items.push({ key: 'team', label: 'Team & clients', icon: UserCog, section: 'Set up' })
   }
   if (can(role, 'tenant.manage')) items.push({ key: 'settings', label: 'Settings', icon: Settings, section: 'Account' })
@@ -72,6 +74,7 @@ export function Shell() {
         {can(me.role, 'users.manage') ? <Route element={<PeoplePage kind="guards" onChange={sub.reload} />} path="/guards" /> : null}
         {can(me.role, 'users.manage') ? <Route element={<PeoplePage kind="team" onChange={sub.reload} />} path="/team" /> : null}
         {can(me.role, 'attendance.view') ? <Route element={<AttendancePage />} path="/attendance" /> : null}
+        {can(me.role, 'users.manage') ? <Route element={<ShiftsPage />} path="/shifts" /> : null}
         {can(me.role, 'sites.manage') ? <Route element={<SitesPage />} path="/sites" /> : null}
         {can(me.role, 'sites.manage') ? <Route element={<SiteEditor onChange={sub.reload} />} path="/sites/:id" /> : null}
         {can(me.role, 'tenant.manage') ? <Route element={<SettingsPage />} path="/settings" /> : null}

@@ -12,6 +12,9 @@
 | 2026-12-12 | live: billing signup + extend/suspend/unsuspend/activate → local Guard Patrol API; agency state + audit checked in DB | pass |
 | 2026-12-12 | shared: geo + face helpers (11 tests total) | pass |
 | 2026-12-12 | server M2: sites, settings, phone binding, face enrol/approve, duty in/out, offline flags, manual, isolation (12 tests; 38 total) | pass |
+| 2026-12-13 | shared: day rules (late / early / OT / half day / weekly off / holiday / leave / night shift B7 / DST) — 13 tests; 24 total | pass |
+| 2026-12-13 | server M2 rest: shifts, holidays, grid, corrections (admin / supervisor / guard, own-request block), payroll xlsx, ALOG read by EdgeFolio's parser (B8), Excel import + plan limit (10 tests; 50 total) | pass |
+| 2026-12-13 | web + mobile build and typecheck; not yet clicked through in a browser / on the phone | open |
 | 2026-12-13 | server: roster, own-site check, branding (40 tests total) | pass |
 | 2026-12-13 | web in Chrome vs local API + simulated phone: create site on map, assign site, approve face with thumbnails, check-in 810 m away refused / at site accepted, attendance view, manual check-out, settings save | pass |
 | 2026-12-13 | mobile in browser (dev mode) vs local API: second phone refused, check-in refused 810 m away / accepted at site, end duty with API down → saved offline → uploaded when API back, history | pass |

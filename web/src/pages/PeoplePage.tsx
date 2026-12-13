@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle2, KeyRound, MapPin, Plus, ScanFace, Smartphone, UserCheck, UserX, Users } from 'lucide-react'
+import { CheckCircle2, FileSpreadsheet, KeyRound, MapPin, Plus, ScanFace, Smartphone, UserCheck, UserX, Users } from 'lucide-react'
 import { Avatar, Button, Card, DataTable, EmptyState, Field, PageHead, StatusBadge } from '@jgp/ui'
 import { patch, post } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
-import type { GuardRow, Site } from './types'
+import type { GuardRow, ShiftRow, Site } from './types'
+import { GuardImport } from './GuardImport'
 
 const ROLE_NAME: Record<string, string> = { agency_admin: 'Agency admin', supervisor: 'Supervisor', client: 'Client', guard: 'Guard' }
 const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '')
@@ -17,6 +18,10 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
   const list = useApi<{ users: GuardRow[] }>(kind === 'guards' ? '/users?role=guard' : '/users')
   const sitesApi = useApi<{ sites: Site[] }>('/sites')
   const sites = sitesApi.data?.sites ?? []
+  const shiftsApi = useApi<{ shifts: ShiftRow[] }>(kind === 'guards' ? '/shifts' : null)
+  const shifts = shiftsApi.data?.shifts ?? []
+  const defaultShift = shifts.find((s) => s.isDefault)
+  const [importing, setImporting] = useState(false)
   const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? 'Archived site'
   const [params] = useSearchParams()
   const [adding, setAdding] = useState(params.get('add') === '1')
@@ -27,7 +32,7 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
   const pending = rows.filter((u) => u.face?.state === 'pending')
   const refresh = async () => { await list.reload(); onChange() }
   const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); await refresh() } catch (e) { setError(e) } }
-  const closeForms = () => { setAdding(false); setResetFor(null); setSitesFor(null) }
+  const closeForms = () => { setAdding(false); setResetFor(null); setSitesFor(null); setImporting(false) }
   const active = rows.filter((u) => u.status === 'active').length
 
   const table = (
@@ -36,7 +41,7 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
         <EmptyState icon={Users} text={kind === 'guards' ? 'Add your first guard to get started.' : 'Add supervisors and client logins.'} title={kind === 'guards' ? 'No guards yet' : 'Only you so far'} />
       ) : kind === 'guards' ? (
         <DataTable
-          cols={[{ key: 'g', label: 'Guard' }, { key: 'site', label: 'Site' }, { key: 'face', label: 'Face' }, { key: 'dev', label: 'Phone' }, { key: 's', label: 'Status' }, { key: 'x', label: '', align: 'right' }]}
+          cols={[{ key: 'g', label: 'Guard' }, { key: 'site', label: 'Site' }, { key: 'shift', label: 'Shift' }, { key: 'face', label: 'Face' }, { key: 'dev', label: 'Phone' }, { key: 's', label: 'Status' }, { key: 'x', label: '', align: 'right' }]}
           rows={rows.map((u) => ({
             g: <span className="flex items-center gap-2.5"><Avatar name={u.name} size={30} /><span><b className="block text-sm">{u.name}</b><span className="text-xs text-slate-500">{[u.empId, u.phone].filter(Boolean).join(' · ')}</span></span></span>,
             site: (
@@ -44,6 +49,12 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
                 <option value="">— No site —</option>
                 {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 {u.siteIds[0] && !sites.some((s) => s.id === u.siteIds[0]) ? <option value={u.siteIds[0]}>Archived site</option> : null}
+              </select>
+            ),
+            shift: (
+              <select aria-label={`Shift of ${u.name}`} className="input !h-8 !py-0 text-xs" onChange={(e) => void act(() => patch(`/users/${u.id}`, { shiftId: e.target.value || null }))} value={u.shiftId ?? ''}>
+                <option value="">{defaultShift ? `${defaultShift.name} (default)` : 'Default'}</option>
+                {shifts.filter((s) => !s.isDefault).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             ),
             face: u.face?.state === 'approved' ? <StatusBadge size="sm" tone="ok">Enrolled</StatusBadge> : u.face?.state === 'pending' ? <StatusBadge size="sm" tone="review">Approve</StatusBadge> : u.face?.state === 'rejected' ? <StatusBadge size="sm" tone="warn">Redo asked</StatusBadge> : <StatusBadge size="sm" tone="idle">Not enrolled</StatusBadge>,
@@ -84,11 +95,12 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
   return (
     <>
       <PageHead
-        actions={<Button icon={Plus} kind="accent" onClick={() => { closeForms(); setAdding(true) }} size="sm">{kind === 'guards' ? 'Add guard' : 'Add person'}</Button>}
+        actions={<div className="flex gap-2">{kind === 'guards' ? <Button icon={FileSpreadsheet} kind="ghost" onClick={() => { closeForms(); setImporting(true) }} size="sm">Bulk add (Excel)</Button> : null}<Button icon={Plus} kind="accent" onClick={() => { closeForms(); setAdding(true) }} size="sm">{kind === 'guards' ? 'Add guard' : 'Add person'}</Button></div>}
         sub={kind === 'guards' ? `${active} active guard${active === 1 ? '' : 's'} · they log in to the Android app with mobile number + PIN` : 'Supervisors and clients see only the sites you give them'}
         title={kind === 'guards' ? 'Guards' : 'Team & clients'}
       />
       {adding ? <AddForm kind={kind} onClose={() => setAdding(false)} onSaved={async () => { setAdding(false); await refresh() }} sites={sites} /> : null}
+      {importing ? <GuardImport onClose={() => setImporting(false)} onDone={refresh} /> : null}
       {resetFor ? <ResetForm onClose={() => setResetFor(null)} user={resetFor} /> : null}
       {sitesFor ? <SitesForm onClose={() => setSitesFor(null)} onSaved={async () => { setSitesFor(null); await refresh() }} sites={sites} user={sitesFor} /> : null}
       <div className="mb-3"><FormError error={error ?? list.error} /></div>

@@ -15,7 +15,9 @@
 
 - Guard Android app (`mobile/`, Capacitor 7 + React, app id `in.iotsoft.guardpatrol`): login + phone binding, face enrol (EdgeFolio plugin forked to `@jgp/cap-face-liveness`: thumbnails, Hindi text, interpreter freed after each check, timeout bug fixed), duty start/end with GPS + face checked on the phone, offline queue, history, menu, emergency call, en/hi. New `@jgp/cap-guard` plugin: ANDROID_ID, one high-accuracy fix with mock flag, cheap GPS-on status. Built for low-end phones: old WebViews (Chrome 70+), ~100–140 MB RAM, GPS only on demand, no background location. Tested on a Redmi (owner) and an API 33 emulator.
 
-**Next action:** M3 QR checkpoints (owner asked: QR scanning still left), incidents later in M5; rest of M2 (shifts, attendance rules, payroll Excel) still open.
+- M2 finished (2026-12-13): shifts (night shifts count on the start day), guard shift, holidays, agency rules (late 10 min, early 15 min, OT after 8:30 h, half day below 4 h, all editable), monthly grid with marks + day panel, corrections (guard asks from the app History, supervisor asks or decides for own sites, admin applies at once, nobody decides their own), payroll Excel + EdgeFolio ALOG file, guards Excel import — 50 server + 24 shared tests pass
+
+**Next action:** M3 QR patrol — checkpoints + QR labels, routes + schedule, live QR scan + result screens, missed / late rounds. Incidents in M5.
 **Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally

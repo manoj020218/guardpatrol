@@ -24,7 +24,7 @@ Client (read-only, own sites) · Guard (app only).
 - B5 Photo / screen spoof fails liveness (manual test with printed photo and phone screen, recorded).
 - B6 Manual supervisor check-in stored as `method: manual` with reason; never counted as face-verified.
 - B7 Overnight shift 22:00–06:00 produces one attendance row dated the start day; late/OT correct.
-- B8 Payroll Excel opens in EdgeFolio import without edits.
+- B8 Payroll export works with EdgeFolio without edits. Two files: (a) `guard-attendance-YYYY-MM.xlsx` (Summary + Daily sheets, EdgeFolio cloud report layout plus late / early / OT columns) for payroll people who work in Excel; (b) `AGL_guardpatrol_YYYY-MM.txt`, the ALOG punch log that EdgeFolio for Windows imports (Attendance → Import → ALOG; EnNo = Employee ID, mapped once). Changed 2026-12-13: EdgeFolio's own Excel import (Jenix XLS) takes only 3 employees per sheet, so it is not usable for an agency; the ALOG file is what EdgeFolio reads in bulk. Checked with EdgeFolio's own parser in the test.
 
 ## M3 Core patrol
 - C1 QR contains no readable site/checkpoint data beyond code; revoked token refused; replaced label works, old one refused.

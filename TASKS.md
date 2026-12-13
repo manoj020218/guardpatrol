@@ -29,13 +29,14 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] API: face enrol (1–3 captures, encrypted) → admin approve / redo; template only to the bound phone
 - [x] API: duty check-in/out (face score + GPS rules, offline replay flags), supervisor manual check-in/out
 - [x] web: Sites (map click-to-place, radius, GPS accuracy, emergency editor), Guards (site, face, phone columns + approval card + allow new phone), Team site assignment, Settings (agency, default numbers, face threshold, photos), Attendance day view + roster + manual check-in/out
-- [ ] guards: Excel import
+- [x] guards: Excel import (template with site/shift names, row-by-row check, plan limit, made-up PINs shown once)
 - [x] guards create / disable / reset PIN + limits (done in M1)
 - [x] mobile app skeleton (Capacitor 7), login, i18n, offline store — `mobile/` (2026-12-13)
 - [x] mobile: face enrol screen with cap-face-liveness (+ plugin change: return a small JPEG thumbnail; Hindi face screen)
 - [x] mobile: check-in/out face + GPS, offline queue (EdgeFolio offlineQueue pattern) — tested on Redmi 23076RN4BI
 - [ ] mobile: signed release APK (ARM only) once the VPS API is live; Hindi check of the new app + face-screen strings
-- [ ] shifts, assignments, attendance rules, monthly grid, corrections, payroll Excel
+- [x] shifts (night = start date), guard shift, holidays, agency rules (late / early / OT / half day), monthly grid, corrections (guard app, supervisor, admin), payroll Excel + EdgeFolio ALOG file (2026-12-13)
+- [ ] owner: Hindi check of the History “Report a wrong day” strings (HINDI_STRINGS rows 165–179)
 
 ## M3 Core patrol
 - [ ] sites + map + emergency numbers (tenant defaults, per-site edit); checkpoints + tokens + replace/revoke + label PDF

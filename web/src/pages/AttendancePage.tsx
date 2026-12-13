@@ -7,6 +7,8 @@ import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
 import type { Duty, Punch, Site } from './types'
+import { AttendanceMonth } from './AttendanceMonth'
+import { cx } from '@jgp/ui'
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
 const hm = (min: number | null) => (min == null ? '—' : `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')} h`)
@@ -33,6 +35,7 @@ function PunchCell({ p }: { p: Punch | null }) {
 export function AttendancePage() {
   const { me } = useAuth()
   const [date, setDate] = useState(localDate(new Date()))
+  const [view, setView] = useState<'day' | 'month'>('day')
   const [siteId, setSiteId] = useState('')
   const q = `/attendance?date=${date}${siteId ? `&siteId=${siteId}` : ''}`
   const day = useApi<{ duties: Duty[] }>(q)
@@ -49,10 +52,13 @@ export function AttendancePage() {
   return (
     <>
       <PageHead
-        actions={<div className="flex gap-2"><input aria-label="Date" className="input !h-9" onChange={(e) => setDate(e.target.value)} type="date" value={date} /><select aria-label="Site" className="input !h-9" onChange={(e) => setSiteId(e.target.value)} value={siteId}><option value="">All sites</option>{(sites.data?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
+        actions={<div className="flex gap-2">
+          <div className="flex rounded-xl bg-slate-100 p-0.5">{(['day', 'month'] as const).map((v) => <button className={cx('h-8 rounded-lg px-3 text-xs font-bold', view === v ? 'bg-white text-navy shadow-sm' : 'text-slate-500')} key={v} onClick={() => setView(v)} type="button">{v === 'day' ? 'Day' : 'Month'}</button>)}</div>
+          {view === 'day' ? <input aria-label="Date" className="input !h-9" onChange={(e) => setDate(e.target.value)} type="date" value={date} /> : null}<select aria-label="Site" className="input !h-9" onChange={(e) => setSiteId(e.target.value)} value={siteId}><option value="">All sites</option>{(sites.data?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
         sub={`${onDuty.length} on duty now · face + GPS verified`}
         title="Attendance"
       />
+      {view === 'month' ? <AttendanceMonth siteId={siteId} sites={sites.data?.sites ?? []} /> : <>
       {manual ? <ManualForm g={manual.g} kind={manual.kind} onClose={() => setManual(null)} onSaved={async () => { setManual(null); await refresh() }} /> : null}
       <div className="mb-3"><FormError error={day.error ?? roster.error} /></div>
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
@@ -87,6 +93,7 @@ export function AttendancePage() {
           <p className="mt-1 flex items-start gap-2 text-[11px] text-slate-500"><WifiOff className="mt-0.5 shrink-0" size={13} /> Offline check-ins arrive when the phone reconnects and are marked Offline.</p>
         </Card>
       </div>
+      </>}
     </>
   )
 }

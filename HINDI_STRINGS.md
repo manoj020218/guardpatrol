@@ -176,6 +176,21 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 162 | `back` | Back | वापस | |
 | 163 | `gpsOn` | GPS on | GPS चालू | |
 | 164 | `gpsOff` | GPS off | GPS बंद | |
+| 165 | `fixDay` | Report a wrong day | किसी दिन की गलती बताएं | |
+| 166 | `fixHint` | Forgot to end duty, phone was dead, or on leave? Tell your supervisor. | ड्यूटी ख़त्म करना भूल गए, फ़ोन बंद था, या छुट्टी थी? सुपरवाइज़र को बताएं। | |
+| 167 | `fixDate` | Day | दिन | |
+| 168 | `fixTimes` | Time wrong or missing | समय गलत या छूटा | |
+| 169 | `fixLeave` | I was on leave | उस दिन मेरी छुट्टी थी | |
+| 170 | `checkIn` | Came at | आने का समय | |
+| 171 | `checkOut` | Left at | जाने का समय | |
+| 172 | `fixReason` | What happened? | क्या हुआ? | |
+| 173 | `fixSent` | Sent to your supervisor. | सुपरवाइज़र को भेज दिया। | |
+| 174 | `myRequests` | My requests | मेरे अनुरोध | |
+| 175 | `reqPending` | Waiting | इंतज़ार में | |
+| 176 | `reqApproved` | Approved | मंज़ूर | |
+| 177 | `reqRejected` | Not approved | मंज़ूर नहीं | |
+| 178 | `errAlreadyPending` | A request for this day is already waiting. | इस दिन का अनुरोध पहले से इंतज़ार में है। | |
+| 179 | `errDateRange` | Choose a day from the last month. | पिछले एक महीने का कोई दिन चुनें। | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

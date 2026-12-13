@@ -62,3 +62,31 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const post = <T>(path: string, data: unknown) => api<T>(path, { method: 'POST', body: JSON.stringify(data) })
 export const patch = <T>(path: string, data: unknown) => api<T>(path, { method: 'PATCH', body: JSON.stringify(data) })
+
+/** Download a file from the API (Excel / text exports) with the user's login, then save it. */
+export async function download(path: string, filename: string): Promise<void> {
+  let r = await raw(path)
+  if (r.status === 401 && (await tryRefresh())) r = await raw(path)
+  if (!r.ok) {
+    const body = (await r.json().catch(() => ({}))) as { code?: string; message?: string }
+    throw new ApiError(r.status, body.code ?? 'ERROR', body.message ?? `Download failed (${r.status})`)
+  }
+  const url = URL.createObjectURL(await r.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+/** A picked file as base64 (no data: prefix), for JSON uploads. */
+export function fileBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(String(fr.result).split(',')[1] ?? '')
+    fr.onerror = () => reject(fr.error)
+    fr.readAsDataURL(file)
+  })
+}
