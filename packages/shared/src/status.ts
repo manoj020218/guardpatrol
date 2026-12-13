@@ -69,4 +69,6 @@ export const REASON: Record<string, string> = {
   TIME_CHANGED: 'Phone clock differs from server time',
   NEW_DEVICE: 'Guard logged in on a new phone',
   FACE_FAILED: 'Face verification failed',
+  INDOOR_GPS_SKIPPED: 'Indoor checkpoint: GPS not used',
+  NOT_IN_ROUND: 'Scanned when no round was open',
 }

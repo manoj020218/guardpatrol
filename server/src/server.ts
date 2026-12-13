@@ -3,14 +3,17 @@ import { connectDb, disconnectDb } from './config/db'
 import { env } from './config/env'
 import { logger } from './config/logger'
 import { startUsageReporter } from './services/usageReporter'
+import { startPatrolJob } from './services/patrol.service'
 
 async function main(): Promise<void> {
   await connectDb()
   const server = createApp().listen(env.PORT, env.HOST, () => logger.info({ host: env.HOST, port: env.PORT }, 'Guard Patrol API listening'))
   const stopReporter = startUsageReporter()
+  const stopPatrol = startPatrolJob()
   const shutdown = (sig: string) => {
     logger.info({ sig }, 'shutting down')
     stopReporter()
+    stopPatrol()
     server.close(() => void disconnectDb().finally(() => process.exit(0)))
     setTimeout(() => process.exit(1), 10_000).unref()
   }

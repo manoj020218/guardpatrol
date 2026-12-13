@@ -13,6 +13,7 @@ import { requireBoundDevice } from '../middleware/device'
 import { validateBody } from '../middleware/validate'
 import { audit } from '../services/audit.service'
 import { attendanceView, dutyPunch } from '../services/duty.service'
+import { guardRounds, scanCheckpoint } from '../services/patrol.service'
 import { openTemplate, sealTemplate } from '../services/faceCrypto'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
@@ -134,4 +135,27 @@ mobileRouter.post('/corrections', validateBody(guardCorrectionBody), asyncHandle
 mobileRouter.get('/corrections', asyncHandler(async (req, res) => {
   const list = await Correction.find({ guardId: req.user!.id }).sort({ createdAt: -1 }).limit(30).lean()
   res.json({ ok: true, corrections: list.map(correctionView) })
+}))
+
+/* ───────────── Patrol (M3) ───────────── */
+
+/** Rounds of the guard's duty site: open now, next ones, finished today. No QR tokens leave the server. */
+mobileRouter.get('/patrol', asyncHandler(async (req, res) => {
+  const duty = await Attendance.findOne({ guardId: req.user!.id, status: 'on_duty' }, { siteId: 1 }).lean()
+  if (!duty) return res.json({ ok: true, onDuty: false, rounds: [], serverTime: new Date().toISOString() })
+  return res.json({ ok: true, onDuty: true, siteId: String(duty.siteId), rounds: await guardRounds(String(duty.siteId)), serverTime: new Date().toISOString() })
+}))
+
+const scanBody = z.object({
+  clientId: z.string().min(8).max(64),
+  token: z.string().min(1).max(300),
+  at: z.coerce.date(),
+  gps: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), acc: z.number().min(0).max(100_000), mock: z.boolean().optional() }).strict(),
+  saveForReview: z.boolean().optional(),
+  note: z.string().trim().max(300).optional(),
+}).strict()
+
+mobileRouter.post('/scans', validateBody(scanBody), asyncHandler(async (req, res) => {
+  const r = await scanCheckpoint(req, req.body)
+  res.status(r.result === 'ok' || r.result === 'review' ? 201 : 200).json({ ok: true, ...r })
 }))

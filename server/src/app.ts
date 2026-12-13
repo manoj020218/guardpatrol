@@ -12,6 +12,7 @@ import { mobileRouter } from './routes/mobile.routes'
 import { attendanceRouter } from './routes/attendance.routes'
 import { correctionsRouter } from './routes/corrections.routes'
 import { holidaysRouter, shiftsRouter } from './routes/shifts.routes'
+import { alertsRouter, checkpointsRouter, roundsRouter, routesRouter } from './routes/patrol.routes'
 import { errorHandler, notFound } from './middleware/errorHandler'
 
 export function createApp() {
@@ -34,6 +35,10 @@ export function createApp() {
   app.use('/api/tenant', tenantRouter)
   app.use('/api/shifts', shiftsRouter)
   app.use('/api/holidays', holidaysRouter)
+  app.use('/api/checkpoints', checkpointsRouter)
+  app.use('/api/routes', routesRouter)
+  app.use('/api/rounds', roundsRouter)
+  app.use('/api/alerts', alertsRouter)
   // Duty paths: never behind the subscription gate.
   app.use('/api/mobile', mobileRouter)
   app.use('/api/attendance', attendanceRouter)
