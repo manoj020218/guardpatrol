@@ -26,7 +26,7 @@ order** we build it. The other files: `PROJECT_SPEC.md` (acceptance criteria), `
 | Play id | `in.iotsoft.guardpatrol` | Approved |
 | Trial limits | 90 days · 10 guards · 2 sites | Approved |
 | SOS backup alert | **WhatsApp** (billing `whatsapp-service`) when push SOS not acknowledged | Approved |
-| Hindi | Claude writes, owner checks (`HINDI_STRINGS.md`) | |
+| Hindi | Claude writes, owner checks (`HINDI_STRINGS.md`) | Approved 13 Dec 2026 |
 | Emergency numbers | **No fixed 112** — numbers differ by state; agency admin sets defaults in Settings and per site in Sites & map (name, number, show on SOS). Up to 4 shown as call buttons on guard SOS screen | Approved |
 
 ## 2. What we reuse (do not rebuild)
@@ -93,7 +93,7 @@ from the first demo to a real agency.
 - [x] UI kit: 19 guard + 4 supervisor + 11 admin + client + super admin + signup screens, flows, components
 - [x] Client approved the kit
 - [x] Owner confirmed domain, Play id, trial limits, WhatsApp fallback, editable emergency numbers
-- [ ] Owner checks Hindi text (`HINDI_STRINGS.md`)
+- [x] Owner checked Hindi text (`HINDI_STRINGS.md`) — approved 13 Dec 2026
 
 ### M1 — Foundation
 - Monorepo, `packages/shared` + `packages/ui` from the kit, lint/tsc/test in CI script
@@ -209,4 +209,4 @@ Usage reported daily = active guards (billing unit "Guard", client label "Agency
 
 ## 8. Open decisions (owner)
 
-All answered on 12 Dec 2026 (see §1). Still pending: owner's check of `HINDI_STRINGS.md`.
+All answered (see §1); Hindi approved 13 Dec 2026.

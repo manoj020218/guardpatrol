@@ -14,7 +14,7 @@
 - M2 web screens: Sites, Guards face approval / allow new phone / site, Team sites, Settings, Attendance — checked in Chrome with a simulated guard phone (enrol → approve → check-in refused at 810 m, accepted at the site → manual check-out)
 
 **Next action:** the mobile app skeleton (Capacitor 7: login + phone id, bootstrap, face enrol, check-in/out, offline queue), then shifts + attendance rules + payroll Excel.
-**Waiting on owner:** Hindi check (HINDI_STRINGS.md); paid-plan limits; merge of the billing branch; go-ahead before any VPS deploy.
+**Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally
 - `pnpm install` at repo root

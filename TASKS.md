@@ -9,7 +9,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] Client approved kit (12 Dec)
 - [x] Owner decisions: domain, Play id, 10 guards / 2 sites, WhatsApp fallback, editable emergency numbers
 - [x] Emergency numbers editable per site (kit), all guard text in Hindi + HINDI_STRINGS.md
-- [ ] Owner checks HINDI_STRINGS.md
+- [x] Owner checked HINDI_STRINGS.md — approved 13 Dec 2026
 
 ## M1 Foundation
 - [x] pnpm workspace; kit components → packages/ui, status/i18n/roles/subscription → packages/shared

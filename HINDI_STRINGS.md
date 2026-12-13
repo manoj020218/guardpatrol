@@ -1,6 +1,6 @@
 # Hindi text for review — guard app
 
-Please check the **Hindi** column. Write corrections in the **Correction** column (or tell me the key).
+Approved by the owner on 13 Dec 2026. New strings are added here for the next check.
 Source: `ui-kit/src/lib/i18n.ts` · 125 strings · 12 Dec 2026
 
 Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards know these words). Names of sites, checkpoints and people are data entered by the agency, not translated.
