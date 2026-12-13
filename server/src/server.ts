@@ -6,7 +6,7 @@ import { startUsageReporter } from './services/usageReporter'
 
 async function main(): Promise<void> {
   await connectDb()
-  const server = createApp().listen(env.PORT, '127.0.0.1', () => logger.info({ port: env.PORT }, 'Guard Patrol API listening'))
+  const server = createApp().listen(env.PORT, env.HOST, () => logger.info({ host: env.HOST, port: env.PORT }, 'Guard Patrol API listening'))
   const stopReporter = startUsageReporter()
   const shutdown = (sig: string) => {
     logger.info({ sig }, 'shutting down')

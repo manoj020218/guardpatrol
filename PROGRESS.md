@@ -13,7 +13,9 @@
 
 - M2 web screens: Sites, Guards face approval / allow new phone / site, Team sites, Settings, Attendance — checked in Chrome with a simulated guard phone (enrol → approve → check-in refused at 810 m, accepted at the site → manual check-out)
 
-**Next action:** the mobile app skeleton (Capacitor 7: login + phone id, bootstrap, face enrol, check-in/out, offline queue), then shifts + attendance rules + payroll Excel.
+- Guard Android app (`mobile/`, Capacitor 7 + React, app id `in.iotsoft.guardpatrol`): login + phone binding, face enrol (EdgeFolio plugin forked to `@jgp/cap-face-liveness`: thumbnails, Hindi text, interpreter freed after each check, timeout bug fixed), duty start/end with GPS + face checked on the phone, offline queue, history, menu, emergency call, en/hi. New `@jgp/cap-guard` plugin: ANDROID_ID, one high-accuracy fix with mock flag, cheap GPS-on status. Built for low-end phones: old WebViews (Chrome 70+), ~100–140 MB RAM, GPS only on demand, no background location. Tested on a Redmi (owner) and an API 33 emulator.
+
+**Next action:** M3 QR checkpoints (owner asked: QR scanning still left), incidents later in M5; rest of M2 (shifts, attendance rules, payroll Excel) still open.
 **Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally
@@ -22,3 +24,5 @@
 - Web: `pnpm --filter @jgp/web dev` → http://localhost:5175/app (proxies /api)
 - Create an agency like billing does: `POST /api/bridge/provision` with header `X-Bridge-Secret`
 - Tests: `pnpm test` (all packages); kit: `pnpm --filter @jgp/ui-kit build`
+- Guard app in a browser: `pnpm --filter @jgp/mobile dev` → http://localhost:5176 (simulated face; test location via localStorage `jgp.devFix`)
+- Guard app on a USB phone: copy `mobilefacenet.tflite` (EdgeFolio `APK/mobile/android/app/src/main/assets/`) into `mobile/android/app/src/main/assets/` (git-ignored); build with `JGP_LOCAL=1 VITE_API_BASE=http://localhost:3030/api`, `vite build`, `cap sync android`, `gradlew assembleDebug`; then `adb reverse tcp:3030 tcp:3030`. Stop the mobile Vite dev server before Gradle (its watcher locks build folders on Windows). Xiaomi: Developer options → Install via USB

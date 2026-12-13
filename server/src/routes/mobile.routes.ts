@@ -5,6 +5,7 @@ import { Attendance } from '../models/Attendance'
 import { FaceTemplate } from '../models/FaceTemplate'
 import { Site } from '../models/Site'
 import { Tenant, settingsOf } from '../models/Tenant'
+import { User } from '../models/User'
 import { authenticate, requirePermission } from '../middleware/auth'
 import { requireBoundDevice } from '../middleware/device'
 import { validateBody } from '../middleware/validate'
@@ -28,16 +29,17 @@ const sosNumbers = (site: { emergency?: { label: string; number: string; onSos: 
 /** Everything the phone needs to work offline for a shift. */
 mobileRouter.get('/bootstrap', asyncHandler(async (req, res) => {
   const me = req.user!
-  const [tenant, sites, face, open] = await Promise.all([
+  const [tenant, sites, face, open, self] = await Promise.all([
     Tenant.findById(me.tenantId, { name: 1, settings: 1, defaultEmergency: 1, branding: 1 }).lean(),
     Site.find({ _id: { $in: me.siteIds }, status: 'active' }).lean(),
     FaceTemplate.findOne({ userId: me.id }, { state: 1, rejectReason: 1 }).lean(),
     Attendance.findOne({ guardId: me.id, status: 'on_duty' }).lean(),
+    User.findById(me.id, { empId: 1, phone: 1 }).lean(),
   ])
   if (!tenant) throw AppError.notFound('Agency')
   res.json({
     ok: true,
-    me: { id: me.id, name: me.name },
+    me: { id: me.id, name: me.name, empId: self?.empId ?? null, phone: self?.phone ?? null },
     agency: { name: tenant.name, ...(({ keepFacePhotos: _k, ...rest }) => rest)(settingsOf(tenant)) },
     sites: sites.map((s) => ({ id: String(s._id), name: s.name, lat: s.lat, lng: s.lng, radiusM: s.radiusM, minAccuracyM: s.minAccuracyM, timezone: s.timezone, sos: sosNumbers(s, tenant.defaultEmergency) })),
     face: { state: face?.state ?? 'none', rejectReason: face?.rejectReason ?? null },

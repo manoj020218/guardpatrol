@@ -31,9 +31,10 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] web: Sites (map click-to-place, radius, GPS accuracy, emergency editor), Guards (site, face, phone columns + approval card + allow new phone), Team site assignment, Settings (agency, default numbers, face threshold, photos), Attendance day view + roster + manual check-in/out
 - [ ] guards: Excel import
 - [x] guards create / disable / reset PIN + limits (done in M1)
-- [ ] mobile app skeleton (Capacitor 7), login, i18n, offline store
-- [ ] mobile: face enrol screen with cap-face-liveness (+ plugin change: return a small JPEG thumbnail)
-- [ ] mobile: check-in/out face + GPS, offline queue (EdgeFolio offlineQueue pattern)
+- [x] mobile app skeleton (Capacitor 7), login, i18n, offline store — `mobile/` (2026-12-13)
+- [x] mobile: face enrol screen with cap-face-liveness (+ plugin change: return a small JPEG thumbnail; Hindi face screen)
+- [x] mobile: check-in/out face + GPS, offline queue (EdgeFolio offlineQueue pattern) — tested on Redmi 23076RN4BI
+- [ ] mobile: signed release APK (ARM only) once the VPS API is live; Hindi check of the new app + face-screen strings
 - [ ] shifts, assignments, attendance rules, monthly grid, corrections, payroll Excel
 
 ## M3 Core patrol

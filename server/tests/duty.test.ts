@@ -93,6 +93,10 @@ describe('face enrolment (C1)', () => {
     const raw = await mongoose.connection.db!.collection('facetemplates').findOne({})
     expect(raw!.enc.data).toBeTypeOf('string'); expect(raw!.thumbs).toBeUndefined()
     expect(JSON.stringify(raw)).not.toContain(String(face(2)[0]).slice(0, 8))
+    expect((await request(app).post(`/api/users/${g.id}/face`).set(a.auth).send({ decision: 'approve' })).body.code).toBe('ALREADY_DECIDED')
+    // An approved face can still be sent back: duty is blocked until a new enrolment is approved.
+    expect((await request(app).post(`/api/users/${g.id}/face`).set(a.auth).send({ decision: 'redo', reason: 'New photo needed' })).body.face.state).toBe('rejected')
+    expect((await request(app).get('/api/mobile/face/template').set(gh)).body.code).toBe('FACE_NOT_APPROVED')
     expect((await request(app).post(`/api/users/${g.id}/face`).set(a.auth).send({ decision: 'redo' })).body.code).toBe('ALREADY_DECIDED')
   })
   it('redo → guard sees the reason and can enrol again', async () => {

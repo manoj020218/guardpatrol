@@ -51,6 +51,7 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
             s: <StatusBadge size="sm" tone={u.status === 'active' ? 'ok' : 'idle'}>{u.status === 'active' ? 'Active' : 'Disabled'}</StatusBadge>,
             x: (
               <span className="flex justify-end gap-1">
+                {u.face?.state === 'approved' ? <Button icon={ScanFace} kind="ghost" onClick={() => void act(() => post(`/users/${u.id}/face`, { decision: 'redo', reason: 'Please register your face again' }))} size="sm">Face again</Button> : null}
                 {u.device ? <Button icon={Smartphone} kind="ghost" onClick={() => void act(() => post(`/users/${u.id}/device/release`, {}))} size="sm">Allow new phone</Button> : null}
                 <Button icon={KeyRound} kind="ghost" onClick={() => { closeForms(); setResetFor(u) }} size="sm">New PIN</Button>
                 <Button icon={u.status === 'active' ? UserX : UserCheck} kind="ghost" onClick={() => void act(() => patch(`/users/${u.id}`, { status: u.status === 'active' ? 'disabled' : 'active' }))} size="sm">{u.status === 'active' ? 'Disable' : 'Enable'}</Button>

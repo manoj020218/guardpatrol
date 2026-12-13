@@ -1,0 +1,35 @@
+import { ApiError, NetworkError, post } from './api'
+import { K, load, save } from './store'
+
+/**
+ * Offline queue (EdgeFolio offlineQueue pattern). Each item has its own clientEventId, so a replay
+ * that already reached the server comes back as "duplicate" instead of a second record.
+ * Replays in order; stops at the first network failure; drops items the server refuses for good.
+ */
+export type QueuedPunch = { kind: 'checkin' | 'checkout'; queuedAt: string; body: { clientEventId: string; at: string; siteId?: string; gps: { lat: number; lng: number; acc: number; mock?: boolean }; faceScore: number } }
+
+export const getQueue = async () => (await load<QueuedPunch[]>(K.queue)) ?? []
+export async function enqueue(item: QueuedPunch) { await save(K.queue, [...(await getQueue()), item]) }
+
+let running: Promise<{ sent: number; dropped: number }> | null = null
+export function flushQueue(): Promise<{ sent: number; dropped: number }> {
+  running ??= (async () => {
+    let items = await getQueue()
+    let sent = 0
+    let dropped = 0
+    while (items.length) {
+      const it = items[0]!
+      try {
+        await post(`/mobile/duty/${it.kind}`, it.body)
+        sent++
+      } catch (e) {
+        if (e instanceof NetworkError || (e instanceof ApiError && (e.status >= 500 || e.status === 401))) break
+        dropped++ // 4xx: refused for good (e.g. already on duty) — keep the queue moving
+      }
+      items = items.slice(1)
+      await save(K.queue, items)
+    }
+    return { sent, dropped }
+  })().finally(() => { running = null })
+  return running
+}

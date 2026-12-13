@@ -132,3 +132,75 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 123 | `tagCritical` | CRITICAL | ज़रूरी | |
 | 124 | `tagIndoor` | INDOOR · GPS relaxed | अंदर · GPS में छूट | |
 | 125 | `tagNext` | NEXT | अगला | |
+
+## New strings — guard app M2 (13 Dec 2026), please check
+
+| # | Key | English | Hindi | Correction |
+|---|---|---|---|---|
+| 126 | `enrolTitle` | Register your face | अपना चेहरा दर्ज करें | |
+| 127 | `enrolText` | Your face is used for duty check-in. Look at the camera in good light and blink when asked. | ड्यूटी हाज़िरी के लिए आपके चेहरे का उपयोग होता है। अच्छी रोशनी में कैमरे की ओर देखें और कहने पर पलक झपकाएं। | |
+| 128 | `enrolStart` | Start face registration | चेहरा दर्ज करना शुरू करें | |
+| 129 | `faceWaitTitle` | Waiting for approval | मंज़ूरी का इंतज़ार | |
+| 130 | `faceWaitText` | Your supervisor will approve your face. Then you can start duty. | आपके सुपरवाइज़र आपके चेहरे को मंज़ूरी देंगे। फिर आप ड्यूटी शुरू कर सकते हैं। | |
+| 131 | `faceRedoTitle` | Please register your face again | कृपया अपना चेहरा फिर से दर्ज करें | |
+| 132 | `checkAgain` | Check again | फिर से देखें | |
+| 133 | `noSiteTitle` | No site assigned | कोई साइट नहीं दी गई | |
+| 134 | `noSiteText` | Ask your supervisor to assign your site. | अपने सुपरवाइज़र से अपनी साइट देने को कहें। | |
+| 135 | `gettingGps` | Getting your location… | आपकी लोकेशन ली जा रही है… | |
+| 136 | `sending` | Sending… | भेजा जा रहा है… | |
+| 137 | `savedOffline` | Saved on phone. It uploads by itself when internet is back. | फ़ोन में सेव। इंटरनेट आने पर अपने आप अपलोड होगा। | |
+| 138 | `dutyEnded` | Duty ended | ड्यूटी ख़त्म | |
+| 139 | `since` | since | से | |
+| 140 | `worked` | Worked | काम किया | |
+| 141 | `errFaceNoMatch` | Face did not match. Try again in good light. | चेहरा नहीं मिला। अच्छी रोशनी में फिर से करें। | |
+| 142 | `errOutside` | You are {m} m from the site. Check in at the site. | आप साइट से {m} मीटर दूर हैं। साइट पर पहुंचकर हाज़िरी लगाएं। | |
+| 143 | `errMock` | Fake location app found. Turn it off and try again. | नकली लोकेशन ऐप मिला। उसे बंद करके फिर से करें। | |
+| 144 | `errLocationOff` | Turn on Location in phone settings. | फ़ोन की सेटिंग में लोकेशन चालू करें। | |
+| 145 | `errPermission` | Allow camera and location for this app in phone settings. | फ़ोन की सेटिंग में इस ऐप को कैमरा और लोकेशन की अनुमति दें। | |
+| 146 | `errDevice` | This phone is not registered for you. Ask your supervisor to allow a new phone. | यह फ़ोन आपके नाम पर दर्ज नहीं है। सुपरवाइज़र से नए फ़ोन की अनुमति देने को कहें। | |
+| 147 | `errLogin` | Wrong mobile number or PIN. | मोबाइल नंबर या पिन गलत है। | |
+| 148 | `errNetwork` | No internet. Try again. | इंटरनेट नहीं है। फिर से करें। | |
+| 149 | `errGeneric` | Something went wrong. Try again. | कुछ गड़बड़ हुई। फिर से करें। | |
+| 150 | `errFaceCancelled` | Face check was not completed. | चेहरा जांच पूरी नहीं हुई। | |
+| 151 | `errNotApproved` | Your face is not approved yet. Ask your supervisor. | आपका चेहरा अभी मंज़ूर नहीं हुआ है। सुपरवाइज़र से पूछें। | |
+| 152 | `errAlreadyOn` | You are already on duty. | आप पहले से ड्यूटी पर हैं। | |
+| 153 | `errNeedOnline` | Connect to the internet once to set up this phone. | इस फ़ोन को सेट करने के लिए एक बार इंटरनेट से जुड़ें। | |
+| 154 | `logout` | Log out | लॉग आउट | |
+| 155 | `language` | Language | भाषा | |
+| 156 | `endDutyConfirm` | End duty now? Your face will be checked. | क्या अभी ड्यूटी ख़त्म करें? आपका चेहरा जांचा जाएगा। | |
+| 157 | `yesEnd` | Yes, end duty | हां, ड्यूटी ख़त्म करें | |
+| 158 | `noDuties` | No duty this month yet. | इस महीने अभी कोई ड्यूटी नहीं। | |
+| 159 | `manual` | Manual | मैनुअल | |
+| 160 | `menu` | Menu | मेन्यू | |
+| 161 | `appVersion` | App version | ऐप वर्ज़न | |
+| 162 | `back` | Back | वापस | |
+| 163 | `gpsOn` | GPS on | GPS चालू | |
+| 164 | `gpsOff` | GPS off | GPS बंद | |
+
+## Face screen (native, Android) — 13 Dec 2026, please check
+
+Source: `mobile/native-plugins/cap-face-liveness/.../FaceText.kt`. `{i}` / `{n}` are numbers (1 of 3).
+
+| # | Key | English | Hindi | Correction |
+|---|---|---|---|---|
+| F1 | `tipCloser` | Come a little closer to the camera | कैमरे के थोड़ा पास आएं | |
+| F2 | `tipBlink` | Blink once and hold still | एक बार पलक झपकाएं और स्थिर रहें | |
+| F3 | `tipEyeLevel` | Hold the phone at eye level | फ़ोन को आंखों की ऊंचाई पर रखें | |
+| F4 | `tipLight` | Face the light, avoid bright light behind you | रोशनी की ओर मुंह करें, पीछे तेज़ रोशनी न हो | |
+| F5 | `lookBlink` | Look at the oval and blink your eyes, please 👀 | ओवल में देखें और पलक झपकाएं 👀 | |
+| F6 | `comeCloser` | Come closer to the camera | कैमरे के पास आएं | |
+| F7 | `moveAway` | Move the phone a little away | फ़ोन थोड़ा दूर करें | |
+| F8 | `keepInside` | Keep your face inside the oval | चेहरा ओवल के अंदर रखें | |
+| F9 | `lookStraight` | Look straight at the camera | सीधे कैमरे में देखें | |
+| F10 | `eyesOpen` | Keep your eyes open | आंखें खुली रखें | |
+| F11 | `noFace` | No face detected — look at the camera | चेहरा नहीं दिखा — कैमरे में देखें | |
+| F12 | `checking` | Checking… hold still | जांच हो रही है… स्थिर रहें | |
+| F13 | `oneMoreBlink` | Great! One more blink 😊 | बहुत अच्छे! एक बार और पलक झपकाएं 😊 | |
+| F14 | `lightBlink` | Face the light so we can see your eyes, then blink | रोशनी की ओर मुंह करें ताकि आंखें दिखें, फिर पलक झपकाएं | |
+| F15 | `closeFully` | Close your eyes fully, then open them | आंखें पूरी बंद करें, फिर खोलें | |
+| F16 | `greatHold` | Great. Look straight at the camera and hold still | बहुत अच्छे। सीधे कैमरे में देखें और स्थिर रहें | |
+| F17 | `holdStill` | Hold still… | स्थिर रहें… | |
+| F18 | `matched` | Face matched ✓ | चेहरा मिल गया ✓ | |
+| F19 | `oneMore` | One more, please. Look straight at the camera | एक बार और। सीधे कैमरे में देखें | |
+| F20 | `captured` | Face ID captured ✓ | चेहरा दर्ज हो गया ✓ | |
+| F21 | `progress` | Good, {i} of {n}. Hold still… | बढ़िया, {n} में से {i}। स्थिर रहें… | |

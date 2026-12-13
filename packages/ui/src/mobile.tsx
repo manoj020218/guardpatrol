@@ -34,12 +34,14 @@ export function StatusBar({ online = true, gps = 8, pending = 0, light }: { onli
   )
 }
 
-export function ConnStrip({ online, gps, pending, t }: { online: boolean; gps: number | null; pending: number; t?: T }) {
-  const gpsTone = gps === null ? 'bg-bad-soft text-bad' : gps <= 20 ? 'bg-ok-soft text-ok' : gps <= 50 ? 'bg-warn-soft text-warn' : 'bg-bad-soft text-bad'
+/** gps = last fix accuracy (m). gpsOn = phone's Location switch, when no fix has been taken yet. */
+export function ConnStrip({ online, gps, gpsOn, pending, t }: { online: boolean; gps: number | null; gpsOn?: boolean | null; pending: number; t?: T }) {
+  const gpsTone = gps === null ? (gpsOn ? 'bg-ok-soft text-ok' : 'bg-bad-soft text-bad') : gps <= 20 ? 'bg-ok-soft text-ok' : gps <= 50 ? 'bg-warn-soft text-warn' : 'bg-bad-soft text-bad'
+  const gpsText = gps !== null ? `GPS ±${gps} m` : gpsOn === true ? (t ? t('gpsOn') : 'GPS on') : gpsOn === false ? (t ? t('gpsOff') : 'GPS off') : t ? t('noGps') : 'No GPS'
   return (
     <div className="flex gap-1.5 px-4">
       <span className={cx('flex items-center gap-1 rounded-full px-2 py-1 text-[10.5px] font-bold', gpsTone)}>
-        <Satellite size={11} /> {gps === null ? (t ? t('noGps') : 'No GPS') : `GPS ±${gps} m`}
+        <Satellite size={11} /> {gpsText}
       </span>
       <span className={cx('flex items-center gap-1 rounded-full px-2 py-1 text-[10.5px] font-bold', online ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn')}>
         {online ? <Wifi size={11} /> : <CloudOff size={11} />} {t ? t(online ? 'online' : 'offline') : online ? 'Online' : 'Offline'}

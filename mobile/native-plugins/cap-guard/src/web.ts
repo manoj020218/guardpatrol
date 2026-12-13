@@ -1,0 +1,24 @@
+import { WebPlugin } from '@capacitor/core'
+import type { DeviceInfo, FixOptions, GpsFix, GpsStatus, GuardDevicePlugin } from './definitions'
+
+/** Browser fallback for development: random id kept in localStorage, browser geolocation (never mock). */
+export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
+  async getDevice(): Promise<DeviceInfo> {
+    let id = localStorage.getItem('jgp.webDeviceUid')
+    if (!id) { id = `web-${crypto.randomUUID()}`; localStorage.setItem('jgp.webDeviceUid', id) }
+    return { deviceUid: id, model: 'Browser', androidVersion: '' }
+  }
+  async getStatus(): Promise<GpsStatus> {
+    return { locationOn: Boolean(navigator.geolocation), permission: 'prompt' }
+  }
+  getFix(options?: FixOptions): Promise<GpsFix> {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(Object.assign(new Error('No location'), { code: 'LOCATION_OFF' }))
+      navigator.geolocation.getCurrentPosition(
+        (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy), mock: false, at: new Date(p.timestamp).toISOString() }),
+        (e) => reject(Object.assign(new Error(e.message), { code: e.code === 1 ? 'PERMISSION_DENIED' : e.code === 3 ? 'TIMEOUT' : 'LOCATION_OFF' })),
+        { enableHighAccuracy: true, timeout: options?.timeoutMs ?? 20000, maximumAge: 0 },
+      )
+    })
+  }
+}

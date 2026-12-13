@@ -81,12 +81,15 @@ usersRouter.get('/:id/face', asyncHandler(async (req, res) => {
 
 const decideBody = z.object({ decision: z.enum(['approve', 'redo']), reason: z.string().trim().max(200).optional() }).strict()
 
-/** Approve, or ask the guard to enrol again (spec C1). Thumbnails are dropped unless the agency keeps photos. */
+/** Approve, or ask the guard to enrol again (spec C1), also after approval. Thumbnails are dropped unless the agency keeps photos. */
 usersRouter.post('/:id/face', validateBody(decideBody), asyncHandler(async (req, res) => {
   const b = req.body as z.infer<typeof decideBody>
   const f = await FaceTemplate.findOne({ userId: req.params.id })
   if (!f) throw AppError.notFound('Face enrolment')
-  if (f.state !== 'pending') throw AppError.conflict('This enrolment was already decided', 'ALREADY_DECIDED')
+  // Approve only a pending enrolment. "Redo" also works on an approved face (new look, poor first scan):
+  // the guard can no longer start duty until a new enrolment is approved.
+  const allowed = b.decision === 'approve' ? f.state === 'pending' : f.state === 'pending' || f.state === 'approved'
+  if (!allowed) throw AppError.conflict('This enrolment was already decided', 'ALREADY_DECIDED')
   const t = await Tenant.findById(req.user!.tenantId, { settings: 1 }).lean()
   f.state = b.decision === 'approve' ? 'approved' : 'rejected'
   f.decidedBy = new Types.ObjectId(req.user!.id) as never

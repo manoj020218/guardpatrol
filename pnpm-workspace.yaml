@@ -3,3 +3,5 @@ packages:
   - ui-kit
   - server
   - web
+  - mobile
+  - mobile/native-plugins/*

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Guard Patrol</string>
+    <string name="title_activity_main">Guard Patrol</string>
+    <string name="package_name">in.iotsoft.guardpatrol</string>
+    <string name="custom_url_scheme">in.iotsoft.guardpatrol</string>
+</resources>

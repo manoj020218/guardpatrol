@@ -1,0 +1,39 @@
+{
+  "name": "@jgp/mobile",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Jenix Guard Patrol — guard Android app (Capacitor 7 + React).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "plugins": "pnpm --filter @jgp/cap-guard --filter @jgp/cap-face-liveness build",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/network": "^7.0.0",
+    "@capacitor/preferences": "^7.0.0",
+    "@jgp/cap-face-liveness": "workspace:*",
+    "@jgp/cap-guard": "workspace:*",
+    "@jgp/shared": "workspace:*",
+    "@jgp/ui": "workspace:*",
+    "lucide-react": "^0.383.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.1"
+  }
+}

@@ -130,11 +130,51 @@ const STRINGS = {
   tagCritical: { en: 'CRITICAL', hi: 'ज़रूरी' },
   tagIndoor: { en: 'INDOOR · GPS relaxed', hi: 'अंदर · GPS में छूट' },
   tagNext: { en: 'NEXT', hi: 'अगला' },
+  // Guard app M2 (added 13 Dec 2026)
+  enrolTitle: { en: 'Register your face', hi: 'अपना चेहरा दर्ज करें' },
+  enrolText: { en: 'Your face is used for duty check-in. Look at the camera in good light and blink when asked.', hi: 'ड्यूटी हाज़िरी के लिए आपके चेहरे का उपयोग होता है। अच्छी रोशनी में कैमरे की ओर देखें और कहने पर पलक झपकाएं।' },
+  enrolStart: { en: 'Start face registration', hi: 'चेहरा दर्ज करना शुरू करें' },
+  faceWaitTitle: { en: 'Waiting for approval', hi: 'मंज़ूरी का इंतज़ार' },
+  faceWaitText: { en: 'Your supervisor will approve your face. Then you can start duty.', hi: 'आपके सुपरवाइज़र आपके चेहरे को मंज़ूरी देंगे। फिर आप ड्यूटी शुरू कर सकते हैं।' },
+  faceRedoTitle: { en: 'Please register your face again', hi: 'कृपया अपना चेहरा फिर से दर्ज करें' },
+  checkAgain: { en: 'Check again', hi: 'फिर से देखें' },
+  noSiteTitle: { en: 'No site assigned', hi: 'कोई साइट नहीं दी गई' },
+  noSiteText: { en: 'Ask your supervisor to assign your site.', hi: 'अपने सुपरवाइज़र से अपनी साइट देने को कहें।' },
+  gettingGps: { en: 'Getting your location…', hi: 'आपकी लोकेशन ली जा रही है…' },
+  sending: { en: 'Sending…', hi: 'भेजा जा रहा है…' },
+  savedOffline: { en: 'Saved on phone. It uploads by itself when internet is back.', hi: 'फ़ोन में सेव। इंटरनेट आने पर अपने आप अपलोड होगा।' },
+  dutyEnded: { en: 'Duty ended', hi: 'ड्यूटी ख़त्म' },
+  since: { en: 'since', hi: 'से' },
+  worked: { en: 'Worked', hi: 'काम किया' },
+  errFaceNoMatch: { en: 'Face did not match. Try again in good light.', hi: 'चेहरा नहीं मिला। अच्छी रोशनी में फिर से करें।' },
+  errOutside: { en: 'You are {m} m from the site. Check in at the site.', hi: 'आप साइट से {m} मीटर दूर हैं। साइट पर पहुंचकर हाज़िरी लगाएं।' },
+  errMock: { en: 'Fake location app found. Turn it off and try again.', hi: 'नकली लोकेशन ऐप मिला। उसे बंद करके फिर से करें।' },
+  errLocationOff: { en: 'Turn on Location in phone settings.', hi: 'फ़ोन की सेटिंग में लोकेशन चालू करें।' },
+  errPermission: { en: 'Allow camera and location for this app in phone settings.', hi: 'फ़ोन की सेटिंग में इस ऐप को कैमरा और लोकेशन की अनुमति दें।' },
+  errDevice: { en: 'This phone is not registered for you. Ask your supervisor to allow a new phone.', hi: 'यह फ़ोन आपके नाम पर दर्ज नहीं है। सुपरवाइज़र से नए फ़ोन की अनुमति देने को कहें।' },
+  errLogin: { en: 'Wrong mobile number or PIN.', hi: 'मोबाइल नंबर या पिन गलत है।' },
+  errNetwork: { en: 'No internet. Try again.', hi: 'इंटरनेट नहीं है। फिर से करें।' },
+  errGeneric: { en: 'Something went wrong. Try again.', hi: 'कुछ गड़बड़ हुई। फिर से करें।' },
+  errFaceCancelled: { en: 'Face check was not completed.', hi: 'चेहरा जांच पूरी नहीं हुई।' },
+  errNotApproved: { en: 'Your face is not approved yet. Ask your supervisor.', hi: 'आपका चेहरा अभी मंज़ूर नहीं हुआ है। सुपरवाइज़र से पूछें।' },
+  errAlreadyOn: { en: 'You are already on duty.', hi: 'आप पहले से ड्यूटी पर हैं।' },
+  errNeedOnline: { en: 'Connect to the internet once to set up this phone.', hi: 'इस फ़ोन को सेट करने के लिए एक बार इंटरनेट से जुड़ें।' },
+  logout: { en: 'Log out', hi: 'लॉग आउट' },
+  language: { en: 'Language', hi: 'भाषा' },
+  endDutyConfirm: { en: 'End duty now? Your face will be checked.', hi: 'क्या अभी ड्यूटी ख़त्म करें? आपका चेहरा जांचा जाएगा।' },
+  yesEnd: { en: 'Yes, end duty', hi: 'हां, ड्यूटी ख़त्म करें' },
+  noDuties: { en: 'No duty this month yet.', hi: 'इस महीने अभी कोई ड्यूटी नहीं।' },
+  manual: { en: 'Manual', hi: 'मैनुअल' },
+  menu: { en: 'Menu', hi: 'मेन्यू' },
+  appVersion: { en: 'App version', hi: 'ऐप वर्ज़न' },
+  back: { en: 'Back', hi: 'वापस' },
+  gpsOn: { en: 'GPS on', hi: 'GPS चालू' },
+  gpsOff: { en: 'GPS off', hi: 'GPS बंद' },
 } as const
 
 export type StringKey = keyof typeof STRINGS
 
 export function makeT(lang: Lang) {
-  return (key: StringKey) => STRINGS[key][lang]
+  return (key: StringKey): string => STRINGS[key][lang]
 }
 export type T = ReturnType<typeof makeT>

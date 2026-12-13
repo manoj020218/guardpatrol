@@ -1,0 +1,34 @@
+import { useState, type FormEvent } from 'react'
+import { ShieldCheck } from 'lucide-react'
+import { Button, G, cx } from '@jgp/ui'
+import { useApp } from '../lib/app'
+import { Page } from './parts'
+
+/** Kit G1: mobile + PIN. The first login links this phone to the guard. */
+export function LoginScreen() {
+  const { t, login, loginError, busy, lang, setLang } = useApp()
+  const [mobile, setMobile] = useState('')
+  const [pin, setPin] = useState('')
+  const submit = (e: FormEvent) => { e.preventDefault(); void login(mobile, pin) }
+  return (
+    <Page>
+      <form className="flex flex-1 flex-col justify-center gap-5 px-7" onSubmit={submit}>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-navy"><ShieldCheck className="text-amber" size={34} /></span>
+          <div className={cx('text-xl font-extrabold', G.text)}>{t('appName')}</div>
+        </div>
+        <div className="space-y-3">
+          <input autoComplete="tel" className="input h-14 text-lg tracking-wide" inputMode="tel" maxLength={14} onChange={(e) => setMobile(e.target.value)} placeholder={t('mobile')} required value={mobile} />
+          <input autoComplete="current-password" className="input h-14 text-center text-2xl tracking-[.6em] placeholder:text-base placeholder:tracking-normal" inputMode="numeric" maxLength={6} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={t('pin')} required type="password" value={pin} />
+          {loginError ? <p className="rounded-xl bg-bad-soft px-3 py-2 text-sm font-semibold text-bad" role="alert">{loginError}</p> : null}
+        </div>
+        <Button disabled={busy !== null || mobile.length < 10 || pin.length < 4} full kind="primary" size="xl" type="submit">{busy ? t('sending') : t('login')}</Button>
+      </form>
+      <div className="flex justify-center gap-4 pb-6 text-xs font-semibold">
+        <button className={lang === 'en' ? 'text-navy underline' : G.muted} onClick={() => setLang('en')} type="button">English</button>
+        <span className={G.muted}>·</span>
+        <button className={lang === 'hi' ? 'text-navy underline' : G.muted} onClick={() => setLang('hi')} type="button">हिंदी</button>
+      </div>
+    </Page>
+  )
+}

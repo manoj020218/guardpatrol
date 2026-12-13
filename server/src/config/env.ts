@@ -4,6 +4,8 @@ import { z } from 'zod'
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3030),
+  /** 127.0.0.1 behind nginx; 0.0.0.0 only for LAN tests with a phone */
+  HOST: z.string().default('127.0.0.1'),
   MONGO_URI: z.string().min(1),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_ACCESS_TTL: z.string().default('15m'),
