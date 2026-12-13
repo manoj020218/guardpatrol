@@ -182,3 +182,17 @@ describe('isolation of M2 data (A1)', () => {
     expect((await request(app).post('/api/attendance/manual').set(b.auth).send({ guardId: g.id, kind: 'out', reason: 'injury' })).status).toBe(404)
   })
 })
+
+describe('M2 web support', () => {
+  it('roster lists own-site guards with duty; sites must be the agency\'s own', async () => {
+    const { a, g, site, gh } = await setup()
+    await request(app).post('/api/mobile/duty/checkin').set(gh).send(punch())
+    const r = await request(app).get('/api/attendance/roster').set(a.auth)
+    expect(r.body.guards).toHaveLength(1)
+    expect(r.body.guards[0]).toMatchObject({ id: g.id, duty: { status: 'on_duty', siteId: site.id } })
+    const b = await newAgency()
+    const bad = await request(app).post('/api/users').set(b.auth).send({ role: 'guard', name: 'Spy Guard', phone: nextPhone(), pin: '1234', siteIds: [site.id] })
+    expect(bad.body.code).toBe('BAD_SITE')
+    expect((await request(app).patch('/api/tenant').set(a.auth).send({ branding: { contactLine: 'Jaipur · 0141-4000000' } })).body.tenant.branding.contactLine).toBe('Jaipur · 0141-4000000')
+  })
+})

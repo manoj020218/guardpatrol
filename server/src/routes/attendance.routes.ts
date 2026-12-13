@@ -29,6 +29,15 @@ attendanceRouter.get('/', requirePermission('attendance.view'), asyncHandler(asy
   res.json({ ok: true, date, duties: list.map(attendanceView) })
 }))
 
+/** Guards of the caller's sites with their duty right now (supervisor roster + manual check-in). */
+attendanceRouter.get('/roster', requirePermission('attendance.view'), asyncHandler(async (req, res) => {
+  const scope = siteScope(req)
+  const guards = await User.find({ role: 'guard', status: 'active', ...(scope ? { siteIds: { $in: scope } } : {}) }, { name: 1, empId: 1, phone: 1, siteIds: 1 }).sort({ name: 1 }).limit(2000).lean()
+  const open = await Attendance.find({ status: 'on_duty', guardId: { $in: guards.map((g) => g._id) } }).lean()
+  const byGuard = new Map(open.map((a) => [String(a.guardId), a]))
+  res.json({ ok: true, guards: guards.map((g) => { const a = byGuard.get(String(g._id)); return { id: String(g._id), name: g.name, empId: g.empId ?? null, phone: g.phone ?? null, siteIds: (g.siteIds ?? []).map(String), duty: a ? attendanceView(a) : null } }) })
+}))
+
 const manualBody = z.object({
   guardId: objectId,
   kind: z.enum(['in', 'out']),

@@ -5,6 +5,7 @@ import { User } from '../models/User'
 import { Tenant, settingsOf } from '../models/Tenant'
 import { Device } from '../models/Device'
 import { FaceTemplate } from '../models/FaceTemplate'
+import { Site } from '../models/Site'
 import { authenticate, requirePermission } from '../middleware/auth'
 import { requireWritableSubscription } from '../middleware/subscriptionGate'
 import { validateBody } from '../middleware/validate'
@@ -26,6 +27,13 @@ const createBody = z.discriminatedUnion('role', [
   z.object({ role: z.literal('guard'), name: z.string().trim().min(2).max(100), phone: phoneField, pin: z.string().regex(/^\d{4,6}$/, 'PIN must be 4–6 digits'), empId: z.string().trim().max(30).optional(), siteIds: z.array(objectId).max(50).default([]) }),
   z.object({ role: z.enum(['agency_admin', 'supervisor', 'client']), name: z.string().trim().min(2).max(100), email: z.string().trim().toLowerCase().email(), phone: phoneField.optional(), password: z.string().min(8).max(200), empId: z.string().trim().max(30).optional(), siteIds: z.array(objectId).max(200).default([]) }),
 ])
+
+/** Assigned sites must be this agency's active sites. */
+async function assertSites(siteIds: string[] | undefined): Promise<void> {
+  if (!siteIds?.length) return
+  const n = await Site.countDocuments({ _id: { $in: siteIds }, status: 'active' })
+  if (n !== new Set(siteIds).size) throw AppError.badRequest('Choose sites from your own list', 'BAD_SITE')
+}
 
 async function assertLimit(tenantId: string, role: string): Promise<void> {
   if (role === 'client') return
@@ -101,6 +109,7 @@ usersRouter.post('/:id/device/release', asyncHandler(async (req, res) => {
 usersRouter.post('/', validateBody(createBody), asyncHandler(async (req, res) => {
   const b = req.body as z.infer<typeof createBody>
   await assertLimit(req.user!.tenantId, b.role)
+  await assertSites(b.siteIds)
   const doc = b.role === 'guard'
     ? { role: b.role, name: b.name, phone: b.phone, empId: b.empId, siteIds: b.siteIds, pinHash: await hashSecret(b.pin) }
     : { role: b.role, name: b.name, email: b.email, phone: b.phone, empId: b.empId, siteIds: b.siteIds, passwordHash: await hashSecret(b.password), mustChangePassword: true }
@@ -123,6 +132,7 @@ usersRouter.patch('/:id', validateBody(patchBody), asyncHandler(async (req, res)
   if (!u) throw AppError.notFound('User')
   if (String(u._id) === req.user!.id && b.status === 'disabled') throw AppError.badRequest('You cannot disable your own account', 'SELF_DISABLE')
   if (b.status === 'active' && u.status === 'disabled') await assertLimit(req.user!.tenantId, u.role)
+  await assertSites(b.siteIds)
   if (b.name !== undefined) u.name = b.name
   if (b.empId !== undefined) u.empId = b.empId
   if (b.siteIds) u.siteIds = b.siteIds.map((s) => new Types.ObjectId(s)) as unknown as typeof u.siteIds

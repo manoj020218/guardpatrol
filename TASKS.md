@@ -20,7 +20,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] web: login, forced password change, role menu, overview, guards, team & clients, subscription page + banners
 - [x] tenant isolation test suite (plugin + API level)
 - [x] billing platform (`Billing at IOT soft` repo, branch `feature/guardpatrol-bridge`, not merged/deployed): product seed, signup → bridge provision (90-day trial), usage ingest, superadmin list/extend/activate/suspend/unsuspend/sync → bridge subscription; 10 tests + live check against this API
-- [ ] owner: confirm paid-plan limits (provisional 500 guards / 100 sites / 20 admins / 5000 checkpoints)
+- [x] owner confirmed paid-plan limits 500 guards / 100 sites / 20 admins / 5000 checkpoints (13 Dec 2026)
 - [ ] deploy: VPS (owner confirms) — nginx `guardpatrol.iotsoft.in`, PM2 API, Mongo db `guardpatrol`, env secrets
 
 ## M2 Guards and attendance
@@ -28,7 +28,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] API: sites (minimal, pulled from M3: geofence, accuracy, emergency numbers), agency settings
 - [x] API: face enrol (1–3 captures, encrypted) → admin approve / redo; template only to the bound phone
 - [x] API: duty check-in/out (face score + GPS rules, offline replay flags), supervisor manual check-in/out
-- [ ] web: Sites page (map pin, radius, emergency editor), Guards face column + approval card + allow new phone + assign site, Settings (default numbers, face threshold), Attendance today
+- [x] web: Sites (map click-to-place, radius, GPS accuracy, emergency editor), Guards (site, face, phone columns + approval card + allow new phone), Team site assignment, Settings (agency, default numbers, face threshold, photos), Attendance day view + roster + manual check-in/out
 - [ ] guards: Excel import
 - [x] guards create / disable / reset PIN + limits (done in M1)
 - [ ] mobile app skeleton (Capacitor 7), login, i18n, offline store

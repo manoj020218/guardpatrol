@@ -11,7 +11,9 @@
 
 - M2 API (commit 2aae317): sites + emergency numbers, agency settings, one phone per guard, face enrolment + approval (AES-GCM), duty check-in/out with GPS + face rules and offline flags, supervisor manual check-in — 38 server tests pass
 
-**Next action:** M2 web screens (Sites, Guards face approval / allow new phone / assign site, Settings, Attendance today), then the mobile app skeleton (Capacitor 7: login + phone id, bootstrap, face enrol, check-in/out, offline queue), then shifts + attendance rules + payroll Excel.
+- M2 web screens: Sites, Guards face approval / allow new phone / site, Team sites, Settings, Attendance — checked in Chrome with a simulated guard phone (enrol → approve → check-in refused at 810 m, accepted at the site → manual check-out)
+
+**Next action:** the mobile app skeleton (Capacitor 7: login + phone id, bootstrap, face enrol, check-in/out, offline queue), then shifts + attendance rules + payroll Excel.
 **Waiting on owner:** Hindi check (HINDI_STRINGS.md); paid-plan limits; merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally

@@ -24,6 +24,7 @@ tenantRouter.get('/', asyncHandler(async (req, res) => {
 const patch = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   city: z.string().trim().max(80).optional(),
+  branding: z.object({ contactLine: z.string().trim().max(160), reportHeader: z.string().trim().max(120) }).partial().strict().optional(),
   defaultEmergency: emergencyList.optional(),
   settings: z.object({
     faceThreshold: z.number().int().min(40).max(95),
@@ -39,6 +40,7 @@ tenantRouter.patch('/', requireWritableSubscription, validateBody(patch), asyncH
   if (b.name) set.name = b.name
   if (b.city !== undefined) set.city = b.city
   if (b.defaultEmergency) set.defaultEmergency = b.defaultEmergency
+  for (const [k, v] of Object.entries(b.branding ?? {})) set[`branding.${k}`] = v
   for (const [k, v] of Object.entries(b.settings ?? {})) set[`settings.${k}`] = v
   const t = await Tenant.findByIdAndUpdate(req.user!.tenantId, { $set: set }, { new: true, runValidators: true }).lean()
   if (!t) throw AppError.notFound('Agency')

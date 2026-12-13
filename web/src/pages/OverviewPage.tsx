@@ -25,14 +25,16 @@ export function OverviewPage({ info }: { info: SubscriptionInfo | null }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiTile icon={Users} label="Active guards" sub={info ? `of ${info.limits.guards} in your plan` : ''} tone="ok" value={info ? info.usage.guards : '–'} />
         <KpiTile icon={UserCog} label="Admins & supervisors" sub={info ? `of ${info.limits.admins}` : ''} value={info ? info.usage.admins : '–'} />
-        <KpiTile icon={MapPinned} label="Sites allowed" sub="sites module comes next" value={info ? info.limits.sites : '–'} />
+        <KpiTile icon={MapPinned} label="Sites" sub={info ? `of ${info.limits.sites} in your plan` : ''} value={info ? info.usage.sites : '–'} />
         <KpiTile icon={CreditCard} label="Plan" sub={s ? (s.daysLeft !== null ? `${s.daysLeft} days left` : 'no end date') : ''} tone={s ? SUBSCRIPTION[s.state].tone : undefined} value={s ? SUBSCRIPTION[s.state].label : '–'} />
       </div>
       <Card className="mt-4" title="Getting started">
         <ol className="space-y-2 text-sm text-slate-700">
-          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-ok" size={16} /> Add your supervisors and client logins under <b>Team &amp; clients</b>.</li>
-          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-ok" size={16} /> Add guards with their mobile number and a 4–6 digit PIN under <b>Guards</b>. They log in to the Android app with it.</li>
-          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-slate-400" size={16} /> Sites, QR checkpoints and patrol rounds are being added in the next releases.</li>
+          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-ok" size={16} /> Add each premises under <b>Sites</b>: pin it on the map, set the check-in area and the local emergency numbers.</li>
+          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-ok" size={16} /> Add guards with their mobile number, a 4–6 digit PIN and their site under <b>Guards</b>. Their first login links their phone.</li>
+          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-ok" size={16} /> Each guard enrols their face in the app; approve it under <b>Guards</b>. Then they can start duty with face + GPS.</li>
+          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-ok" size={16} /> Add supervisors and client logins under <b>Team &amp; clients</b> and give them their sites.</li>
+          <li className="flex gap-2"><ShieldCheck className="mt-0.5 shrink-0 text-slate-400" size={16} /> QR checkpoints and patrol rounds are being added in the next release.</li>
         </ol>
       </Card>
     </>

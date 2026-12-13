@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { CreditCard, KeyRound, LayoutDashboard, Smartphone, Users, UserCog } from 'lucide-react'
+import { Building2, CalendarCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
 import { AppShell, EmptyState, type NavItem } from '@jgp/ui'
 import { can, type Role } from '@jgp/shared'
 import { useAuth } from '../lib/auth'
@@ -9,6 +9,9 @@ import { OverviewPage } from './OverviewPage'
 import { PeoplePage } from './PeoplePage'
 import { SubscriptionPage } from './SubscriptionPage'
 import { ChangePasswordPage } from './ChangePasswordPage'
+import { SiteEditor, SitesPage } from './SitesPage'
+import { SettingsPage } from './SettingsPage'
+import { AttendancePage } from './AttendancePage'
 import type { SubscriptionInfo } from './types'
 
 const ROLE_LABEL: Record<Role, string> = { agency_admin: 'Agency admin', supervisor: 'Supervisor', client: 'Client', guard: 'Guard' }
@@ -19,10 +22,13 @@ const ROLE_LABEL: Record<Role, string> = { agency_admin: 'Agency admin', supervi
  */
 function navFor(role: Role): NavItem[] {
   const items: NavItem[] = [{ key: '', label: 'Overview', icon: LayoutDashboard, section: 'Monitor' }]
+  if (can(role, 'attendance.view')) items.push({ key: 'attendance', label: 'Attendance', icon: CalendarCheck, section: 'Monitor' })
+  if (can(role, 'sites.manage')) items.push({ key: 'sites', label: 'Sites', icon: Building2, section: 'Set up' })
   if (can(role, 'users.manage')) {
     items.push({ key: 'guards', label: 'Guards', icon: Users, section: 'Set up' })
     items.push({ key: 'team', label: 'Team & clients', icon: UserCog, section: 'Set up' })
   }
+  if (can(role, 'tenant.manage')) items.push({ key: 'settings', label: 'Settings', icon: Settings, section: 'Account' })
   if (can(role, 'billing.view')) items.push({ key: 'subscription', label: 'Subscription', icon: CreditCard, section: 'Account' })
   items.push({ key: 'password', label: 'Change password', icon: KeyRound, section: 'Account' })
   return items
@@ -65,6 +71,10 @@ export function Shell() {
         <Route element={<OverviewPage info={sub.data} />} path="/" />
         {can(me.role, 'users.manage') ? <Route element={<PeoplePage kind="guards" onChange={sub.reload} />} path="/guards" /> : null}
         {can(me.role, 'users.manage') ? <Route element={<PeoplePage kind="team" onChange={sub.reload} />} path="/team" /> : null}
+        {can(me.role, 'attendance.view') ? <Route element={<AttendancePage />} path="/attendance" /> : null}
+        {can(me.role, 'sites.manage') ? <Route element={<SitesPage />} path="/sites" /> : null}
+        {can(me.role, 'sites.manage') ? <Route element={<SiteEditor onChange={sub.reload} />} path="/sites/:id" /> : null}
+        {can(me.role, 'tenant.manage') ? <Route element={<SettingsPage />} path="/settings" /> : null}
         {isAdmin ? <Route element={<SubscriptionPage info={sub.data} />} path="/subscription" /> : null}
         <Route element={<ChangePasswordPage />} path="/password" />
         <Route element={<Navigate replace to="/" />} path="*" />

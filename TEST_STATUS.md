@@ -12,6 +12,8 @@
 | 2026-12-12 | live: billing signup + extend/suspend/unsuspend/activate → local Guard Patrol API; agency state + audit checked in DB | pass |
 | 2026-12-12 | shared: geo + face helpers (11 tests total) | pass |
 | 2026-12-12 | server M2: sites, settings, phone binding, face enrol/approve, duty in/out, offline flags, manual, isolation (12 tests; 38 total) | pass |
+| 2026-12-13 | server: roster, own-site check, branding (40 tests total) | pass |
+| 2026-12-13 | web in Chrome vs local API + simulated phone: create site on map, assign site, approve face with thumbnails, check-in 810 m away refused / at site accepted, attendance view, manual check-out, settings save | pass |
 
 Spec coverage (PROJECT_SPEC.md): A1 ✔ A2 ✔ A3 ✔ A4 ✔ A5 ✔ (users route; later management routes reuse the same gate) A6 ✔ A7 ✔ B1 ✔ B3 ✔ (API) C1 ✔ (API) C2 ✔ (API) C3 ✔ (API) C4 ✔ (API) E2a ✔ (API).
 Not yet tested: deployment; Guard Patrol → billing daily usage call over the network (payload shape covered by tests on both sides).
