@@ -7,3 +7,6 @@ keystore.properties
 local.properties
 *.apk
 *.aab
+
+server/load/prof/
+server/load/*.log

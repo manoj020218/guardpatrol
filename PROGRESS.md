@@ -28,7 +28,8 @@
 - Wake-up alarm + phone-off watch (2026-12-14): guard phone rings at full volume when a round is pending with no scan or the supervisor presses Wake; switched-off / unreachable phone → alert + WhatsApp — 3 tests
 - M4 (2026-12-14): review queue (web Suspicious activity, kit A8), phone clock check with monotonic clock, new-phone requests approved by admin, random face check (kit 9), offline scans revive closed rounds — 74 server + 37 shared tests pass
 - M6 (2026-12-14): live dashboard (kit A1: on duty, patrol %, missed, flags, incidents, SOS, offline phones, patrols now / tonight, alerts, site map; refresh 15 s), client portal (kit C1: own sites, compliance by month, monthly PDF; no phones / face data), 15 reports on screen + PDF / Excel / CSV (kit A9), scheduled weekly / monthly report emails with PDF (needs `SMTP_URL`), branding (logo, name, contact line, report colour) in the web header and on reports; Hindi rows 207–227 approved — 81 server + 37 shared tests pass
-**Next action:** owner: phone tests (M4 list, wake alarm, phone off, SOS); then M7 (production checks, backups, Play listing). Plans editor (SA2) belongs in the billing repo.
+- M7 (2026-12-14): §25 mandatory list mapped to tests (+3 tests for gaps; fixed: report / schedule with another agency's site id → 404), daily backups + restore drill on a fresh mongod (trial server), load test at design target on the dev PC (correct under load; 24–42 scans/s on this PC, limited by ~2.9 ms per DB call here), docs in docs/, Play upload key + signed AAB 0.1.0 — 84 server + 37 shared tests pass
+**Next action:** owner: phone tests (docs/PHONE_TESTS.md: battery, permissions, kill / reboot, M4 list, wake, phone off, SOS); review docs/PRIVACY_GUARDS.md; Play Console listing. Then M8 (marketing finish + demo) or production move.
 **Waiting on owner:** merge of the billing branch; phone tests; production server move when the trial is proven.
 
 ## How to run locally

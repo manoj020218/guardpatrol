@@ -68,8 +68,13 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] super admin plans editor → billing platform repo (SA2), not this repo
 
 ## M7 Production
-- [ ] mandatory test list; battery; permissions; restart/reboot
-- [ ] backups + restore drill; docs; signing key + AAB + Play listing
+- [x] mandatory test list (§25 table in TEST_STATUS; 3 new tests for the gaps)
+- [x] backups (daily cron, 14 days, off-server pull) + restore drill on a fresh mongod
+- [x] load test at design target on the dev PC (server/load/RESULTS.md) — re-measure on production server
+- [x] docs: INSTALL, DEPLOY, BACKUP, API, BUILD_ANDROID, KNOWN_LIMITATIONS, PHONE_TESTS, guard privacy draft
+- [x] upload key `guardpatrol` + signed AAB / APK 0.1.0 (builds/)
+- [ ] owner: battery 8 h on 2 phones, permissions Android 10–15, kill / reboot (docs/PHONE_TESTS.md)
+- [ ] owner: review privacy notice → publish at /privacy; Play Console listing + data safety + declarations
 
 ## M8 Marketing
 - [ ] marketing/index.html + legal pages + signup form

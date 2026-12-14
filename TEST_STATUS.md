@@ -41,3 +41,38 @@
 
 Spec coverage (PROJECT_SPEC.md): A1 ✔ A2 ✔ A3 ✔ A4 ✔ A5 ✔ (users route; later management routes reuse the same gate) A6 ✔ A7 ✔ B1 ✔ B3 ✔ (API) C1 ✔ (API) C2 ✔ (API) C3 ✔ (API) C4 ✔ (API) E2a ✔ (API).
 Not yet tested: deployment; Guard Patrol → billing daily usage call over the network (payload shape covered by tests on both sides).
+| 2026-12-14 | M7 §25 gaps: two clients of one agency see only their own site, two guards on one site both count; cross-tenant sweep over patrol / incident / SOS / review / alert / report / schedule data (lists, reads, writes, decisions — all refused, data unchanged); SOS when WhatsApp answers 500 or is unreachable (still rings admins, failure written, never twice) — 3 tests; 84 server. Found + fixed: a report or schedule naming another agency's site id now gives 404 (before: empty report, no data shown) | pass |
+| 2026-12-14 | G3 restore drill on the trial server: daily dump restored into a fresh mongod (port 27099, temp folder), 24 collections, counts equal to live, admin user with password hash present; daily cron 02:45 IST, off-server pull to D:\gpdeployackups works | pass |
+| 2026-12-14 | G3 drill again with real data after the owner's phone tests | open |
+| 2026-12-14 | G4 load test at design target on the developer PC (100 agencies, 1,000 sites, 10,000 guards, 216k history scans): 0 errors, no lost / duplicate scans, all live rounds counted; 24–42 scans/s with one API process (this PC: ~2.9 ms CPU per DB call); reports < 1 s — server/load/RESULTS.md. Not a capacity claim | pass (recorded) |
+| 2026-12-14 | G4 baseline on the production server (`load/bench-query.ts`) before go-live | open |
+| 2026-12-14 | Signed release AAB + APK 0.1.0 (upload key `guardpatrol`, SHA-256 4C:C7:45:23…B1:E7) build and verify | pass |
+| 2026-12-14 | G2 battery 8 h on 2 phones, permissions Android 10–15, kill / reboot — docs/PHONE_TESTS.md | open (owner) |
+
+## Mandatory test list (brief §25) — where each item is proven
+
+| §25 item | Automated test (server/tests, packages/shared/test) | On a phone |
+|---|---|---|
+| Multiple agencies on one platform | isolation, tenantPlugin, mandatory (sweep) | — |
+| Cross-tenant access prevention | isolation (users), duty "isolation of M2 data", tenantPlugin (7), mandatory sweep (M3–M6 data) | — |
+| Multiple clients per agency | mandatory "two clients", reports F1, dashboard F1 | — |
+| Multiple guards per site | mandatory "two guards on one site", sos (2 sites) | — |
+| Invalid QR codes | patrol C1 (revoked / replaced label), C4 results (unknown / wrong site) | open (printed labels) |
+| QR scan outside GPS radius | patrol C4, fraud D3, duty (810 m refused) | open |
+| Poor GPS accuracy | patrol C4 (weak GPS → review), duty "weak GPS" | open |
+| Incorrect face recognition | duty "low face score", fraud D6 FACE_FAILED, shared face tests | open |
+| Photo-based spoof attempts | — (liveness runs on the phone) | open |
+| Offline patrol completion | fraud D1, incidents offline, sos E2 | open |
+| Internet interruption during scanning | fraud D2 (same upload twice = one record), load test phase C (2,000 repeats) | open |
+| Duplicate synchronisation | fraud D2, patrol "repeat upload = same answer", incidents "repeats harmless" | — |
+| Overnight shifts | shared day rules B7, month "night duty → one day", planner 22:00–06:00 | — |
+| Missed patrol detection | patrol C6, dutywatch (wake when round not started) | — |
+| Device time manipulation | fraud D4, shared clock tests | open |
+| Device replacement | duty B3, fraud D5 (admin approves new phone) | open |
+| SOS delivery failure | mandatory "WhatsApp failing / unreachable", sos "offline SOS keeps time" | open |
+| SOS escalation | sos E3 (2 min / 5 min, never twice) | open |
+| Subscription expiry | subscription A4/A5, duty "works when expired" | — |
+| Report accuracy | reports F2 (15 reports vs seeded month) | — |
+| Android app termination and restart | — | open (PHONE_TESTS §3) |
+| Database backup restoration | restore drill on the trial server (above) | — |
+
