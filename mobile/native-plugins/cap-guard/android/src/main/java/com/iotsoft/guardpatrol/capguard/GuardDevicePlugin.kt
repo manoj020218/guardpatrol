@@ -168,6 +168,33 @@ class GuardDevicePlugin : Plugin() {
         call.resolve(sosStatus())
     }
 
+    /** Guard on duty: wake-up alarm + phone-off watch. Started after check-in, stopped at check-out. */
+    @PluginMethod
+    fun startDutyWatch(call: PluginCall) {
+        val base = call.getString("baseUrl"); val token = call.getString("token")
+        if (base.isNullOrBlank() || token.isNullOrBlank()) return call.reject("baseUrl and token needed", "BAD_ARGS")
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            return requestPermissionForAlias("notifications", call, "dutyNotificationsCallback")
+        }
+        DutyWatchService.start(context, base, token)
+        call.resolve()
+    }
+
+    @PermissionCallback
+    private fun dutyNotificationsCallback(call: PluginCall) {
+        DutyWatchService.start(context, call.getString("baseUrl")!!, call.getString("token")!!)
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun stopDutyWatch(call: PluginCall) {
+        DutyWatchService.stop(context)
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun dutyWatchOn(call: PluginCall) = call.resolve(JSObject().put("on", DutyWatchService.isOn(context)).put("running", DutyWatchService.running))
+
     @PluginMethod
     fun stopSosWatch(call: PluginCall) {
         SosAlarmService.stop(context)

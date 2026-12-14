@@ -18,6 +18,7 @@ import { addIncidentMedia, incidentBody, incidentView, mediaBody, reportIncident
 import { Incident } from '../models/Incident'
 import { handoverBody, handoverPrep, handoverSeen, handoverView, ownSos, raiseSos, saveHandover, sosBody, sosLocation, sosSafe, sosView } from './sos.routes'
 import { Handover } from '../models/Sos'
+import { newDutyWatch } from './dutyWatch.routes'
 import { openTemplate, sealTemplate } from '../services/faceCrypto'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
@@ -193,6 +194,11 @@ mobileRouter.post('/sos/:id/location', objectIdParam, validateBody(z.object({ gp
 }))
 mobileRouter.post('/sos/:id/safe', objectIdParam, asyncHandler(async (req, res) => {
   res.json({ ok: true, sos: sosView(await sosSafe(req, String(req.params.id))) })
+}))
+
+/* Wake-up alarm + phone-off watch: the phone's background service gets its own key while on duty. */
+mobileRouter.post('/duty/watch', asyncHandler(async (req, res) => {
+  res.status(201).json({ ok: true, token: await newDutyWatch(req, req.headers['x-device-uid'] as string | undefined) })
 }))
 
 /* Duty handover (kit 14). */

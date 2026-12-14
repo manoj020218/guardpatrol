@@ -266,11 +266,19 @@ class SosAlarmService : Service() {
     }
 }
 
-/** E4: turn the alarm back on after a reboot / app update when it was on. */
+/** E4: turn the SOS alarm / duty watch back on after a reboot or app update when they were on. */
 class SosBootReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (!SosAlarmService.isOn(ctx)) return
-        val p = ctx.getSharedPreferences(SosAlarmService.PREFS, Context.MODE_PRIVATE)
-        SosAlarmService.start(ctx, p.getString("base", null) ?: return, p.getString("token", null) ?: return)
+        if (SosAlarmService.isOn(ctx)) {
+            val p = ctx.getSharedPreferences(SosAlarmService.PREFS, Context.MODE_PRIVATE)
+            val b = p.getString("base", null); val t = p.getString("token", null)
+            if (b != null && t != null) SosAlarmService.start(ctx, b, t)
+        }
+        // Guard still on duty after a restart: the watch comes back, so the supervisor sees "back online".
+        if (DutyWatchService.isOn(ctx)) {
+            val p = ctx.getSharedPreferences(DutyWatchService.PREFS, Context.MODE_PRIVATE)
+            val b = p.getString("base", null); val t = p.getString("token", null)
+            if (b != null && t != null) DutyWatchService.start(ctx, b, t)
+        }
     }
 }

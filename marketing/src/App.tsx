@@ -1,9 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import {
-  ArrowRight, BarChart3, Bell, Building2, CalendarCheck, Camera, CheckCircle2, ChevronDown, ClipboardList, CloudOff, Eye,
-  Factory, FileText, Fingerprint, Hospital, Home, Landmark, Languages, LayoutDashboard, Mail, MapPin, MapPinned, MessageCircle,
-  Phone, Play, QrCode, Route, ScanFace, ShieldAlert, ShieldCheck, ShoppingBag, Siren, Smartphone, Sun, Users, Warehouse, XCircle,
-} from 'lucide-react'
+import { AlarmClock, ArrowRight, BarChart3, Bell, Building2, CalendarCheck, Camera, CheckCircle2, ChevronDown, ClipboardList, CloudOff, Eye, Factory, FileText, Fingerprint, Home, Hospital, Landmark, Languages, LayoutDashboard, Mail, MapPin, MapPinned, MessageCircle, Phone, Play, QrCode, Route, ScanFace, ShieldAlert, ShieldCheck, ShoppingBag, Siren, Smartphone, Sun, Users, Warehouse, XCircle } from 'lucide-react'
 import { makeT, type Lang } from '@jgp/shared'
 import { AppShell, PhoneFrame, cx, type NavItem } from '@jgp/ui'
 import { GUARD_SCREENS, type GuardScreen } from '../../ui-kit/src/screens/guard/GuardScreens'
@@ -19,7 +15,7 @@ const LOGIN = 'https://guardpatrol.iotsoft.in/app/'
 const trialLink = `${WA}?text=${encodeURIComponent('Hello, I want the 3-month free trial of Jenix Guard Patrol for my security agency.')}`
 const demoLink = `${WA}?text=${encodeURIComponent('Hello, please give me a demo of Jenix Guard Patrol.')}`
 
-const NAV = [['Features', 'features'], ['Live demo', 'demo'], ['How it works', 'how'], ['Industries', 'industries'], ['Pricing', 'pricing'], ['FAQ', 'faq']] as const
+const NAV = [['Why', 'disputes'], ['Features', 'features'], ['Live demo', 'demo'], ['How it works', 'how'], ['Industries', 'industries'], ['Pricing', 'pricing'], ['FAQ', 'faq']] as const
 
 function Logo({ light }: { light?: boolean }) {
   return (
@@ -124,10 +120,61 @@ function Problem() {
   )
 }
 
+/** The main reason agencies buy: "your guard was sleeping" disputes, settled by evidence all three sides trust. */
+function Disputes() {
+  const night: Array<[string, string, string, 'ok' | 'warn' | 'bad']> = [
+    ['22:02', 'Duty started', 'Face matched 94 % · at the gate, ±6 m', 'ok'],
+    ['23:00', 'Round 1 — 8 of 8 checkpoints', 'Every scan with time, GPS and distance', 'ok'],
+    ['00:00', 'Round 2 — 8 of 8 checkpoints', 'Random face check passed at Rear Gate', 'ok'],
+    ['01:00', 'Round 3 — 6 of 8 checkpoints', 'Store Room and Terrace not scanned → shown as partial', 'warn'],
+    ['02:40', 'Incident: rear gate lock open', '2 photos + voice note, supervisor acknowledged 02:43', 'ok'],
+    ['06:01', 'Handover to day guard', 'Keys and register handed over, notes saved', 'ok'],
+  ]
+  const sides: Array<[typeof Users, string, string]> = [
+    [Building2, 'The client', 'Sees every round of their own site, live and in monthly reports. No more “was anyone even there last night?”'],
+    [ShieldCheck, 'The agency', 'Answers a complaint in one minute with a time-stamped record — not with arguments. Keeps contracts, avoids penalties.'],
+    [Users, 'The honest guard', 'Has proof he did his job. A false “he was sleeping” complaint is settled by his own scans, face and GPS.'],
+  ]
+  return (
+    <Section eyebrow="End the arguments" id="disputes" sub="The most common fight in security: the client says the guard was not patrolling, was sleeping or left the site. The agency says he was. Nobody can prove anything. Jenix Guard Patrol records what really happened — the same facts for everyone." title="“Your guard was sleeping.” Now you can check." tone="soft">
+      <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div className="rounded-3xl border border-line bg-white p-6 shadow-sm">
+          <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-slate-500">One night at Kota Textiles · sample record</div>
+          <div className="mb-4 text-lg font-extrabold text-navy">Suresh Meena · Night shift</div>
+          <ol className="relative ml-2 border-l-2 border-slate-200">
+            {night.map(([time, title, sub, tone]) => (
+              <li className="relative mb-4 pl-6 last:mb-0" key={time}>
+                <span className={cx('absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-white', tone === 'ok' ? 'bg-ok' : tone === 'warn' ? 'bg-warn' : 'bg-bad')} />
+                <div className="flex items-baseline gap-3"><span className="w-11 shrink-0 font-mono text-xs font-bold text-slate-500">{time}</span><span className="text-sm font-extrabold text-navy">{title}</span></div>
+                <div className="ml-14 text-xs text-slate-600">{sub}</div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">The record cannot be edited by the guard, the supervisor or the agency. A missed checkpoint stays missed; a manual correction is shown as manual, with who made it and why.</p>
+        </div>
+        <div className="space-y-3">
+          <div className="text-lg font-extrabold text-navy">Fair and transparent for all three</div>
+          {sides.map(([Icon, who, text]) => (
+            <div className="flex gap-4 rounded-2xl border border-line bg-white p-5" key={who}>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-navy"><Icon className="text-amber" size={22} /></span>
+              <div><div className="font-extrabold text-navy">{who}</div><p className="mt-1 text-sm text-slate-600">{text}</p></div>
+            </div>
+          ))}
+          <div className="rounded-2xl bg-navy p-5 text-sm text-white">
+            <b className="text-amber">Evidence, not accusation.</b> Weak GPS or a missed scan is shown as what it is and sent for a supervisor’s review with a note — the app never calls a guard a cheat on its own.
+          </div>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 const FEATURES: Array<[typeof ScanFace, string, string]> = [
   [ScanFace, 'Face check-in with liveness', 'Blink or head-turn check, matched on the phone in about a second. Works offline. No raw photos kept unless you choose.'],
   [QrCode, 'QR checkpoints you print', 'Print an A4 sheet of 8 weather-proof labels from the dashboard. Lost or copied label? Replace it in one click — the old one stops working.'],
   [MapPin, 'GPS radius on every scan', 'Each scan checks the guard was really at the checkpoint, with accuracy shown honestly. Fake-location apps are refused.'],
+  [AlarmClock, 'Sleeping guard? The phone wakes him', 'If a round is pending and no checkpoint is scanned, the guard’s phone rings at full volume — even on silent — until he scans or taps “I’m awake”. The supervisor can ring it too.'],
+  [Smartphone, 'Phone switched off? You know at once', 'If a guard switches the phone off or it stays unreachable for 10 minutes on duty, the supervisor gets an alert and a WhatsApp message.'],
   [Route, 'Routes & schedules', 'Fixed or any order, every 60 min or set times, random extra rounds. Missed and partial rounds are flagged automatically.'],
   [CloudOff, 'Works without internet', 'Check-in, scans, incidents and SOS calls all work in basements and remote sites. Everything uploads by itself, never twice.'],
   [Siren, 'SOS that is never ignored', 'Hold 3 seconds. Supervisor’s phone rings like an alarm even on silent. No answer in 2 min → agency admin, then client.'],
@@ -437,6 +484,7 @@ export function App() {
     <div className="min-h-screen bg-white font-sans text-navy">
       <Header />
       <Hero />
+      <Disputes />
       <Problem />
       <Features />
       <Demo />

@@ -1,3 +1,4 @@
+import { wakeGuard } from './dutyWatch.routes'
 import { Router } from 'express'
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
@@ -96,6 +97,12 @@ function monthQuery(req: import('express').Request): { month: string; sites: str
 }
 
 /** Monthly grid (kit A6): one row per guard, one mark per day, totals. */
+/** Ring an on-duty guard's phone at full volume (asleep / not answering). */
+attendanceRouter.post('/:id/wake', requirePermission('attendance.manage'), asyncHandler(async (req, res) => {
+  if (!/^[a-f\d]{24}$/i.test(String(req.params.id))) throw AppError.notFound('Duty')
+  res.json({ ok: true, duty: attendanceView(await wakeGuard(req, String(req.params.id))) })
+}))
+
 attendanceRouter.get('/month', requirePermission('attendance.view'), asyncHandler(async (req, res) => {
   const { month, sites } = monthQuery(req)
   const grid = await monthGrid(req.user!.tenantId, month, sites)

@@ -12,7 +12,7 @@ const RATES = [{ v: 0, l: 'Off' }, { v: 0.1, l: '1 in 10 rounds' }, { v: 0.25, l
 /** Kit A11. Built now: agency name + contact line, security policy, default emergency numbers. Logo / colours come with reports (M6). */
 export function SettingsPage() {
   const t = useApi<{ tenant: TenantInfo }>('/tenant')
-  const [f, setF] = useState<{ name: string; contactLine: string; faceThreshold: number; randomFaceRate: number; keepFacePhotos: boolean; backupChannel: 'whatsapp' | 'none'; sosToClient: boolean; sosAdminAfterSec: number; sosClientAfterSec: number } | null>(null)
+  const [f, setF] = useState<{ name: string; contactLine: string; faceThreshold: number; randomFaceRate: number; keepFacePhotos: boolean; backupChannel: 'whatsapp' | 'none'; sosToClient: boolean; sosAdminAfterSec: number; sosClientAfterSec: number; wakeAfterMin: number; phoneOffAfterMin: number } | null>(null)
   const [emergency, setEmergency] = useState<Emergency[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -20,7 +20,7 @@ export function SettingsPage() {
   useEffect(() => {
     const x = t.data?.tenant
     if (!x) return
-    setF({ name: x.name, contactLine: x.branding.contactLine ?? '', faceThreshold: x.settings.faceThreshold, randomFaceRate: x.settings.randomFaceRate, keepFacePhotos: Boolean(x.settings.keepFacePhotos), backupChannel: x.settings.backupChannel, sosToClient: Boolean(x.settings.sosToClient), sosAdminAfterSec: x.settings.sosAdminAfterSec ?? 120, sosClientAfterSec: x.settings.sosClientAfterSec ?? 300 })
+    setF({ name: x.name, contactLine: x.branding.contactLine ?? '', faceThreshold: x.settings.faceThreshold, randomFaceRate: x.settings.randomFaceRate, keepFacePhotos: Boolean(x.settings.keepFacePhotos), backupChannel: x.settings.backupChannel, sosToClient: Boolean(x.settings.sosToClient), sosAdminAfterSec: x.settings.sosAdminAfterSec ?? 120, sosClientAfterSec: x.settings.sosClientAfterSec ?? 300, wakeAfterMin: x.settings.wakeAfterMin ?? 10, phoneOffAfterMin: x.settings.phoneOffAfterMin ?? 10 })
     setEmergency(x.defaultEmergency)
   }, [t.data])
   if (!f) return <div className="p-6 text-sm text-slate-500">{t.error ? <FormError error={t.error} /> : 'Loading…'}</div>
@@ -32,7 +32,7 @@ export function SettingsPage() {
         name: f.name,
         branding: { contactLine: f.contactLine },
         defaultEmergency: cleanEmergency(emergency),
-        settings: { faceThreshold: Number(f.faceThreshold), randomFaceRate: f.randomFaceRate, keepFacePhotos: f.keepFacePhotos, backupChannel: f.backupChannel, sosToClient: f.sosToClient, sosAdminAfterSec: f.sosAdminAfterSec, sosClientAfterSec: f.sosClientAfterSec },
+        settings: { faceThreshold: Number(f.faceThreshold), randomFaceRate: f.randomFaceRate, keepFacePhotos: f.keepFacePhotos, backupChannel: f.backupChannel, sosToClient: f.sosToClient, sosAdminAfterSec: f.sosAdminAfterSec, sosClientAfterSec: f.sosClientAfterSec, wakeAfterMin: f.wakeAfterMin, phoneOffAfterMin: f.phoneOffAfterMin },
       })
       setSaved(true)
       await t.reload()
@@ -66,6 +66,8 @@ export function SettingsPage() {
             <Field label="Random face check"><select className="input" onChange={(e) => setF({ ...f, randomFaceRate: Number(e.target.value) })} value={f.randomFaceRate}>{RATES.map((r) => <option key={r.v} value={r.v}>{r.l}</option>)}</select></Field>
             <Field hint="Agency admins' phones start ringing too" label="SOS not acknowledged → agency admin after"><select className="input" onChange={(e) => setF({ ...f, sosAdminAfterSec: Number(e.target.value) })} value={f.sosAdminAfterSec}>{[60, 120, 180, 300].map((v) => <option key={v} value={v}>{v / 60} min</option>)}</select></Field>
             <Field hint="Only if the switch below is on" label="→ client informed after"><select className="input" onChange={(e) => setF({ ...f, sosClientAfterSec: Number(e.target.value) })} value={f.sosClientAfterSec}>{[300, 600, 900].map((v) => <option key={v} value={v}>{v / 60} min</option>)}</select></Field>
+            <Field hint="Full volume, even on silent, until a scan or “I'm awake”" label="Wake-up alarm on guard phone"><select className="input" onChange={(e) => setF({ ...f, wakeAfterMin: Number(e.target.value) })} value={f.wakeAfterMin}><option value={0}>Off</option>{[5, 10, 15, 20, 30].map((v) => <option key={v} value={v}>No scan for {v} min in an open round</option>)}</select></Field>
+            <Field hint="Switched off or no network — alert + WhatsApp to supervisor" label="Guard phone unreachable alert after"><select className="input" onChange={(e) => setF({ ...f, phoneOffAfterMin: Number(e.target.value) })} value={f.phoneOffAfterMin}>{[5, 10, 15, 30].map((v) => <option key={v} value={v}>{v} min</option>)}</select></Field>
             <Field hint="When an SOS is not acknowledged" label="Backup alert channel"><select className="input" onChange={(e) => setF({ ...f, backupChannel: e.target.value as 'whatsapp' | 'none' })} value={f.backupChannel}><option value="whatsapp">WhatsApp to supervisor + agency admin</option><option value="none">None</option></select></Field>
           </div>
           <div className="mt-3 space-y-2">

@@ -49,6 +49,10 @@ export interface GuardDevicePlugin {
   /** Supervisor phone: ring on SOS even with the app closed / after reboot. baseUrl like https://host/api */
   startSosWatch(options: { baseUrl: string; token: string }): Promise<SosWatchStatus>
   stopSosWatch(): Promise<void>
+  /** Guard on duty: full-volume wake-up alarm when a round is pending + phone-off watch. */
+  startDutyWatch(options: { baseUrl: string; token: string }): Promise<void>
+  stopDutyWatch(): Promise<void>
+  dutyWatchOn(): Promise<{ on: boolean; running: boolean }>
   sosWatchStatus(): Promise<SosWatchStatus>
   /** Opens the battery-optimisation (or, with fullScreen, the full-screen alarm) permission screen. */
   allowBackground(options?: { fullScreen?: boolean }): Promise<void>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarCheck, Hand, LogIn, LogOut, ScanFace, WifiOff } from 'lucide-react'
+import { AlarmClock, CalendarCheck, Hand, LogIn, LogOut, ScanFace, Smartphone, WifiOff } from 'lucide-react'
 import { localDate } from '@jgp/shared'
 import { Avatar, Button, Card, DataTable, EmptyState, Field, PageHead, StatusBadge } from '@jgp/ui'
 import { post } from '../lib/api'
@@ -48,6 +48,20 @@ export function AttendancePage() {
   const onDuty = (roster.data?.guards ?? []).filter((g) => g.duty)
   const offDuty = (roster.data?.guards ?? []).filter((g) => !g.duty && (!siteId || g.siteIds.includes(siteId)))
   const refresh = async () => { await Promise.all([day.reload(), roster.reload()]) }
+  const [waking, setWaking] = useState<string | null>(null)
+  const [wakeErr, setWakeErr] = useState<unknown>(null)
+  const wake = async (dutyId: string) => {
+    setWaking(dutyId); setWakeErr(null)
+    try { await post(`/attendance/${dutyId}/wake`, {}); await roster.reload() } catch (e) { setWakeErr(e) } finally { setWaking(null) }
+  }
+  /** Guard phone status from the duty watch: seen recently / switched off / unreachable. */
+  const phoneLine = (d: Duty) => {
+    if (!d.phone) return null
+    const ago = Math.round((Date.now() - Date.parse(d.phone.seenAt)) / 60_000)
+    if (d.phone.offAt) return <span className="flex items-center gap-1 text-bad"><Smartphone size={11} /> phone switched off {time(d.phone.offAt)}</span>
+    if (ago >= 10) return <span className="flex items-center gap-1 text-bad"><Smartphone size={11} /> phone not reachable for {ago} min</span>
+    return <span className="flex items-center gap-1 text-ok"><Smartphone size={11} /> phone online</span>
+  }
 
   return (
     <>
@@ -82,14 +96,17 @@ export function AttendancePage() {
               {[...onDuty, ...offDuty].map((g) => (
                 <div className="flex items-center gap-3 py-2.5" key={g.id}>
                   <Avatar name={g.name} size={30} />
-                  <div className="flex-1 text-sm"><b>{g.name}</b><div className="text-xs text-slate-500">{g.duty ? `On duty since ${time(g.duty.in!.at)} · ${siteName(g.duty.siteId)}` : g.siteIds.length ? `Off duty · ${siteName(g.siteIds[0]!)}` : 'No site assigned'}</div></div>
+                  <div className="flex-1 text-sm"><b>{g.name}</b><div className="text-xs text-slate-500">{g.duty ? `On duty since ${time(g.duty.in!.at)} · ${siteName(g.duty.siteId)}` : g.siteIds.length ? `Off duty · ${siteName(g.siteIds[0]!)}` : 'No site assigned'}</div>{g.duty ? <div className="text-[11px]">{phoneLine(g.duty)}{g.duty.wakeRequestAt && (!g.duty.awakeAt || g.duty.awakeAt < g.duty.wakeRequestAt) ? <span className="text-warn"> · alarm ringing since {time(g.duty.wakeRequestAt)}</span> : null}</div> : null}</div>
                   {g.duty ? <StatusBadge size="sm" tone="ok">On duty</StatusBadge> : <StatusBadge size="sm" tone="idle">Off</StatusBadge>}
+                  {canManual && g.duty ? <Button disabled={waking === g.duty.id} icon={AlarmClock} kind="ghost" onClick={() => void wake(g.duty!.id)} size="sm">Wake</Button> : null}
                   {canManual && (g.duty || g.siteIds.length) ? <Button icon={g.duty ? LogOut : LogIn} kind="ghost" onClick={() => setManual({ g, kind: g.duty ? 'out' : 'in' })} size="sm">Manual</Button> : null}
                 </div>
               ))}
             </div>
           )}
-          <p className="mt-3 flex items-start gap-2 text-[11px] text-slate-500"><ScanFace className="mt-0.5 shrink-0" size={13} /> Guards check in on their own phone with face + GPS. Use Manual only when the face check cannot work; it is recorded with your name and never counts as face-verified.</p>
+          <FormError error={wakeErr} />
+          <p className="mt-3 flex items-start gap-2 text-[11px] text-slate-500"><AlarmClock className="mt-0.5 shrink-0" size={13} /> Wake rings the guard's phone at full volume, even on silent, until the guard taps “I'm awake” or scans a checkpoint. It also rings by itself when a round is pending (Settings).</p>
+          <p className="mt-1 flex items-start gap-2 text-[11px] text-slate-500"><ScanFace className="mt-0.5 shrink-0" size={13} /> Guards check in on their own phone with face + GPS. Use Manual only when the face check cannot work; it is recorded with your name and never counts as face-verified.</p>
           <p className="mt-1 flex items-start gap-2 text-[11px] text-slate-500"><WifiOff className="mt-0.5 shrink-0" size={13} /> Offline check-ins arrive when the phone reconnects and are marked Offline.</p>
         </Card>
       </div>

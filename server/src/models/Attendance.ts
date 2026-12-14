@@ -35,6 +35,10 @@ const attendanceSchema = new Schema(
     // Set when an approved correction changed this duty (original times kept for audit).
     correctionId: { type: Schema.Types.ObjectId, ref: 'Correction' },
     correctedFrom: { inAt: Date, outAt: Date },
+    /** Guard phone watch while on duty: last contact, switched-off note, alert raised. */
+    phone: { seenAt: Date, offAt: Date, alertAt: Date, alertId: { type: Schema.Types.ObjectId, ref: 'Alert' } },
+    /** Wake-up alarm on the guard's phone: supervisor request, guard's "I'm awake", last ring raised as an alert. */
+    wake: { requestAt: Date, requestByName: String, awakeAt: Date, lastRingId: String },
   },
   { timestamps: true },
 )

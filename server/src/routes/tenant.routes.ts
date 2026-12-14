@@ -32,6 +32,8 @@ const patch = z.object({
     keepFacePhotos: z.boolean(),
     backupChannel: z.enum(['whatsapp', 'none']),
     sosToClient: z.boolean(),
+    wakeAfterMin: z.number().int().min(0).max(60),
+    phoneOffAfterMin: z.number().int().min(3).max(60),
     sosAdminAfterSec: z.number().int().min(30).max(1800),
     sosClientAfterSec: z.number().int().min(60).max(3600),
     attendance: z.object({

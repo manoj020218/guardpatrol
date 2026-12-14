@@ -28,12 +28,14 @@ sosSchema.index({ tenantId: 1, clientId: 1 }, { unique: true })
 sosSchema.index({ tenantId: 1, at: -1 })
 export const Sos = model('Sos', sosSchema)
 
-/** Long-lived, read-only key for the supervisor phone's alarm service (the 15-min access token would expire under it). */
+/** Long-lived key for a phone's background service (supervisor SOS alarm or guard duty watch) (the 15-min access token would expire under it). */
 const watcherSchema = new Schema(
   {
     tenantId: tenantIdField,
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     tokenHash: { type: String, required: true, unique: true },
+    /** sos = supervisor alarm; duty = guard phone on duty (wake-up alarm + phone-off watch). */
+    kind: { type: String, enum: ['sos', 'duty'], default: 'sos' },
     deviceUid: String,
     lastSeenAt: Date,
     revokedAt: Date,

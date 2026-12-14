@@ -28,6 +28,12 @@
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Security guard SOS alarm: keeps a supervisor's phone ready to ring when a guard presses SOS." />
         </service>
+        <service
+            android:name="com.iotsoft.guardpatrol.capguard.DutyWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Security guard on duty: wake-up alarm when a patrol round is pending and alert to the supervisor if the phone is switched off." />
+        </service>
         <receiver android:name="com.iotsoft.guardpatrol.capguard.SosBootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -36,6 +36,10 @@ const tenantSchema = new Schema(
       sosClientAfterSec: { type: Number, default: 300 },
       /** E3: tell the client's users too after sosClientAfterSec (off unless the agency turns it on). */
       sosToClient: { type: Boolean, default: false },
+      /** Guard phone rings at full volume when no checkpoint is scanned for this long in an open round (0 = off). */
+      wakeAfterMin: { type: Number, default: 10, min: 0, max: 60 },
+      /** Supervisor alerted when an on-duty guard's phone is silent this long (switched off / no network). */
+      phoneOffAfterMin: { type: Number, default: 10, min: 3, max: 60 },
       backupChannel: { type: String, enum: ['whatsapp', 'none'], default: 'whatsapp' },
       attendance: {
         lateAfterMin: { type: Number, default: DEFAULT_RULES.lateAfterMin, min: 0, max: 240 },

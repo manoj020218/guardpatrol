@@ -92,4 +92,6 @@ export const attendanceView = (a: Record<string, any>) => ({
   in: a.in ? { at: a.in.at, method: a.in.method, faceScore: a.in.faceScore ?? null, distanceM: a.in.distanceM ?? null, acc: a.in.acc ?? null, offline: a.in.offline, flags: a.in.flags ?? [], manualByName: a.in.manualByName ?? null, manualReason: a.in.manualReason ?? null } : null,
   out: a.out ? { at: a.out.at, method: a.out.method, faceScore: a.out.faceScore ?? null, distanceM: a.out.distanceM ?? null, acc: a.out.acc ?? null, offline: a.out.offline, flags: a.out.flags ?? [], manualByName: a.out.manualByName ?? null, manualReason: a.out.manualReason ?? null } : null,
   workedMin: a.workedMin ?? null,
+  phone: a.status === 'on_duty' && a.phone?.seenAt ? { seenAt: a.phone.seenAt, offAt: a.phone.offAt ?? null } : null,
+  wakeRequestAt: a.wake?.requestAt ?? null, awakeAt: a.wake?.awakeAt ?? null,
 })

@@ -6,8 +6,9 @@ const alertSchema = new Schema(
   {
     tenantId: tenantIdField,
     siteId: { type: Schema.Types.ObjectId, ref: 'Site' },
-    kind: { type: String, enum: ['round_missed', 'round_partial', 'wrong_qr', 'scan_review', 'incident', 'sos'], required: true },
+    kind: { type: String, enum: ['round_missed', 'round_partial', 'wrong_qr', 'scan_review', 'incident', 'sos', 'phone_off', 'wake'], required: true },
     sosId: { type: Schema.Types.ObjectId, ref: 'Sos' },
+    attendanceId: { type: Schema.Types.ObjectId, ref: 'Attendance' },
     incidentId: { type: Schema.Types.ObjectId, ref: 'Incident' },
     roundId: { type: Schema.Types.ObjectId, ref: 'Round' },
     scanId: { type: Schema.Types.ObjectId, ref: 'Scan' },

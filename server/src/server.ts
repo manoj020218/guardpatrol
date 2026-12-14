@@ -5,6 +5,7 @@ import { logger } from './config/logger'
 import { startUsageReporter } from './services/usageReporter'
 import { startPatrolJob } from './services/patrol.service'
 import { startSosJob } from './services/sos.service'
+import { startPhoneJob } from './services/dutyWatch.service'
 
 async function main(): Promise<void> {
   await connectDb()
@@ -12,11 +13,13 @@ async function main(): Promise<void> {
   const stopReporter = startUsageReporter()
   const stopPatrol = startPatrolJob()
   const stopSos = startSosJob()
+  const stopPhones = startPhoneJob()
   const shutdown = (sig: string) => {
     logger.info({ sig }, 'shutting down')
     stopReporter()
     stopPatrol()
     stopSos()
+    stopPhones()
     server.close(() => void disconnectDb().finally(() => process.exit(0)))
     setTimeout(() => process.exit(1), 10_000).unref()
   }

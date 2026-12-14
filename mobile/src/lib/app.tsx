@@ -84,6 +84,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toLogin = useCallback(async (message: string | null) => {
     await clearTokens(); await drop(K.boot); await drop(K.template)
+    await GuardDevice.stopDutyWatch().catch(() => undefined)
     if (await load<Staff>(K.staff)) { await GuardDevice.stopSosWatch().catch(() => undefined); await drop(K.staff) }
     template.current = null; setBoot(null); setStaff(null); setLoginError(message); setView('home'); setPhase('login')
   }, [])
@@ -148,6 +149,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { subs.forEach((p) => void p.then((h) => h.remove())) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Duty watch (wake-up alarm + phone-off alert): on while on duty, off otherwise. Needs the server once for its key.
+  const dutyId = boot?.duty && !boot.duty.id.startsWith('local-') ? boot.duty.id : null
+  useEffect(() => {
+    if (staff || phase !== 'ready') return
+    void (async () => {
+      try {
+        const w = await GuardDevice.dutyWatchOn()
+        if (dutyId && !w.on) {
+          const r = await post<{ token: string }>('/mobile/duty/watch', {})
+          await GuardDevice.startDutyWatch({ baseUrl: apiBase(), token: r.token })
+        } else if (!dutyId && w.on) await GuardDevice.stopDutyWatch()
+      } catch { /* offline: tried again on the next refresh */ }
+    })()
+  }, [dutyId, staff, phase, boot])
 
   // Backup retry: the API may come back without any network change on the phone.
   // Battery: only while something waits to upload, the phone is online and the app is on screen.

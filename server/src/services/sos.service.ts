@@ -18,6 +18,16 @@ const bus = new EventEmitter()
 bus.setMaxListeners(0)
 export const sosChanged = (tenantId: string) => bus.emit(`t:${tenantId}`)
 
+/** Wait until something changes for this agency (SOS, wake request) or the time is up / the client went away. */
+export function waitTenantChange(tenantId: string, ms: number, onClose: (fn: () => void) => void): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const done = () => { clearTimeout(timer); bus.off(`t:${tenantId}`, done); resolve() }
+    const timer = setTimeout(done, ms)
+    bus.on(`t:${tenantId}`, done)
+    onClose(done)
+  })
+}
+
 export type Watching = { id: string; tenantId: string; role: 'agency_admin' | 'supervisor'; siteIds: string[] }
 export type AlarmItem = { id: string; guardName: string; siteId: string; siteName: string; at: Date; level: number; lat: number | null; lng: number | null; acc: number | null; guardSafe: boolean }
 
