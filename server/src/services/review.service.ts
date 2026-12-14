@@ -31,3 +31,12 @@ export const flagView = (f: Record<string, any>) => ({
 })
 
 export type DecideFn = (req: Request, f: Record<string, any>, decision: 'accept' | 'reject') => Promise<void>
+
+/** Random face check failed / not done → review queue. */
+export async function flagFace(s: Record<string, any>, state: 'failed' | 'missed', score?: number) {
+  await raiseFlag({
+    kind: 'face', refId: id(s._id), siteId: s.siteId, guardId: s.guardId, guardName: s.guardName, codes: [state === 'failed' ? 'FACE_FAILED' : 'FACE_CHECK_MISSED'], at: s.at,
+    detail: state === 'failed' ? `Random face check at ${s.code}: face did not match (${score ?? 0} %)` : `Random face check at ${s.code} was not done`,
+    evidence: { checkpoint: s.code, faceScore: score },
+  })
+}

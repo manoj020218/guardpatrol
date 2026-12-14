@@ -121,11 +121,12 @@ describe('new phone (D5)', () => {
 describe('random face check (D6)', () => {
   it('rate 1: asked at a scan of the round; fail → FACE_FAILED; not answered → FACE_CHECK_MISSED', async () => {
     const { gh, c1, c2, scan, queue } = await setup({ faceRate: 1 })
-    const s1 = await scan(c1.token)
-    const s2 = await scan(c2.token)
+    const ids = [randomUUID(), randomUUID()]
+    const s1 = await scan(c1.token, { clientId: ids[0] })
+    const s2 = await scan(c2.token, { clientId: ids[1] })
     const asked = [s1.body, s2.body].filter((b) => b.faceCheck)
     expect(asked).toHaveLength(1) // one per round
-    const clientId = (s1.body.faceCheck ? s1 : s2).request._data.clientId as string
+    const clientId = s1.body.faceCheck ? ids[0]! : ids[1]!
     expect((await request(app).post(`/api/mobile/scans/${clientId}/face`).set(gh).send({ score: 41 })).body.state).toBe('failed')
     expect((await queue())[0]).toMatchObject({ kind: 'face', codes: ['FACE_FAILED'] })
   })

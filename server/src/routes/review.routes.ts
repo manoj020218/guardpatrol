@@ -11,7 +11,7 @@ import { authenticate, requirePermission } from '../middleware/auth'
 import { validateBody } from '../middleware/validate'
 import { audit } from '../services/audit.service'
 import { countInRound, openRoundsAt } from '../services/patrol.service'
-import { flagView, raiseFlag } from '../services/review.service'
+import { flagFace, flagView, raiseFlag } from '../services/review.service'
 import { assertSiteAccess, siteScope } from '../services/siteAccess'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
@@ -107,10 +107,3 @@ export async function faceCheckResult(req: Request, clientId: string, r: { score
   return state
 }
 
-export async function flagFace(s: Record<string, any>, state: 'failed' | 'missed', score?: number) {
-  await raiseFlag({
-    kind: 'face', refId: id(s._id), siteId: s.siteId, guardId: s.guardId, guardName: s.guardName, codes: [state === 'failed' ? 'FACE_FAILED' : 'FACE_CHECK_MISSED'], at: s.at,
-    detail: state === 'failed' ? `Random face check at ${s.code}: face did not match (${score ?? 0} %)` : `Random face check at ${s.code} was not done`,
-    evidence: { checkpoint: s.code, faceScore: score },
-  })
-}

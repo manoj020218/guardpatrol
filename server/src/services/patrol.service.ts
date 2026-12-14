@@ -13,7 +13,7 @@ import { Tenant, settingsOf } from '../models/Tenant'
 import { runUnscoped, runWithTenant } from '../db/tenantContext'
 import { logger } from '../config/logger'
 import { AppError } from '../utils/AppError'
-import { raiseFlag } from './review.service'
+import { flagFace, raiseFlag } from './review.service'
 import type { ClientClock } from '../utils/clientClock'
 
 /** `JGP1.<code>.<22 random chars>` — 128 bits; nothing else readable in the QR (C1). */
@@ -106,7 +106,7 @@ export async function expireFaceChecks(now = new Date()): Promise<number> {
   for (const s of stale) {
     await runWithTenant(id(s.tenantId), async () => {
       const r = await Scan.updateOne({ _id: s._id, 'faceCheck.state': 'pending' }, { $set: { 'faceCheck.state': 'missed' }, $addToSet: { flags: 'FACE_CHECK_MISSED' } })
-      if (r.modifiedCount) await (await import('../routes/review.routes')).flagFace(s, 'missed')
+      if (r.modifiedCount) await flagFace(s, 'missed')
     })
   }
   return stale.length
