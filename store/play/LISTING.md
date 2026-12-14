@@ -43,3 +43,20 @@ icon-512.png · feature-graphic-1024x500.png · phone-home / checkedin / round /
 ## Review access (App content → App access)
 Demo guard login: created on the trial server for Google review (see D:\gpdeploy\CREDENTIALS.txt).
 Steps: open app → mobile + PIN → Start duty (face) → Home. SOS/Scan need a site; reviewer can browse Home, Round, Incident.
+
+## Foreground service declaration (special use) — needs a video link to save
+Video: 30–60 s phone screen recording (YouTube unlisted or Drive link): Start duty → persistent "On duty" notification →
+supervisor phone rings on SOS (lock screen) → Check out → notification gone.
+
+Text:
+Guard Patrol is a safety app for security guards. While a guard is on duty (from face check-in until check-out), a foreground
+service keeps two safety alarms connected: (1) SOS - when a guard holds SOS, the supervisor's phone must ring at once, even if
+locked; (2) duty wake-up - if a patrol round is missed, the guard's phone rings. These are life-safety alarms that must start
+immediately and cannot be deferred or paused; a delayed SOS could cost a life. A persistent notification is shown; the service
+stops at check-out.
+
+## Play declarations done 2026-12-14
+Privacy URL, ads none, financial none, health none, government no, advertising ID no, sign-in details (demo guard 9000012345,
+PIN in D:\gpdeploy\CREDENTIALS.txt), full-screen intent = Other (app checks canUseFullScreenIntent), target audience 18+,
+data safety (collected, not shared; delete link /privacy/#delete-data). Closed testing Alpha: release 2 (0.1.1), India,
+all 10 tester lists. Pending: content rating (IARC terms), trader status, FGS video.
