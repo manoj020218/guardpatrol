@@ -19,7 +19,9 @@
 
 - M3 built (2026-12-14): checkpoints with opaque QR tokens (replace / revoke), A4 label PDF made in the browser (jsPDF, QRunlock approach), routes + schedule (every N min / custom times, overnight on the start date, random rounds hidden from guards), round job every minute (missed / partial / late + alerts), scan API (QR → GPS accuracy → radius → order / speed), web Checkpoints / Routes / Patrols, guard app round card + round list + native camera-only QR scanner (CameraX + ML Kit, torch, 60 s auto-close) + result screens 8a–8d — 31 shared + 55 server tests pass
 
-**Next action:** owner tries M3 on the phone (print labels, route, scan); then M4 (offline round end to end, review queue, random face check) or M5 incidents — owner to choose.
+- M5 incidents (2026-12-14): guard report from the app (kit 10/11: category, up to 3 camera photos compressed to ≤600 kB, voice note ≤60 s Opus, severity, GPS, short note), offline copy in IndexedDB + queue, "sent" only after the server has the report and every file; web Monitor → Incidents (kit A7 board, photos, voice, map, assign, severity, corrective action, lifecycle with history); clients see their own sites read-only; high / critical / fire / medical raise an alert — 59 server + 32 shared tests pass
+
+**Next action:** owner tries M3 scan + M5 report on the phone; then the rest of M5 (SOS fast path, supervisor alarm, escalation, WhatsApp, handover) or M4 — owner to choose.
 **Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally

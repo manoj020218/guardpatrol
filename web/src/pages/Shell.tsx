@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
+import { AlertTriangle, Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
 import { AppShell, EmptyState, type NavItem } from '@jgp/ui'
 import { can, type Role } from '@jgp/shared'
 import { useAuth } from '../lib/auth'
@@ -16,6 +16,7 @@ import { ShiftsPage } from './ShiftsPage'
 import { CheckpointsPage } from './CheckpointsPage'
 import { RoutesPage } from './RoutesPage'
 import { PatrolsPage } from './PatrolsPage'
+import { IncidentsPage } from './IncidentsPage'
 import type { SubscriptionInfo } from './types'
 
 const ROLE_LABEL: Record<Role, string> = { agency_admin: 'Agency admin', supervisor: 'Supervisor', client: 'Client', guard: 'Guard' }
@@ -27,6 +28,7 @@ const ROLE_LABEL: Record<Role, string> = { agency_admin: 'Agency admin', supervi
 function navFor(role: Role): NavItem[] {
   const items: NavItem[] = [{ key: '', label: 'Overview', icon: LayoutDashboard, section: 'Monitor' }]
   if (can(role, 'patrols.view')) items.push({ key: 'patrols', label: 'Patrols', icon: ShieldCheck, section: 'Monitor' })
+  if (can(role, 'incidents.view')) items.push({ key: 'incidents', label: 'Incidents', icon: AlertTriangle, section: 'Monitor' })
   if (can(role, 'attendance.view')) items.push({ key: 'attendance', label: 'Attendance', icon: CalendarCheck, section: 'Monitor' })
   if (can(role, 'sites.manage')) items.push({ key: 'sites', label: 'Sites', icon: Building2, section: 'Set up' })
   if (can(role, 'patrols.manage')) {
@@ -84,6 +86,7 @@ export function Shell() {
         {can(me.role, 'attendance.view') ? <Route element={<AttendancePage />} path="/attendance" /> : null}
         {can(me.role, 'users.manage') ? <Route element={<ShiftsPage />} path="/shifts" /> : null}
         {can(me.role, 'patrols.view') ? <Route element={<PatrolsPage />} path="/patrols" /> : null}
+        {can(me.role, 'incidents.view') ? <Route element={<IncidentsPage />} path="/incidents" /> : null}
         {can(me.role, 'patrols.manage') ? <Route element={<CheckpointsPage />} path="/checkpoints" /> : null}
         {can(me.role, 'patrols.manage') ? <Route element={<RoutesPage />} path="/routes" /> : null}
         {can(me.role, 'sites.manage') ? <Route element={<SitesPage />} path="/sites" /> : null}

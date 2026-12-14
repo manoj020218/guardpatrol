@@ -203,6 +203,15 @@ const STRINGS = {
   backHome: { en: 'Back to home', hi: 'होम पर वापस' },
   roundOrderFixed: { en: 'Fixed order: scan the checkpoints one after another', hi: 'तय क्रम: चेकपॉइंट एक के बाद एक स्कैन करें' },
   roundOrderAny: { en: 'Any order: scan every checkpoint', hi: 'किसी भी क्रम में: हर चेकपॉइंट स्कैन करें' },
+  describeOptional: { en: 'Add a few words (optional)', hi: 'कुछ शब्द लिखें (ज़रूरी नहीं)' },
+  tapToRecord: { en: 'Tap to record (up to 1 min)', hi: 'रिकॉर्ड करने के लिए दबाएं (1 मिनट तक)' },
+  recordingTap: { en: 'Recording… tap to stop', hi: 'रिकॉर्ड हो रहा है… रोकने के लिए दबाएं' },
+  removeItem: { en: 'Remove', hi: 'हटाएं' },
+  chooseCategory: { en: 'Choose what happened', hi: 'चुनें क्या हुआ' },
+  noGpsSend: { en: 'No GPS — it will be sent without location', hi: 'GPS नहीं — बिना लोकेशन के भेजा जाएगा' },
+  errMic: { en: 'Allow microphone for this app in phone settings.', hi: 'फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें।' },
+  myReports: { en: 'My reports', hi: 'मेरी रिपोर्ट' },
+  uploadingMedia: { en: 'Sending photos…', hi: 'फ़ोटो भेजी जा रही हैं…' },
 } as const
 
 export type StringKey = keyof typeof STRINGS

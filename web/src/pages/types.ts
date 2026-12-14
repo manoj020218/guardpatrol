@@ -27,3 +27,10 @@ export type RouteRow = { id: string; siteId: string; name: string; ordered: bool
 export type RoundRow = { id: string; routeId: string; routeName: string; siteId: string; shiftDate: string; dueAt: string; endsAt: string; graceMin: number; random: boolean; ordered: boolean; status: import('@jgp/shared').PatrolStatus; open?: boolean; firstScanAt: string | null; doneAt: string | null; flags: string[]; stops: Array<{ checkpointId: string; code: string; name: string; mandatory: boolean; critical: boolean; done: boolean }>; done: number; total: number }
 export type ScanRow = { id: string; roundId: string | null; checkpointId: string | null; code: string | null; guardId: string; guardName: string | null; siteId: string | null; at: string; result: 'verified' | 'review' | 'refused'; reason: string | null; distanceM: number | null; acc: number | null; flags: string[]; offline: boolean; note: string | null }
 export type AlertRow = { id: string; kind: string; siteId: string | null; roundId: string | null; scanId: string | null; text: string; at: string; ackByName: string | null; ackAt: string | null }
+export type IncidentRow = {
+  id: string; number: number; ref: string; siteId: string; guardId: string; guardName: string | null; category: import('@jgp/shared').IncidentCategory; title: string
+  severity: import('@jgp/shared').Severity; note: string | null; at: string; offline: boolean; lat: number | null; lng: number | null; acc: number | null
+  status: import('@jgp/shared').IncidentStatus; assignedTo: string | null; assignedName: string | null; action: string | null
+  media: Array<{ n: number; kind: 'photo' | 'voice'; mime: string; size: number; durationSec: number | null }>; mediaExpected: number; complete: boolean
+  history?: Array<{ kind: string; status: import('@jgp/shared').IncidentStatus | null; at: string; byName: string | null; note: string | null }>
+}

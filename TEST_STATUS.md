@@ -18,6 +18,8 @@
 | 2026-12-14 | shared patrol: planner (C3 8 rounds 22–06 + random), round status (C6), scan GPS / order / speed — 7 tests; 31 total | pass |
 | 2026-12-14 | server M3: tokens + replace / revoke (C1), preview + rounds (C3), scan checks + 4 results (C4), fixed vs any order (C5), partial / missed + alerts once (C6) — 5 tests; 55 total | pass |
 | 2026-12-14 | debug APK with native QR scanner built and installed on the Redmi; label print (C2) and real scans not yet tried | open |
+| 2026-12-14 | M5 incidents: report + media idempotent, complete only with all files (E6), offline time kept, alert on high / critical, lifecycle + history + resolve needs action + closed final (E5), client own sites only, read only — 4 tests; 59 server, 32 shared | pass |
+| 2026-12-14 | incident screen on the phone (camera capture, mic, offline replay) | open |
 | 2026-12-13 | server: roster, own-site check, branding (40 tests total) | pass |
 | 2026-12-13 | web in Chrome vs local API + simulated phone: create site on map, assign site, approve face with thumbnails, check-in 810 m away refused / at site accepted, attendance view, manual check-out, settings save | pass |
 | 2026-12-13 | mobile in browser (dev mode) vs local API: second phone refused, check-in refused 810 m away / accepted at site, end duty with API down → saved offline → uploaded when API back, history | pass |

@@ -209,6 +209,15 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 195 | `backHome` | Back to home | होम पर वापस | |
 | 196 | `roundOrderFixed` | Fixed order: scan the checkpoints one after another | तय क्रम: चेकपॉइंट एक के बाद एक स्कैन करें | |
 | 197 | `roundOrderAny` | Any order: scan every checkpoint | किसी भी क्रम में: हर चेकपॉइंट स्कैन करें | |
+| 198 | `describeOptional` | Add a few words (optional) | कुछ शब्द लिखें (ज़रूरी नहीं) | |
+| 199 | `tapToRecord` | Tap to record (up to 1 min) | रिकॉर्ड करने के लिए दबाएं (1 मिनट तक) | |
+| 200 | `recordingTap` | Recording… tap to stop | रिकॉर्ड हो रहा है… रोकने के लिए दबाएं | |
+| 201 | `removeItem` | Remove | हटाएं | |
+| 202 | `chooseCategory` | Choose what happened | चुनें क्या हुआ | |
+| 203 | `noGpsSend` | No GPS — it will be sent without location | GPS नहीं — बिना लोकेशन के भेजा जाएगा | |
+| 204 | `errMic` | Allow microphone for this app in phone settings. | फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें। | |
+| 205 | `myReports` | My reports | मेरी रिपोर्ट | |
+| 206 | `uploadingMedia` | Sending photos… | फ़ोटो भेजी जा रही हैं… | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

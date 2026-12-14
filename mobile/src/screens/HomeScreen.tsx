@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CloudUpload, Clock, History, Hourglass, LogOut, MapPin, MapPinOff, RefreshCw, ScanFace } from 'lucide-react'
+import { AlertTriangle, CloudUpload, Clock, History, Hourglass, LogOut, MapPin, MapPinOff, RefreshCw, ScanFace } from 'lucide-react'
 import { Button, G, cx } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { Conn, EmergencyCard, GuardHeader, Page, hhmm } from './parts'
@@ -16,10 +16,10 @@ function Notice({ icon: Icon, title, text, action }: { icon: typeof ScanFace; ti
   )
 }
 
-function Tile({ icon: Icon, label, onClick }: { icon: typeof Clock; label: string; onClick: () => void }) {
+function Tile({ icon: Icon, label, onClick, tone }: { icon: typeof Clock; label: string; onClick: () => void; tone?: 'warn' }) {
   return (
     <button className={cx('flex h-20 flex-col items-center justify-center gap-1.5 active:scale-[.97]', G.card)} onClick={onClick} type="button">
-      <Icon className="text-navy" size={24} />
+      <Icon className={tone === 'warn' ? 'text-warn' : 'text-navy'} size={24} />
       <span className={cx('text-xs font-bold', G.text)}>{label}</span>
     </button>
   )
@@ -72,8 +72,9 @@ export function HomeScreen() {
             <div className="grid grid-cols-2 gap-2"><Button full kind="ghost" onClick={() => setConfirmEnd(false)}>{t('cancel')}</Button><Button full icon={ScanFace} kind="primary" onClick={() => { setConfirmEnd(false); void endDuty() }}>{t('yesEnd')}</Button></div>
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <Tile icon={MapPin} label={t('round')} onClick={() => setView('round')} />
+            <Tile icon={AlertTriangle} label={t('report')} onClick={() => setView('incident')} tone="warn" />
             <Tile icon={History} label={t('history')} onClick={() => setView('history')} />
             <Tile icon={LogOut} label={t('endDuty')} onClick={() => setConfirmEnd(true)} />
           </div>

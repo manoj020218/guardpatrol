@@ -51,7 +51,8 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] mock location (Kotlin), time check, new device flow, random face check
 
 ## M5 Security operations
-- [ ] incidents + media + lifecycle
+- [x] incidents + media + lifecycle (2026-12-14): guard report (category, ≤3 photos, voice ≤60 s, severity, GPS, note), offline with files in IndexedDB, "sent" only after server confirms all files (E6), web board + detail + history, client read-only own sites (E5)
+- [ ] owner: try a report on the phone (camera, mic, offline); Hindi check rows 198–206
 - [ ] SOS fast path + supervisor alarm service + escalation + WhatsApp/SMS fallback
 - [ ] notifications, escalation rules, handover
 

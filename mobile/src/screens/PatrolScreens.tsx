@@ -102,7 +102,7 @@ function ResultLayout({ tone, icon: Icon, title, sub, chips, children }: { tone:
 
 /** Kit 8a–8d + saved-for-review / offline / problem screens. */
 export function ScanResultScreen() {
-  const { t } = useApp()
+  const { t, setView } = useApp()
   const { answer: a, closeAnswer, scan, saveForReview, nextStop } = usePatrol()
   if (!a) return null
   const again = () => { void scan() }
@@ -126,6 +126,7 @@ export function ScanResultScreen() {
       >
         {done ? <p className={cx('pb-2 text-center text-sm font-semibold', G.text)}>{t('allDoneNext')}</p> : null}
         {!done && nextStop ? <Button full icon={QrCode} kind="primary" onClick={again} size="xl">{t('nextCheckpoint')}: {nextStop.name}</Button> : null}
+        <Button full icon={AlertTriangle} kind="ghost" onClick={() => { closeAnswer(); setView('incident') }}>{t('report')}</Button>
         <Button full kind="ghost" onClick={closeAnswer} size={done || !nextStop ? 'xl' : undefined}>{t('backHome')}</Button>
       </ResultLayout>
     )

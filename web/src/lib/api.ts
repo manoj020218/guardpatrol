@@ -90,3 +90,11 @@ export function fileBase64(file: File): Promise<string> {
     fr.readAsDataURL(file)
   })
 }
+
+/** Logged-in fetch of a file (incident photo / voice) as an object URL for <img> / <audio>. */
+export async function blobUrl(path: string): Promise<string> {
+  let r = await raw(path)
+  if (r.status === 401 && (await tryRefresh())) r = await raw(path)
+  if (!r.ok) throw new ApiError(r.status, 'ERROR', `Could not load file (${r.status})`)
+  return URL.createObjectURL(await r.blob())
+}
