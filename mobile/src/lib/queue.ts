@@ -14,9 +14,20 @@ export type QueuedPunch =
   | { kind: 'scan'; queuedAt: string; body: { clientId: string; token: string; at: string; gps: Gps; saveForReview: true } }
   /** Incident made offline; photo / voice bytes are in IndexedDB under `key`. */
   | { kind: 'incident'; queuedAt: string; body: IncidentBody; media: Array<{ n: number; kind: 'photo' | 'voice'; mime: string; durationSec?: number; key: string }> }
+  /** SOS pressed with no internet: always first in the queue (E2). */
+  | { kind: 'sos'; queuedAt: string; body: { clientId: string; at: string; gps?: Gps } }
+  | { kind: 'handover'; queuedAt: string; body: { clientId: string; toId: string | null; notes?: string; checklist: string[]; at: string } }
 
 export const getQueue = async () => (await load<QueuedPunch[]>(K.queue)) ?? []
-export async function enqueue(item: QueuedPunch) { await save(K.queue, [...(await getQueue()), item]) }
+export async function enqueue(item: QueuedPunch) {
+  const q = await getQueue()
+  await save(K.queue, item.kind === 'sos' ? [item, ...q] : [...q, item])
+}
+/** Update or remove a queued SOS (location arrived later / it went out directly). */
+export async function patchQueuedSos(clientId: string, gps: Gps | null) {
+  const q = await getQueue()
+  await save(K.queue, gps ? q.map((x) => (x.kind === 'sos' && x.body.clientId === clientId ? { ...x, body: { ...x.body, gps } } : x)) : q.filter((x) => !(x.kind === 'sos' && x.body.clientId === clientId)))
+}
 
 let running: Promise<{ sent: number; dropped: number }> | null = null
 export function flushQueue(): Promise<{ sent: number; dropped: number }> {
@@ -28,6 +39,8 @@ export function flushQueue(): Promise<{ sent: number; dropped: number }> {
       const it = items[0]!
       try {
         if (it.kind === 'incident') await (await import('./incidents')).replayIncident(it.body, it.media)
+        else if (it.kind === 'sos') await post('/mobile/sos', it.body)
+        else if (it.kind === 'handover') await post('/mobile/handover', it.body)
         else await post(it.kind === 'scan' ? '/mobile/scans' : `/mobile/duty/${it.kind}`, it.body)
         sent++
       } catch (e) {

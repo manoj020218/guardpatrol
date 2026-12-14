@@ -4,6 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.app.NotificationManager
 import android.location.Location
 import android.location.LocationManager
 import androidx.activity.result.ActivityResult
@@ -29,6 +32,7 @@ import java.time.Instant
     permissions = [
         Permission(alias = "location", strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]),
         Permission(alias = "camera", strings = [Manifest.permission.CAMERA]),
+        Permission(alias = "notifications", strings = ["android.permission.POST_NOTIFICATIONS"]),
     ],
 )
 class GuardDevicePlugin : Plugin() {
@@ -142,5 +146,72 @@ class GuardDevicePlugin : Plugin() {
             val reason = result.data?.getStringExtra(QrScanActivity.EXTRA_REASON) ?: "CANCELLED"
             call.reject(reason, reason)
         }
+    }
+
+    /* ── Supervisor SOS alarm (E1, E4) ── */
+
+    @PluginMethod
+    fun startSosWatch(call: PluginCall) {
+        val base = call.getString("baseUrl"); val token = call.getString("token")
+        if (base.isNullOrBlank() || token.isNullOrBlank()) return call.reject("baseUrl and token needed", "BAD_ARGS")
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            return requestPermissionForAlias("notifications", call, "notificationsCallback")
+        }
+        SosAlarmService.start(context, base, token)
+        call.resolve(sosStatus())
+    }
+
+    @PermissionCallback
+    private fun notificationsCallback(call: PluginCall) {
+        // Even without the notification permission the alarm sound still plays; start anyway.
+        SosAlarmService.start(context, call.getString("baseUrl")!!, call.getString("token")!!)
+        call.resolve(sosStatus())
+    }
+
+    @PluginMethod
+    fun stopSosWatch(call: PluginCall) {
+        SosAlarmService.stop(context)
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun sosWatchStatus(call: PluginCall) = call.resolve(sosStatus())
+
+    private fun sosStatus(): JSObject {
+        val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as PowerManager
+        val nm = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as NotificationManager
+        return JSObject().apply {
+            put("on", SosAlarmService.isOn(context))
+            put("running", SosAlarmService.running)
+            put("lastOkAt", SosAlarmService.lastOkAt)
+            put("batteryFree", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(context.packageName))
+            put("notifications", Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled())
+            put("fullScreen", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent())
+        }
+    }
+
+    /** Ask Android to stop putting the app to sleep (needed for the alarm on many Xiaomi / Vivo phones). */
+    @SuppressLint("BatteryLife")
+    @PluginMethod
+    fun allowBackground(call: PluginCall) {
+        try {
+            val i = if (Build.VERSION.SDK_INT >= 34 && call.getBoolean("fullScreen", false) == true)
+                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${context.packageName}"))
+            else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+            activity.startActivity(i)
+        } catch (_: Exception) {
+            activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+        }
+        call.resolve()
+    }
+
+    /** tel:, whatsapp:, https: — handed to Android (dialer, WhatsApp, browser). */
+    @PluginMethod
+    fun openUrl(call: PluginCall) {
+        val url = call.getString("url") ?: return call.reject("url needed")
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            call.resolve()
+        } catch (e: Exception) { call.reject("No app can open this", "NO_APP") }
     }
 }

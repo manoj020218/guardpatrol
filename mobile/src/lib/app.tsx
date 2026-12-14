@@ -2,13 +2,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { App as CapApp } from '@capacitor/app'
 import { Network } from '@capacitor/network'
 import { checkGeofence, faceScorePct, makeT, type Lang, type StringKey } from '@jgp/shared'
-import { ApiError, NetworkError, api, clearTokens, hasSession, post, setDevice, setTokens } from './api'
+import { GuardDevice } from '@jgp/cap-guard'
+import { ApiError, NetworkError, api, apiBase, clearTokens, hasSession, post, setDevice, setTokens } from './api'
 import { captureFace, getDevice, getFix, getGpsStatus } from './device'
 import { enqueue, flushQueue, getQueue } from './queue'
 import { K, drop, load, save } from './store'
 import type { Boot, Duty } from './types'
 
-export type View = 'home' | 'history' | 'menu' | 'round' | 'incident'
+export type View = 'home' | 'history' | 'menu' | 'round' | 'incident' | 'sos' | 'handover'
+export type Staff = { name: string; role: 'supervisor' | 'agency_admin' }
 export type Busy = null | 'gps' | 'face' | 'send'
 export type Result =
   | { ok: true; kind: 'in' | 'out'; at: string; faceScore: number; distanceM: number; acc: number; offline: boolean; workedMin: number | null }
@@ -19,7 +21,10 @@ type Ctx = {
   phase: 'starting' | 'login' | 'ready'; boot: Boot | null; online: boolean; pending: number; gpsAcc: number | null; gpsOn: boolean | null
   view: View; setView: (v: View) => void; busy: Busy; result: Result | null; clearResult: () => void
   loginError: string | null; deviceModel: string
-  login: (mobile: string, pin: string) => Promise<void>; logout: () => Promise<void>
+  /** Set when a supervisor / admin uses this phone (SOS alarm mode). */
+  staff: Staff | null
+  login: (mobile: string, pin: string) => Promise<void>; loginStaff: (login: string, password: string) => Promise<void>; logout: () => Promise<void>
+  startWatch: () => Promise<void>
   refresh: () => Promise<void>; enrol: () => Promise<void>; startDuty: () => Promise<void>; endDuty: () => Promise<void>; uploadNow: () => Promise<void>
 }
 const C = createContext<Ctx | null>(null)
@@ -60,6 +65,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loginError, setLoginError] = useState<string | null>(null)
   const [deviceModel, setDeviceModel] = useState('')
   const [active, setActive] = useState(true)
+  const [staff, setStaff] = useState<Staff | null>(null)
   const template = useRef<number[] | null>(null)
 
   const errText = useCallback((e: unknown) => {
@@ -78,11 +84,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toLogin = useCallback(async (message: string | null) => {
     await clearTokens(); await drop(K.boot); await drop(K.template)
-    template.current = null; setBoot(null); setLoginError(message); setView('home'); setPhase('login')
+    if (await load<Staff>(K.staff)) { await GuardDevice.stopSosWatch().catch(() => undefined); await drop(K.staff) }
+    template.current = null; setBoot(null); setStaff(null); setLoginError(message); setView('home'); setPhase('login')
   }, [])
 
   /** Bootstrap from the server; keeps the approved face template on the phone for offline duty. */
   const refresh = useCallback(async () => {
+    if (await load<Staff>(K.staff)) {
+      // Supervisor mode: only check the login is still valid.
+      try { await api('/auth/me') } catch (e) { if (e instanceof ApiError && e.status === 401) await toLogin(null) }
+      return
+    }
     try {
       const b = await api<Boot & { ok: true }>('/mobile/bootstrap')
       await keepBoot(b)
@@ -114,6 +126,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       void checkGps()
       await countPending()
       if (!(await hasSession())) return setPhase('login')
+      const st0 = await load<Staff>(K.staff)
+      if (st0) {
+        setStaff(st0); setPhase('ready')
+        void refresh()
+        // E4: make sure the alarm runs (e.g. after the app was updated or Android stopped it).
+        void GuardDevice.sosWatchStatus().then((w) => { if (!w.on) void startWatchRef.current() }).catch(() => undefined)
+        return
+      }
       const cached = await load<Boot>(K.boot)
       template.current = await load<number[]>(K.template)
       if (cached) { setBoot(cached); setPhase('ready') }
@@ -160,7 +180,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) { setLoginError(errText(e)) } finally { setBusy(null) }
   }
 
+  /** Supervisor / admin: register this phone for the SOS alarm and start the background service. */
+  const startWatch = async () => {
+    const d = await getDevice()
+    const r = await post<{ token: string }>('/sos/watch', { deviceUid: d.deviceUid })
+    await GuardDevice.startSosWatch({ baseUrl: apiBase(), token: r.token })
+  }
+  const startWatchRef = useRef(startWatch)
+  startWatchRef.current = startWatch
+
+  const loginStaff = async (login: string, password: string) => {
+    setLoginError(null); setBusy('send')
+    try {
+      const d = await getDevice()
+      const r = await post<{ accessToken: string; refreshToken: string; user: { role: string; name: string } }>('/auth/login', { login: login.trim(), password, deviceUid: d.deviceUid, deviceModel: d.model })
+      if (r.user.role !== 'supervisor' && r.user.role !== 'agency_admin') { setLoginError(t('errStaffOnly')); return }
+      await setTokens(r.accessToken, r.refreshToken)
+      const st: Staff = { name: r.user.name, role: r.user.role }
+      await save(K.staff, st)
+      setStaff(st)
+      await startWatch().catch(() => undefined)
+      setView('home'); setPhase('ready')
+    } catch (e) { setLoginError(errText(e)) } finally { setBusy(null) }
+  }
+
   const logout = async () => {
+    if (staff) { try { await api('/sos/watch', { method: 'DELETE' }) } catch { /* offline */ } }
     try { await post('/auth/logout', { refreshToken: (await load<string>(K.refresh)) ?? '' }) } catch { /* offline: still log out here */ }
     await toLogin(null)
   }
@@ -222,7 +267,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     lang, setLang, t, phase, boot, online, pending, gpsAcc, gpsOn, view, setView, busy, result, clearResult: () => setResult(null), loginError, deviceModel,
-    login, logout, refresh: () => refresh().catch(() => undefined), enrol, startDuty: () => punch('in'), endDuty: () => punch('out'), uploadNow: sync,
+    staff, login, loginStaff, logout, startWatch, refresh: () => refresh().catch(() => undefined), enrol, startDuty: () => punch('in'), endDuty: () => punch('out'), uploadNow: sync,
   }
   return <C.Provider value={value}>{children}</C.Provider>
 }

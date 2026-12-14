@@ -53,8 +53,10 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 ## M5 Security operations
 - [x] incidents + media + lifecycle (2026-12-14): guard report (category, ≤3 photos, voice ≤60 s, severity, GPS, note), offline with files in IndexedDB, "sent" only after server confirms all files (E6), web board + detail + history, client read-only own sites (E5)
 - [ ] owner: try a report on the phone (camera, mic, offline); Hindi check rows 198–206
-- [ ] SOS fast path + supervisor alarm service + escalation + WhatsApp/SMS fallback
-- [ ] notifications, escalation rules, handover
+- [x] SOS fast path + supervisor alarm service + escalation + WhatsApp fallback (2026-12-14): 3-s hold → sent before GPS, queued first offline, call buttons + guard's own WhatsApp button; supervisor phone alarm = foreground service on a long-poll (no Firebase), rings on silent, after reboot; web full-screen siren; 2 min → admins, 5 min → client (setting); acknowledge anywhere stops all
+- [x] escalation settings (times, client on/off, WhatsApp on/off) + duty handover (2026-12-14)
+- [ ] owner: E1 timing on 4G (10 tries), E4 alarm with app killed and after reboot on a real supervisor phone; WA_URL on the VPS; Hindi rows 207–222
+- [ ] later: FCM push as a second wake-up path (needs the owner's Firebase project)
 
 ## M6 Commercial
 - [ ] live dashboard + sockets; supervisor web; client portal

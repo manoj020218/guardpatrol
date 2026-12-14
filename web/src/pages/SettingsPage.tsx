@@ -12,7 +12,7 @@ const RATES = [{ v: 0, l: 'Off' }, { v: 0.1, l: '1 in 10 rounds' }, { v: 0.25, l
 /** Kit A11. Built now: agency name + contact line, security policy, default emergency numbers. Logo / colours come with reports (M6). */
 export function SettingsPage() {
   const t = useApi<{ tenant: TenantInfo }>('/tenant')
-  const [f, setF] = useState<{ name: string; contactLine: string; faceThreshold: number; randomFaceRate: number; keepFacePhotos: boolean; backupChannel: 'whatsapp' | 'none' } | null>(null)
+  const [f, setF] = useState<{ name: string; contactLine: string; faceThreshold: number; randomFaceRate: number; keepFacePhotos: boolean; backupChannel: 'whatsapp' | 'none'; sosToClient: boolean; sosAdminAfterSec: number; sosClientAfterSec: number } | null>(null)
   const [emergency, setEmergency] = useState<Emergency[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -20,7 +20,7 @@ export function SettingsPage() {
   useEffect(() => {
     const x = t.data?.tenant
     if (!x) return
-    setF({ name: x.name, contactLine: x.branding.contactLine ?? '', faceThreshold: x.settings.faceThreshold, randomFaceRate: x.settings.randomFaceRate, keepFacePhotos: Boolean(x.settings.keepFacePhotos), backupChannel: x.settings.backupChannel })
+    setF({ name: x.name, contactLine: x.branding.contactLine ?? '', faceThreshold: x.settings.faceThreshold, randomFaceRate: x.settings.randomFaceRate, keepFacePhotos: Boolean(x.settings.keepFacePhotos), backupChannel: x.settings.backupChannel, sosToClient: Boolean(x.settings.sosToClient), sosAdminAfterSec: x.settings.sosAdminAfterSec ?? 120, sosClientAfterSec: x.settings.sosClientAfterSec ?? 300 })
     setEmergency(x.defaultEmergency)
   }, [t.data])
   if (!f) return <div className="p-6 text-sm text-slate-500">{t.error ? <FormError error={t.error} /> : 'Loading…'}</div>
@@ -32,7 +32,7 @@ export function SettingsPage() {
         name: f.name,
         branding: { contactLine: f.contactLine },
         defaultEmergency: cleanEmergency(emergency),
-        settings: { faceThreshold: Number(f.faceThreshold), randomFaceRate: f.randomFaceRate, keepFacePhotos: f.keepFacePhotos, backupChannel: f.backupChannel },
+        settings: { faceThreshold: Number(f.faceThreshold), randomFaceRate: f.randomFaceRate, keepFacePhotos: f.keepFacePhotos, backupChannel: f.backupChannel, sosToClient: f.sosToClient, sosAdminAfterSec: f.sosAdminAfterSec, sosClientAfterSec: f.sosClientAfterSec },
       })
       setSaved(true)
       await t.reload()
@@ -64,10 +64,13 @@ export function SettingsPage() {
           <div className="grid grid-cols-2 gap-3">
             <Field hint="Higher = stricter. 60 % suits most phones" label="Face match threshold (%)"><input className="input" max={95} min={40} onChange={(e) => setF({ ...f, faceThreshold: Number(e.target.value) })} type="number" value={f.faceThreshold} /></Field>
             <Field label="Random face check"><select className="input" onChange={(e) => setF({ ...f, randomFaceRate: Number(e.target.value) })} value={f.randomFaceRate}>{RATES.map((r) => <option key={r.v} value={r.v}>{r.l}</option>)}</select></Field>
+            <Field hint="Agency admins' phones start ringing too" label="SOS not acknowledged → agency admin after"><select className="input" onChange={(e) => setF({ ...f, sosAdminAfterSec: Number(e.target.value) })} value={f.sosAdminAfterSec}>{[60, 120, 180, 300].map((v) => <option key={v} value={v}>{v / 60} min</option>)}</select></Field>
+            <Field hint="Only if the switch below is on" label="→ client informed after"><select className="input" onChange={(e) => setF({ ...f, sosClientAfterSec: Number(e.target.value) })} value={f.sosClientAfterSec}>{[300, 600, 900].map((v) => <option key={v} value={v}>{v / 60} min</option>)}</select></Field>
             <Field hint="When an SOS is not acknowledged" label="Backup alert channel"><select className="input" onChange={(e) => setF({ ...f, backupChannel: e.target.value as 'whatsapp' | 'none' })} value={f.backupChannel}><option value="whatsapp">WhatsApp to supervisor + agency admin</option><option value="none">None</option></select></Field>
           </div>
           <div className="mt-3 space-y-2">
             <div className="flex items-center justify-between"><span className="text-sm">Bind each guard to one phone <span className="text-xs text-slate-500">(always on)</span></span><Toggle on /></div>
+            <div className="flex items-center justify-between"><span className="text-sm">Tell the client's users (WhatsApp) when an SOS stays unacknowledged</span><Toggle on={f.sosToClient} onChange={(v) => setF({ ...f, sosToClient: v })} /></div>
             <div className="flex items-center justify-between"><span className="text-sm">Keep raw face photos (off = templates only)</span><Toggle on={f.keepFacePhotos} onChange={(v) => setF({ ...f, keepFacePhotos: v })} /></div>
           </div>
         </Card>

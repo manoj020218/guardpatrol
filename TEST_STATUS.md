@@ -20,6 +20,8 @@
 | 2026-12-14 | debug APK with native QR scanner built and installed on the Redmi; label print (C2) and real scans not yet tried | open |
 | 2026-12-14 | M5 incidents: report + media idempotent, complete only with all files (E6), offline time kept, alert on high / critical, lifecycle + history + resolve needs action + closed final (E5), client own sites only, read only — 4 tests; 59 server, 32 shared | pass |
 | 2026-12-14 | incident screen on the phone (camera capture, mic, offline replay) | open |
+| 2026-12-14 | M5 SOS + handover: waiting watcher woken < 3 s (E1 server part), idempotent, location follows, only site supervisor rings until escalation, 'I am safe' keeps ringing, ack stops all, resolve needs note, offline time kept (E2), revoked watch key refused, 2 min / 5 min escalation once each with WhatsApp to the right phones (E3), handover save / next guard sees / staff list / client refused — 6 tests; 65 server | pass |
+| 2026-12-14 | E1 on 4G (10 tries), E4 app killed + reboot, guard SOS screen offline, handover on phone | open |
 | 2026-12-13 | server: roster, own-site check, branding (40 tests total) | pass |
 | 2026-12-13 | web in Chrome vs local API + simulated phone: create site on map, assign site, approve face with thumbnails, check-in 810 m away refused / at site accepted, attendance view, manual check-out, settings save | pass |
 | 2026-12-13 | mobile in browser (dev mode) vs local API: second phone refused, check-in refused 810 m away / accepted at site, end duty with API down → saved offline → uploaded when API back, history | pass |

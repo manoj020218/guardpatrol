@@ -1,5 +1,5 @@
 import { WebPlugin } from '@capacitor/core'
-import type { DeviceInfo, FixOptions, GpsFix, GpsStatus, GuardDevicePlugin, ScanOptions } from './definitions'
+import type { DeviceInfo, FixOptions, GpsFix, GpsStatus, GuardDevicePlugin, ScanOptions, SosWatchStatus } from './definitions'
 
 /** Browser fallback for development: random id kept in localStorage, browser geolocation (never mock). */
 export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
@@ -28,4 +28,10 @@ export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
     if (!value) throw Object.assign(new Error('Camera scanner only in the Android app'), { code: hook ? 'CANCELLED' : 'UNAVAILABLE' })
     return { value }
   }
+  /** No background alarm in a browser: the supervisor web dashboard rings while it is open. */
+  async startSosWatch(): Promise<SosWatchStatus> { return this.sosWatchStatus() }
+  async stopSosWatch(): Promise<void> {}
+  async sosWatchStatus(): Promise<SosWatchStatus> { return { on: false, running: false, lastOkAt: 0, batteryFree: true, notifications: true, fullScreen: true } }
+  async allowBackground(): Promise<void> {}
+  async openUrl({ url }: { url: string }): Promise<void> { window.open(url, '_blank') }
 }

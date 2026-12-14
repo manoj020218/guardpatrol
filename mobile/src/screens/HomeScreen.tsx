@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertTriangle, CloudUpload, Clock, History, Hourglass, LogOut, MapPin, MapPinOff, RefreshCw, ScanFace } from 'lucide-react'
-import { Button, G, cx } from '@jgp/ui'
+import { Button, G, SosButton, cx } from '@jgp/ui'
+import { api } from '../lib/api'
+import { IncomingNote, type Incoming } from './HandoverScreen'
 import { useApp } from '../lib/app'
 import { Conn, EmergencyCard, GuardHeader, Page, hhmm } from './parts'
 import { RoundCard } from './PatrolScreens'
@@ -27,8 +29,11 @@ function Tile({ icon: Icon, label, onClick, tone }: { icon: typeof Clock; label:
 
 /** Kit G2 (off duty) and G5 (on duty, M2 part), plus face enrolment states. */
 export function HomeScreen() {
-  const { boot, t, enrol, startDuty, endDuty, refresh, setView, pending, uploadNow, online } = useApp()
-  const [confirmEnd, setConfirmEnd] = useState(false)
+  const { boot, t, enrol, startDuty, refresh, setView, pending, uploadNow, online } = useApp()
+  const [incoming, setIncoming] = useState<Incoming | null>(null)
+  const onDuty = Boolean(boot?.duty)
+  // Note left by the previous shift: fetched once per duty start.
+  useEffect(() => { if (onDuty) void api<{ incoming: (Incoming & { seenAt: string | null }) | null }>('/mobile/handover').then((r) => setIncoming(r.incoming && !r.incoming.seenAt ? r.incoming : null)).catch(() => undefined) }, [onDuty])
   if (!boot) return null
   const site = boot.sites[0]
   const face = boot.face
@@ -65,18 +70,14 @@ export function HomeScreen() {
             <div className={cx('text-base font-extrabold', G.text)}>{t('onDuty')} {t('since')} {boot.duty.in ? hhmm(boot.duty.in.at) : ''}</div>
           </div>
         </div>
+        {incoming ? <IncomingNote note={incoming} onRead={() => setIncoming(null)} /> : null}
         <RoundCard />
-        {confirmEnd ? (
-          <div className={cx('space-y-3 p-4', G.card)}>
-            <p className={cx('text-sm font-semibold', G.text)}>{t('endDutyConfirm')}</p>
-            <div className="grid grid-cols-2 gap-2"><Button full kind="ghost" onClick={() => setConfirmEnd(false)}>{t('cancel')}</Button><Button full icon={ScanFace} kind="primary" onClick={() => { setConfirmEnd(false); void endDuty() }}>{t('yesEnd')}</Button></div>
-          </div>
-        ) : (
+        {(
           <div className="grid grid-cols-2 gap-3">
             <Tile icon={MapPin} label={t('round')} onClick={() => setView('round')} />
             <Tile icon={AlertTriangle} label={t('report')} onClick={() => setView('incident')} tone="warn" />
             <Tile icon={History} label={t('history')} onClick={() => setView('history')} />
-            <Tile icon={LogOut} label={t('endDuty')} onClick={() => setConfirmEnd(true)} />
+            <Tile icon={LogOut} label={t('endDuty')} onClick={() => setView('handover')} />
           </div>
         )}
       </>
@@ -97,6 +98,7 @@ export function HomeScreen() {
           </button>
         ) : null}
         {!boot.duty && face.state === 'approved' && site ? <button className={cx('flex w-full items-center justify-center gap-2 py-2 text-xs font-bold', G.muted)} onClick={() => setView('history')} type="button"><History size={14} /> {t('history')}</button> : null}
+        {face.state === 'approved' && site ? <div className="flex justify-center pt-1"><SosButton hint={t('holdSos')} onFire={() => { navigator.vibrate?.(400); setView('sos') }} size={92} /></div> : null}
         <EmergencyCard />
       </div>
     </Page>

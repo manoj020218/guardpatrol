@@ -5,6 +5,8 @@ import { K, drop, load, save } from './store'
  * Every call carries X-Device-Uid (the server only accepts the guard's bound phone).
  */
 const BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '')
+/** Absolute API address, for the native alarm service (it runs outside the WebView). */
+export const apiBase = () => new URL(BASE, window.location.href).href.replace(/\/+$/, '')
 let access: string | null = null
 let deviceUid = ''
 let refreshing: Promise<boolean> | null = null

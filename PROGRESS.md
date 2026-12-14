@@ -21,7 +21,9 @@
 
 - M5 incidents (2026-12-14): guard report from the app (kit 10/11: category, up to 3 camera photos compressed to ≤600 kB, voice note ≤60 s Opus, severity, GPS, short note), offline copy in IndexedDB + queue, "sent" only after the server has the report and every file; web Monitor → Incidents (kit A7 board, photos, voice, map, assign, severity, corrective action, lifecycle with history); clients see their own sites read-only; high / critical / fire / medical raise an alert — 59 server + 32 shared tests pass
 
-**Next action:** owner tries M3 scan + M5 report on the phone; then the rest of M5 (SOS fast path, supervisor alarm, escalation, WhatsApp, handover) or M4 — owner to choose.
+- M5 SOS + handover (2026-12-14): guard holds SOS 3 s → sent at once (GPS follows), offline it is queued first and retried every 5 s, call buttons + "WhatsApp supervisor" from the guard's own WhatsApp; supervisors log in on the same app (password) and the phone becomes an SOS alarm — native foreground service on a long-poll (`/sos/wait`, watch key), alarm sound on the alarm stream, full-screen over lock screen, restarts after reboot; web dashboard rings full screen too; not acknowledged in 2 min → admins ring + WhatsApp (billing whatsapp-service, `WA_URL`), 5 min → client users if enabled in Settings; handover screen before check-out, next guard sees the note; Monitor → SOS and Handovers pages — 65 server tests pass
+
+**Next action:** owner tests on phones (guard SOS + supervisor alarm with app killed / after reboot, E1 timing on 4G, handover); set `WA_URL` on the VPS; then M4 (offline round end to end, review queue, random face check).
 **Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally

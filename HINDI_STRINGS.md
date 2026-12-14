@@ -96,7 +96,7 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 87 | `sent` | sent | भेजी गई | |
 | 88 | `stepSaved` | Saved on phone | फ़ोन में सेव | |
 | 89 | `stepDelivered` | Delivered to server | सर्वर तक पहुंचा | |
-| 90 | `stepSeen` | Supervisor Naresh — seen | सुपरवाइज़र नरेश — देखा | |
+| 90 | `stepSeen` | Seen by supervisor | सुपरवाइज़र ने देखा | |
 | 91 | `waiting` | waiting… | इंतज़ार… | |
 | 92 | `stepEscalate` | Escalate to agency admin | एजेंसी एडमिन को सूचना | |
 | 93 | `in2min` | in 2 min if no reply | जवाब न मिले तो 2 मिनट में | |
@@ -218,6 +218,22 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 204 | `errMic` | Allow microphone for this app in phone settings. | फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें। | |
 | 205 | `myReports` | My reports | मेरी रिपोर्ट | |
 | 206 | `uploadingMedia` | Sending photos… | फ़ोटो भेजी जा रही हैं… | |
+| 207 | `staffLogin` | Supervisor / admin login | सुपरवाइज़र / एडमिन लॉग इन | |
+| 208 | `guardLogin` | Guard login | गार्ड लॉग इन | |
+| 209 | `emailOrMobile` | Email or mobile | ईमेल या मोबाइल | |
+| 210 | `password` | Password | पासवर्ड | |
+| 211 | `errStaffOnly` | This app is for guards, supervisors and agency admins. | यह ऐप गार्ड, सुपरवाइज़र और एजेंसी एडमिन के लिए है। | |
+| 212 | `sosSending` | Sending SOS… | SOS भेजा जा रहा है… | |
+| 213 | `sosNoNet` | No internet — SOS goes out the moment it returns. Call now: | इंटरनेट नहीं — इंटरनेट आते ही SOS चला जाएगा। अभी कॉल करें: | |
+| 214 | `stepRinging` | Supervisor's phone ringing | सुपरवाइज़र के फ़ोन पर अलार्म बज रहा है | |
+| 215 | `stepAckBy` | {name} is handling it | {name} संभाल रहे हैं | |
+| 216 | `stepEscalated` | Agency admin alerted | एजेंसी एडमिन को सूचना दी गई | |
+| 217 | `whatsappTo` | WhatsApp {name} | {name} को WhatsApp | |
+| 218 | `safeNoted` | Supervisor told you are safe | सुपरवाइज़र को बताया कि आप सुरक्षित हैं | |
+| 219 | `handoverAndEnd` | Save note and end duty | नोट सेव करें और ड्यूटी ख़त्म करें | |
+| 220 | `handoverNobody` | Nobody yet | अभी कोई नहीं | |
+| 221 | `noteFrom` | Note from {name} | {name} का नोट | |
+| 222 | `readOk` | OK, read | ठीक है, पढ़ लिया | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

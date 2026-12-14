@@ -46,4 +46,22 @@ export interface GuardDevicePlugin {
   getStatus(): Promise<GpsStatus>
   /** Live camera QR scan — camera only, no gallery. */
   scanQr(options?: ScanOptions): Promise<{ value: string }>
+  /** Supervisor phone: ring on SOS even with the app closed / after reboot. baseUrl like https://host/api */
+  startSosWatch(options: { baseUrl: string; token: string }): Promise<SosWatchStatus>
+  stopSosWatch(): Promise<void>
+  sosWatchStatus(): Promise<SosWatchStatus>
+  /** Opens the battery-optimisation (or, with fullScreen, the full-screen alarm) permission screen. */
+  allowBackground(options?: { fullScreen?: boolean }): Promise<void>
+  /** tel: / whatsapp: / https: link handed to Android. */
+  openUrl(options: { url: string }): Promise<void>
+}
+
+export interface SosWatchStatus {
+  on: boolean
+  running: boolean
+  /** ms epoch of the last answer from the server (0 = none yet) */
+  lastOkAt: number
+  batteryFree: boolean
+  notifications: boolean
+  fullScreen: boolean
 }

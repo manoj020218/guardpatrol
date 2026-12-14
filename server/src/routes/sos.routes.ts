@@ -7,6 +7,7 @@ import { Alert } from '../models/Alert'
 import { Attendance } from '../models/Attendance'
 import { Incident } from '../models/Incident'
 import { Round } from '../models/Round'
+import { Site } from '../models/Site'
 import { Handover, Sos, Watcher } from '../models/Sos'
 import { User } from '../models/User'
 import { authenticate, requirePermission } from '../middleware/auth'
@@ -141,7 +142,11 @@ sosRouter.get('/', asyncHandler(async (req, res) => {
   const days = Math.min(365, Math.max(1, Number(req.query.days ?? 30)))
   const since = new Date(Date.now() - days * 86_400_000)
   const list = await Sos.find({ ...(scope ? { siteId: { $in: scope } } : {}), $or: [{ status: { $ne: 'resolved' } }, { at: { $gte: since } }] }).sort({ at: -1 }).limit(300).lean()
-  res.json({ ok: true, sos: list.map((s) => sosView(s, { events: true })) })
+  const [guards, sites] = await Promise.all([
+    User.find({ _id: { $in: [...new Set(list.map((s) => id(s.guardId)))] } }, { phone: 1 }).lean(),
+    Site.find({ _id: { $in: [...new Set(list.map((s) => id(s.siteId)))] } }, { name: 1 }).lean(),
+  ])
+  res.json({ ok: true, sos: list.map((s) => ({ ...sosView(s, { events: true }), guardPhone: guards.find((g) => id(g._id) === id(s.guardId))?.phone ?? null, siteName: sites.find((x) => id(x._id) === id(s.siteId))?.name ?? '' })) })
 }))
 
 async function staffSos(req: Request) {

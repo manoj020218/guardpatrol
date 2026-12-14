@@ -17,4 +17,6 @@ export const K = {
   lang: 'jgp.lang',
   lastLogin: 'jgp.lastLogin',
   patrol: 'jgp.patrol',
+  /** supervisor / admin using the phone for the SOS alarm: { name, role } */
+  staff: 'jgp.staff',
 } as const
