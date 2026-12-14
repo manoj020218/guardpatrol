@@ -64,7 +64,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] live dashboard (A1, refresh every 15 s — no sockets needed behind nginx); supervisor web (own sites); client portal (C1)
 - [x] 15 reports (screen / PDF / Excel / CSV) + scheduled email (weekly / monthly, PDF attached)
 - [x] branding (logo, name, contact line, report colour → header + reports)
-- [ ] SMTP account for scheduled emails (owner: give SMTP_URL)
+- [x] SMTP for scheduled emails: Gmail iotsoft.in@gmail.com app password on the trial server (2026-12-14)
 - [ ] super admin plans editor → billing platform repo (SA2), not this repo
 
 ## M7 Production

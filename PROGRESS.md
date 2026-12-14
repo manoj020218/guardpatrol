@@ -28,7 +28,7 @@
 - Wake-up alarm + phone-off watch (2026-12-14): guard phone rings at full volume when a round is pending with no scan or the supervisor presses Wake; switched-off / unreachable phone → alert + WhatsApp — 3 tests
 - M4 (2026-12-14): review queue (web Suspicious activity, kit A8), phone clock check with monotonic clock, new-phone requests approved by admin, random face check (kit 9), offline scans revive closed rounds — 74 server + 37 shared tests pass
 - M6 (2026-12-14): live dashboard (kit A1: on duty, patrol %, missed, flags, incidents, SOS, offline phones, patrols now / tonight, alerts, site map; refresh 15 s), client portal (kit C1: own sites, compliance by month, monthly PDF; no phones / face data), 15 reports on screen + PDF / Excel / CSV (kit A9), scheduled weekly / monthly report emails with PDF (needs `SMTP_URL`), branding (logo, name, contact line, report colour) in the web header and on reports; Hindi rows 207–227 approved — 81 server + 37 shared tests pass
-**Next action:** owner: SMTP account for report emails (`SMTP_URL` on the server); phone tests (M4 list, wake alarm, phone off, SOS); then M7 (production checks, backups, Play listing). Plans editor (SA2) belongs in the billing repo.
+**Next action:** owner: phone tests (M4 list, wake alarm, phone off, SOS); then M7 (production checks, backups, Play listing). Plans editor (SA2) belongs in the billing repo.
 **Waiting on owner:** merge of the billing branch; phone tests; production server move when the trial is proven.
 
 ## How to run locally
