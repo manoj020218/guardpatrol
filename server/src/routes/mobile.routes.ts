@@ -1,4 +1,5 @@
 import { faceCheckResult } from './review.routes'
+import { reviewSite } from '../utils/reviewMode'
 import { clientClock } from '../utils/clientClock'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -53,7 +54,7 @@ mobileRouter.get('/bootstrap', asyncHandler(async (req, res) => {
     ok: true,
     me: { id: me.id, name: me.name, empId: self?.empId ?? null, phone: self?.phone ?? null },
     agency: { name: tenant.name, ...(({ keepFacePhotos: _k, ...rest }) => rest)(settingsOf(tenant)) },
-    sites: sites.map((s) => ({ id: String(s._id), name: s.name, lat: s.lat, lng: s.lng, radiusM: s.radiusM, minAccuracyM: s.minAccuracyM, timezone: s.timezone, sos: sosNumbers(s, tenant.defaultEmergency), supervisors: sups.filter((u) => (u.siteIds ?? []).map(String).includes(String(s._id))).slice(0, 2).map((u) => ({ name: u.name, phone: u.phone })) })),
+    sites: sites.map((s) => reviewSite(s, me.reviewMode)).map((s) => ({ id: String(s._id), name: s.name, lat: s.lat, lng: s.lng, radiusM: s.radiusM, minAccuracyM: s.minAccuracyM, timezone: s.timezone, sos: sosNumbers(s, tenant.defaultEmergency), supervisors: sups.filter((u) => (u.siteIds ?? []).map(String).includes(String(s._id))).slice(0, 2).map((u) => ({ name: u.name, phone: u.phone })) })),
     face: { state: face?.state ?? 'none', rejectReason: face?.rejectReason ?? null },
     duty: open ? attendanceView(open) : null,
     serverTime: new Date().toISOString(),
@@ -75,11 +76,12 @@ mobileRouter.post('/face/enrol', validateBody(enrolBody), asyncHandler(async (re
   const template = averageTemplate(b.captures)
   await FaceTemplate.findOneAndUpdate(
     { userId: me.id },
-    { $set: { state: 'pending', enc: sealTemplate(template), liveness: b.liveness, captures: b.captures.length, thumbs: b.thumbs ?? [], enrolledBy: me.id, enrolledByName: me.name, enrolledAt: new Date() }, $unset: { decidedBy: 1, decidedAt: 1, rejectReason: 1 }, $inc: { version: 1 } },
+    // Play review account: nobody is there to approve, so its face is approved at once.
+    { $set: { state: me.reviewMode ? 'approved' : 'pending', ...(me.reviewMode ? { decidedAt: new Date() } : {}), enc: sealTemplate(template), liveness: b.liveness, captures: b.captures.length, thumbs: b.thumbs ?? [], enrolledBy: me.id, enrolledByName: me.name, enrolledAt: new Date() }, $unset: { decidedBy: 1, ...(me.reviewMode ? {} : { decidedAt: 1 }), rejectReason: 1 }, $inc: { version: 1 } },
     { upsert: true, setDefaultsOnInsert: true },
   )
   await audit(req, { tenantId: me.tenantId, action: 'face.enrolled', targetType: 'user', targetId: me.id, meta: { captures: b.captures.length, liveness: b.liveness } })
-  res.status(201).json({ ok: true, face: { state: 'pending' } })
+  res.status(201).json({ ok: true, face: { state: me.reviewMode ? 'approved' : 'pending' } })
 }))
 
 /** Approved template for on-phone matching. Only to the guard's own bound phone (D4). */

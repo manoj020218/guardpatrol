@@ -50,6 +50,11 @@ authRouter.post('/login', loginLimiter, validateBody(loginBody), asyncHandler(as
       if (!bound) {
         await Device.create({ userId: user._id, deviceUid, model: deviceModel })
         await audit(req, { tenantId, action: 'device.bound', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel } })
+      } else if (bound.deviceUid !== deviceUid && user.reviewMode) {
+        // Play review account: several reviewers on different phones; move the binding instead of asking an admin.
+        await Device.updateOne({ _id: bound._id }, { $set: { active: false } })
+        await Device.create({ userId: user._id, deviceUid, model: deviceModel })
+        await audit(req, { tenantId, action: 'device.bound', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel, reviewMode: true } })
       } else if (bound.deviceUid !== deviceUid) {
         await audit(req, { tenantId, action: 'device.refused', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel } })
         // D5: NEW_DEVICE goes to the admin's review queue; the guard logs in again once it is approved.

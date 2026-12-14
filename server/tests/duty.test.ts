@@ -5,6 +5,8 @@ import mongoose from 'mongoose'
 import { FACE_DIM } from '@jgp/shared'
 import { app, newAgency, nextPhone, useDb } from './helpers'
 import { Tenant } from '../src/models/Tenant'
+import { User } from '../src/models/User'
+import { runUnscoped } from '../src/db/tenantContext'
 
 useDb()
 
@@ -198,5 +200,31 @@ describe('M2 web support', () => {
     const bad = await request(app).post('/api/users').set(b.auth).send({ role: 'guard', name: 'Spy Guard', phone: nextPhone(), pin: '1234', siteIds: [site.id] })
     expect(bad.body.code).toBe('BAD_SITE')
     expect((await request(app).patch('/api/tenant').set(a.auth).send({ branding: { contactLine: 'Jaipur · 0141-4000000' } })).body.tenant.branding.contactLine).toBe('Jaipur · 0141-4000000')
+  })
+})
+
+describe('Play review account (User.reviewMode)', () => {
+  it('only the flagged account: no geofence, face approved at once, any phone; fake GPS still refused', async () => {
+    const { phone, g, gh } = await setup({ approve: false })
+    const LONDON = { lat: 51.5072, lng: -0.1276, acc: 40 }
+    // A normal guard is still held to the site.
+    expect((await request(app).post('/api/mobile/duty/checkin').set(gh).send(punch({ gps: LONDON }))).body.code).toBe('FACE_NOT_APPROVED')
+    await runUnscoped(() => User.updateOne({ _id: g.id }, { reviewMode: true }))
+    const dev2 = `dev-${randomUUID()}`
+    const l = await request(app).post('/api/auth/login').send({ login: phone, pin: '4821', deviceUid: dev2, deviceModel: 'Pixel 8' })
+    expect(l.status).toBe(200) // second phone allowed without admin
+    const rh = { Authorization: `Bearer ${l.body.accessToken}`, 'X-Device-Uid': dev2 }
+    const en = await request(app).post('/api/mobile/face/enrol').set(rh).send({ captures: [face(1)], liveness: 'blink' })
+    expect(en.body.face.state).toBe('approved')
+    const b = await request(app).get('/api/mobile/bootstrap').set(rh)
+    expect(b.body.sites[0].radiusM).toBeGreaterThan(10_000_000)
+    expect((await request(app).post('/api/mobile/duty/checkin').set(rh).send(punch({ gps: { ...LONDON, mock: true } }))).body.code).toBe('GPS_MOCK')
+    expect((await request(app).post('/api/mobile/duty/checkin').set(rh).send(punch({ gps: LONDON }))).status).toBe(201)
+  })
+  it('a normal guard far away is still refused', async () => {
+    const { gh } = await setup()
+    const r = await request(app).post('/api/mobile/duty/checkin').set(gh).send(punch({ gps: { lat: 51.5, lng: -0.12, acc: 8 } }))
+    expect(r.body.code).toBe('OUTSIDE_SITE')
+    expect((await request(app).get('/api/mobile/bootstrap').set(gh)).body.sites[0].radiusM).toBe(100)
   })
 })

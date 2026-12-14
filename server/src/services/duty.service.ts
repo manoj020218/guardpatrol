@@ -8,6 +8,7 @@ import { audit } from './audit.service'
 import { AppError } from '../utils/AppError'
 import type { ClientClock } from '../utils/clientClock'
 import { raiseFlag } from './review.service'
+import { reviewSite } from '../utils/reviewMode'
 
 export type PunchInput = {
   clientEventId: string
@@ -69,7 +70,7 @@ export async function dutyPunch(req: Request, kind: 'in' | 'out', p: PunchInput,
   }
   const site = await Site.findById(siteId).lean()
   if (!site) throw AppError.notFound('Site')
-  const geo = checkGeofence(p.gps, site)
+  const geo = checkGeofence(p.gps, reviewSite(site, me.reviewMode))
   if (!geo.ok) {
     const msg = { GPS_MOCK: 'Fake location app detected. Turn it off.', GPS_WEAK: 'GPS signal is weak. Step outside and wait a moment.', OUTSIDE_SITE: `You are ${geo.distanceM} m from the site. Check in at the site.` }[geo.code]
     // Leaving the site at check-out is allowed but flagged.

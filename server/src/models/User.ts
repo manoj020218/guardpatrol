@@ -22,6 +22,8 @@ const userSchema = new Schema(
     status: { type: String, enum: ['active', 'disabled'], default: 'active' },
     mustChangePassword: { type: Boolean, default: false },
     lastLoginAt: Date,
+    /** Google Play review account only: no site geofence, face auto-approved, any phone. Set by script, never in the UI. */
+    reviewMode: { type: Boolean, default: false },
   },
   { timestamps: true },
 )

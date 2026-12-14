@@ -25,7 +25,7 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
       .lean()
       .then((u) => {
         if (!u || u.status !== 'active') return next(AppError.unauthorized('Account not active', 'ACCOUNT_INACTIVE'))
-        req.user = { id: String(u._id), tenantId: String(u.tenantId), role: u.role as Role, name: u.name, siteIds: (u.siteIds ?? []).map(String) }
+        req.user = { id: String(u._id), tenantId: String(u.tenantId), role: u.role as Role, name: u.name, siteIds: (u.siteIds ?? []).map(String), ...(u.reviewMode ? { reviewMode: true } : {}) }
         next()
       })
       .catch(next)

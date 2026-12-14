@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import type { Request } from 'express'
 import { Types } from 'mongoose'
 import { addDays, checkScanGps, endsAt as endsAtOf, eventTime, isOpen, localDate, pickFaceCheck, planRounds, roundStatus, sequenceFlags, TOKEN_RE, type RouteSchedule } from '@jgp/shared'
+import { REVIEW_ACCURACY_M, REVIEW_RADIUS_M } from '../utils/reviewMode'
 import { Alert } from '../models/Alert'
 import { Attendance } from '../models/Attendance'
 import { Checkpoint } from '../models/Checkpoint'
@@ -210,7 +211,7 @@ export async function scanCheckpoint(req: Request, p: ScanInput, clock: ClientCl
   }
 
   // 2 + 3 · GPS accuracy, then radius
-  const gps = checkScanGps(p.gps, cp, site.minAccuracyM)
+  const gps = me.reviewMode ? checkScanGps(p.gps, { ...cp, radiusM: REVIEW_RADIUS_M }, REVIEW_ACCURACY_M) : checkScanGps(p.gps, cp, site.minAccuracyM)
   const cpInfo = { id: id(cp._id), code: cp.code, name: cp.name, critical: cp.critical, indoor: cp.indoor }
   if (gps.kind === 'mock') {
     const s = await Scan.create({ ...base, siteId: site._id, checkpointId: cp._id, code: cp.code, result: 'refused', reason: 'MOCK_LOCATION', flags: ['MOCK_LOCATION', ...timeFlags] })
