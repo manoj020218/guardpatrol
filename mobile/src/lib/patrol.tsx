@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { App as CapApp } from '@capacitor/app'
 import { NetworkError, api, post } from './api'
 import { useApp } from './app'
-import { getFix, scanQr } from './device'
+import { faceScorePct } from '@jgp/shared'
+import { captureFace, getFix, monoNow, scanQr } from './device'
 import { enqueue } from './queue'
 import { K, load, save } from './store'
 import type { GpsFix } from '@jgp/cap-guard'
@@ -11,7 +12,7 @@ export type Stop = { checkpointId: string; code: string; name: string; mandatory
 export type Round = { id: string; routeName: string; dueAt: string; endsAt: string; graceMin: number; random: boolean; ordered: boolean; status: string; open?: boolean; stops: Stop[]; done: number; total: number }
 type Cp = { id: string; code: string; name: string; critical: boolean; indoor: boolean }
 export type ScanAnswer =
-  | { result: 'ok'; already: boolean; checkpoint: Cp; distanceM: number; acc: number; flags: string[]; onTime?: boolean; round: Round | null }
+  | { result: 'ok'; already: boolean; checkpoint: Cp; distanceM: number; acc: number; flags: string[]; onTime?: boolean; round: Round | null; faceCheck?: boolean }
   | { result: 'weak'; checkpoint: Cp; acc: number; needAcc: number; distanceM: number }
   | { result: 'far'; checkpoint: Cp; distanceM: number; allowedM: number; acc: number }
   | { result: 'wrong'; reason: 'WRONG_SITE_QR' | 'REVOKED_QR' | 'UNKNOWN_QR'; checkpoint?: { code: string; name: string }; otherSite?: string | null }
@@ -23,7 +24,10 @@ export type ScanAnswer =
 type Ctx = {
   rounds: Round[]; current: Round | null; next: Round | null; nextStop: Stop | null; loaded: boolean
   reload: () => Promise<void>; scan: () => Promise<void>; answer: ScanAnswer | null; closeAnswer: () => void; saveForReview: () => Promise<void>
+  /** Kit 9: random face check asked by the server at this scan. */
+  faceAsk: FaceAsk | null; runFaceCheck: (skip?: boolean) => Promise<void>
 }
+export type FaceAsk = { clientId: string; state: 'ask' | 'busy' | 'ok' | 'nomatch' }
 const C = createContext<Ctx | null>(null)
 export const usePatrol = () => useContext(C)!
 
@@ -39,11 +43,12 @@ const finished = (r: Round) => ['completed', 'late', 'partial', 'missed', 'cance
 
 /** M3 patrol on the phone: rounds of the duty site, live QR scan, results 8a–8d. */
 export function PatrolProvider({ children }: { children: ReactNode }) {
-  const { boot, online, t, setView } = useApp()
+  const { boot, online, t, setView, lang } = useApp()
   const onDuty = Boolean(boot?.duty)
   const [rounds, setRounds] = useState<Round[]>([])
   const [loaded, setLoaded] = useState(false)
   const [answer, setAnswer] = useState<ScanAnswer | null>(null)
+  const [faceAsk, setFaceAsk] = useState<FaceAsk | null>(null)
   const [active, setActive] = useState(true)
   const [, tick] = useState(0)
   const last = useRef<{ token: string; fix: GpsFix } | null>(null)
@@ -88,14 +93,26 @@ export function PatrolProvider({ children }: { children: ReactNode }) {
   const nextStop = current ? (current.ordered ? current.stops.find((s) => !s.done) : current.stops.find((s) => !s.done && s.mandatory) ?? current.stops.find((s) => !s.done)) ?? null : null
 
   const send = useCallback(async (token: string, fix: GpsFix, saveForReview: boolean) => {
-    const body = { clientId: uuid(), token, at: new Date().toISOString(), gps: { lat: fix.lat, lng: fix.lng, acc: fix.acc, mock: fix.mock }, ...(saveForReview ? { saveForReview: true as const } : {}) }
+    const mono = await monoNow()
+    const body = { clientId: uuid(), token, at: new Date().toISOString(), ...(mono !== null ? { elapsed: mono } : {}), gps: { lat: fix.lat, lng: fix.lng, acc: fix.acc, mock: fix.mock }, ...(saveForReview ? { saveForReview: true as const } : {}) }
     try {
       const a = await post<ScanAnswer>('/mobile/scans', body)
       setAnswer(a)
+      if (a.result === 'ok' && a.faceCheck) setFaceAsk({ clientId: body.clientId, state: 'ask' })
       if (a.result === 'ok' && a.round) setRounds((rs) => rs.map((r) => (r.id === a.round!.id ? a.round! : r)))
     } catch (e) {
       if (e instanceof NetworkError) {
         await enqueue({ kind: 'scan', queuedAt: body.at, body: { ...body, saveForReview: true } })
+        // D1: offline round — tick the checkpoint on the phone now; the server confirms when the scan uploads.
+        const code = token.split('.')[1]
+        if (code) {
+          setRounds((rs) => {
+            const next = rs.map((r) => (r.open !== false && isLive(r, Date.now()) && r.stops.some((s) => s.code === code && !s.done)
+              ? { ...r, stops: r.stops.map((s) => (s.code === code ? { ...s, done: true } : s)), done: r.done + 1 } : r))
+            void save(K.patrol, next)
+            return next
+          })
+        }
         setAnswer({ result: 'offline', at: body.at })
       } else setAnswer({ result: 'error', message: (e as { code?: string }).code === 'NOT_ON_DUTY' ? t('startDuty') : t('errGeneric') })
     }
@@ -128,7 +145,23 @@ export function PatrolProvider({ children }: { children: ReactNode }) {
   }, [nextStop, send, t])
 
   const saveForReview = useCallback(async () => { if (last.current) await send(last.current.token, last.current.fix, true) }, [send])
-  const closeAnswer = useCallback(() => { setAnswer(null); setView('home') }, [setView])
+  const closeAnswer = useCallback(() => { setAnswer(null); setFaceAsk(null); setView('home') }, [setView])
 
-  return <C.Provider value={{ rounds, current, next, nextStop, loaded, reload, scan, answer, closeAnswer, saveForReview }}>{children}</C.Provider>
+  /** Kit 9: face matched on the phone against the guard's own template; the score goes to the server (queued if offline). */
+  const runFaceCheck = useCallback(async (skip = false) => {
+    if (!faceAsk) return
+    const ref = await load<number[]>(K.template)
+    let res: { score?: number; cancelled?: boolean } = { cancelled: true }
+    if (!skip && ref) {
+      setFaceAsk({ ...faceAsk, state: 'busy' })
+      try { res = { score: faceScorePct((await captureFace({ reference: ref, lang })).embedding, ref) } } catch { res = { cancelled: true } }
+    }
+    const ok = res.score != null && res.score >= (boot?.agency.faceThreshold ?? 70)
+    try { await post(`/mobile/scans/${faceAsk.clientId}/face`, res) } catch (e) {
+      if (e instanceof NetworkError) await enqueue({ kind: 'face', queuedAt: new Date().toISOString(), body: { clientId: faceAsk.clientId, ...res } })
+    }
+    setFaceAsk(skip || res.cancelled ? null : { ...faceAsk, state: ok ? 'ok' : 'nomatch' })
+  }, [faceAsk, lang, boot])
+
+  return <C.Provider value={{ rounds, current, next, nextStop, loaded, reload, scan, answer, closeAnswer, saveForReview, faceAsk, runFaceCheck }}>{children}</C.Provider>
 }

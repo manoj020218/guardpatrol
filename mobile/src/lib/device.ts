@@ -5,6 +5,11 @@ import { FACE_DIM, normalise } from '@jgp/shared'
 
 export const isNative = Capacitor.isNativePlatform()
 export const getDevice = () => GuardDevice.getDevice()
+/** D4: phone's monotonic clock (ms since boot); null in the browser. Sent with events and on every upload. */
+export const monoNow = async (): Promise<number | null> => {
+  if (!isNative) return null
+  try { return (await GuardDevice.clock()).elapsed } catch { return null }
+}
 export const getGpsStatus = () => GuardDevice.getStatus().catch(() => null)
 /** Live camera QR scan (native screen; camera only, no gallery). */
 export const scanQr = (o: { hint?: string; sub?: string; cancelLabel?: string; torchLabel?: string; timeoutMs?: number }) => GuardDevice.scanQr(o)

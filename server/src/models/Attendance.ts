@@ -3,7 +3,8 @@ import { tenantIdField, tenantPlugin } from '../db/tenantPlugin'
 
 const punchSchema = new Schema(
   {
-    at: { type: Date, required: true },           // phone time of the event
+    at: { type: Date, required: true },           // real time of the event (server clock; corrected phone time when offline)
+    phoneAt: Date,                                // what the phone clock said (D4)
     receivedAt: { type: Date, required: true },   // server time
     clientEventId: { type: String, required: true },
     method: { type: String, enum: ['face', 'manual'], required: true },

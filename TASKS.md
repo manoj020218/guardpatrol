@@ -46,9 +46,11 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] owner: test scan on the phone with printed labels (C2 at 30 cm); Hindi check rows 180–197
 
 ## M4 Reliability and fraud
-- [ ] idempotent sync; offline round end to end
-- [ ] reason-code engine + review queue
-- [ ] mock location (Kotlin), time check, new device flow, random face check
+- [x] idempotent sync; offline round end to end (2026-12-14): every event has its own id, repeats answered as duplicates; offline scans count at their real time, also for rounds already closed as missed (alert updated); round ticked on the phone while offline
+- [x] reason-code engine + review queue (2026-12-14): flags from scans, check-in/out, fast rounds, new phones, face checks → web "Suspicious activity" (kit A8); Accept / Not valid with a required note, audited, decided once; accept counts a saved scan for its round
+- [x] mock location (refused + queued), phone clock check (monotonic clock + clock difference, TIME_CHANGED, server time stored), new phone → NEW_DEVICE request approved by the agency admin (old phone logged out), random face check during rounds (kit 9, rate per agency, FACE_FAILED / FACE_CHECK_MISSED) (2026-12-14)
+- [x] guard wake-up alarm + phone switched off / unreachable alert (2026-12-14)
+- [ ] owner: on phones — airplane-mode round, fake-location app, wrong phone time, second phone, random face check; Hindi rows 223–227
 
 ## M5 Security operations
 - [x] incidents + media + lifecycle (2026-12-14): guard report (category, ≤3 photos, voice ≤60 s, severity, GPS, note), offline with files in IndexedDB, "sent" only after server confirms all files (E6), web board + detail + history, client read-only own sites (E5)

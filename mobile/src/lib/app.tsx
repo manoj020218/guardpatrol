@@ -4,7 +4,7 @@ import { Network } from '@capacitor/network'
 import { checkGeofence, faceScorePct, makeT, type Lang, type StringKey } from '@jgp/shared'
 import { GuardDevice } from '@jgp/cap-guard'
 import { ApiError, NetworkError, api, apiBase, clearTokens, hasSession, post, setDevice, setTokens } from './api'
-import { captureFace, getDevice, getFix, getGpsStatus } from './device'
+import { captureFace, getDevice, getFix, getGpsStatus, monoNow } from './device'
 import { enqueue, flushQueue, getQueue } from './queue'
 import { K, drop, load, save } from './store'
 import type { Boot, Duty } from './types'
@@ -32,7 +32,7 @@ export const useApp = () => useContext(C)!
 
 const CODE_TO_KEY: Record<string, StringKey> = {
   FACE_NO_MATCH: 'errFaceNoMatch', GPS_MOCK: 'errMock', GPS_WEAK: 'weakGps', LOCATION_OFF: 'errLocationOff', PERMISSION_DENIED: 'errPermission',
-  TIMEOUT: 'weakGps', DEVICE_NOT_ALLOWED: 'errDevice', DEVICE_REQUIRED: 'errDevice', LOGIN_FAILED: 'errLogin', NETWORK: 'errNetwork',
+  TIMEOUT: 'weakGps', DEVICE_NOT_ALLOWED: 'errDevice', DEVICE_PENDING: 'devicePending', DEVICE_REQUIRED: 'errDevice', LOGIN_FAILED: 'errLogin', NETWORK: 'errNetwork',
   FACE_NOT_APPROVED: 'errNotApproved', ALREADY_ON_DUTY: 'errAlreadyOn', CANCELLED: 'errFaceCancelled', LIVENESS_TIMEOUT: 'errFaceCancelled',
   EMBEDDING_FAILED: 'errFaceCancelled', NO_SITE: 'noSiteText', VALIDATION: 'errLogin',
 }
@@ -254,7 +254,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const score = faceScorePct(face.embedding, ref)
       if (score < boot.agency.faceThreshold) throw Object.assign(new Error('FACE_NO_MATCH'), { code: 'FACE_NO_MATCH' })
       setBusy('send')
-      const body = { clientEventId: uuid(), at: new Date().toISOString(), ...(kind === 'in' ? { siteId: site.id } : {}), gps: { lat: fix.lat, lng: fix.lng, acc: fix.acc, mock: fix.mock }, faceScore: score }
+      const mono = await monoNow()
+      const body = { clientEventId: uuid(), at: new Date().toISOString(), ...(mono !== null ? { elapsed: mono } : {}), ...(kind === 'in' ? { siteId: site.id } : {}), gps: { lat: fix.lat, lng: fix.lng, acc: fix.acc, mock: fix.mock }, faceScore: score }
       const path = kind === 'in' ? 'checkin' : 'checkout'
       let duty: Duty | null = null
       let offline = false

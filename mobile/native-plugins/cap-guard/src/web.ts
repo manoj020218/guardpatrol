@@ -31,6 +31,7 @@ export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
   /** No background alarm in a browser: the supervisor web dashboard rings while it is open. */
   async startSosWatch(): Promise<SosWatchStatus> { return this.sosWatchStatus() }
   async stopSosWatch(): Promise<void> {}
+  async clock(): Promise<{ elapsed: number; wall: number }> { throw this.unavailable('Android only') }
   async startDutyWatch(): Promise<void> {}
   async stopDutyWatch(): Promise<void> {}
   async dutyWatchOn(): Promise<{ on: boolean; running: boolean }> { return { on: false, running: false } }

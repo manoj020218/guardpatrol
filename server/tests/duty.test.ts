@@ -66,7 +66,7 @@ describe('phone binding (B3)', () => {
     expect((await request(app).post('/api/auth/login').send({ login: phone, pin: '4821' })).body.code).toBe('DEVICE_REQUIRED')
     expect((await request(app).post('/api/auth/login').send({ login: phone, pin: '4821', deviceUid })).status).toBe(200)
     const other = await request(app).post('/api/auth/login').send({ login: phone, pin: '4821', deviceUid: 'another-phone-1' })
-    expect(other.status).toBe(403); expect(other.body.code).toBe('DEVICE_NOT_ALLOWED')
+    expect(other.status).toBe(403); expect(other.body.code).toBe('DEVICE_PENDING') // D5: request goes to the admin's review queue
     expect((await request(app).get('/api/mobile/bootstrap').set({ ...gh, 'X-Device-Uid': 'another-phone-1' })).body.code).toBe('DEVICE_NOT_ALLOWED')
     const list = await request(app).get('/api/users?role=guard').set(a.auth)
     expect(list.body.users[0].device.model).toBe('Redmi 12')
@@ -133,7 +133,7 @@ describe('duty check-in / check-out (C2, C3)', () => {
     expect((await request(app).post('/api/mobile/duty/checkin').set(gh).send(punch())).body.code).toBe('ALREADY_ON_DUTY')
     expect((await request(app).get('/api/mobile/bootstrap').set(gh)).body.duty.status).toBe('on_duty')
     const out = await request(app).post('/api/mobile/duty/checkout').set(gh).send(punch())
-    expect(out.status).toBe(200); expect(out.body.attendance.status).toBe('completed'); expect(out.body.attendance.workedMin).toBe(1)
+    expect(out.status).toBe(200); expect(out.body.attendance.status).toBe('completed'); expect(out.body.attendance.workedMin).toBe(0) // online punches use server time (D4), not the phone's
     expect((await request(app).post('/api/mobile/duty/checkout').set(gh).send(punch())).body.code).toBe('NOT_ON_DUTY')
     const day = await request(app).get('/api/attendance').set(a.auth)
     expect(day.body.duties).toHaveLength(1)

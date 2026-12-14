@@ -1,4 +1,5 @@
 import { K, drop, load, save } from './store'
+import { monoNow } from './device'
 
 /**
  * API client for the guard app. Access token in memory, refresh token in Preferences.
@@ -27,6 +28,10 @@ async function raw(path: string, init: RequestInit): Promise<Response> {
   if (init.body) headers.set('Content-Type', 'application/json')
   if (access) headers.set('Authorization', `Bearer ${access}`)
   if (deviceUid) headers.set('X-Device-Uid', deviceUid)
+  // D4: phone clock + monotonic clock at upload, so the server can put each event at its real time.
+  headers.set('X-Client-Time', new Date().toISOString())
+  const mono = await monoNow()
+  if (mono !== null) headers.set('X-Client-Elapsed', String(mono))
   let r: Response
   try {
     // AbortController + timer, not AbortSignal.timeout(): old WebViews on cheap phones lack it.

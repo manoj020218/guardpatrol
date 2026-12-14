@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M3 Core patrol — built, on-phone test pending (M1 done except VPS deploy, which waits for owner go-ahead; M2 done)
+**Current milestone:** M4 Reliability and fraud — built, on-phone test pending. Trial server live: https://guardpatrol.iotsoft.in (site, /app, /api)
 **Repo:** https://github.com/manoj020218/guardpatrol (branch `main`)
 **Last completed (2026-12-12):**
 - pnpm workspace: `packages/shared` (status, i18n en/hi, roles, subscription rules), `packages/ui` (approved kit components), kit builds from them
@@ -23,8 +23,12 @@
 
 - M5 SOS + handover (2026-12-14): guard holds SOS 3 s → sent at once (GPS follows), offline it is queued first and retried every 5 s, call buttons + "WhatsApp supervisor" from the guard's own WhatsApp; supervisors log in on the same app (password) and the phone becomes an SOS alarm — native foreground service on a long-poll (`/sos/wait`, watch key), alarm sound on the alarm stream, full-screen over lock screen, restarts after reboot; web dashboard rings full screen too; not acknowledged in 2 min → admins ring + WhatsApp (billing whatsapp-service, `WA_URL`), 5 min → client users if enabled in Settings; handover screen before check-out, next guard sees the note; Monitor → SOS and Handovers pages — 65 server tests pass
 
-**Next action:** owner tests on phones (guard SOS + supervisor alarm with app killed / after reboot, E1 timing on 4G, handover); set `WA_URL` on the VPS; then M4 (offline round end to end, review queue, random face check).
-**Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
+
+- Trial server (2026-12-14): marketing site, web app (/app) and API (pm2 `guardpatrol-api`, port 3030, own MongoDB user) on 154.61.69.200; redeploy with `D:\gpdeploy\site.sh` / `app.sh`; APK builds default to https://guardpatrol.iotsoft.in/api (`mobile/.env.production`)
+- Wake-up alarm + phone-off watch (2026-12-14): guard phone rings at full volume when a round is pending with no scan or the supervisor presses Wake; switched-off / unreachable phone → alert + WhatsApp — 3 tests
+- M4 (2026-12-14): review queue (web Suspicious activity, kit A8), phone clock check with monotonic clock, new-phone requests approved by admin, random face check (kit 9), offline scans revive closed rounds — 74 server + 37 shared tests pass
+**Next action:** owner tests on phones (M4 list in TEST_STATUS, wake alarm, phone off, SOS / supervisor alarm); Hindi rows 207–227; then M6 (live dashboard, reports, client portal).
+**Waiting on owner:** merge of the billing branch; phone tests; production server move when the trial is proven.
 
 ## How to run locally
 - `pnpm install` at repo root

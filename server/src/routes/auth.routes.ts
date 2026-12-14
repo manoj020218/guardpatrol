@@ -1,3 +1,4 @@
+import { requestNewDevice } from './review.routes'
 import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import { z } from 'zod'
@@ -51,7 +52,10 @@ authRouter.post('/login', loginLimiter, validateBody(loginBody), asyncHandler(as
         await audit(req, { tenantId, action: 'device.bound', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel } })
       } else if (bound.deviceUid !== deviceUid) {
         await audit(req, { tenantId, action: 'device.refused', targetType: 'user', targetId: String(user._id), actorLabel: user.name, meta: { deviceUid, deviceModel } })
-        throw AppError.forbidden('This phone is not registered for you. Ask your supervisor to allow a new phone.', 'DEVICE_NOT_ALLOWED')
+        // D5: NEW_DEVICE goes to the admin's review queue; the guard logs in again once it is approved.
+        const state = await requestNewDevice(user, deviceUid, deviceModel, bound.model ?? undefined)
+        if (state === 'rejected') throw AppError.forbidden('This phone was not approved. Use your registered phone or ask your agency.', 'DEVICE_NOT_ALLOWED')
+        throw AppError.forbidden('New phone: request sent to your agency. Log in again after it is approved.', 'DEVICE_PENDING')
       }
     })
   }

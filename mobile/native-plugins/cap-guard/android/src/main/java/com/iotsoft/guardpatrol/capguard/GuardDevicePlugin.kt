@@ -168,6 +168,10 @@ class GuardDevicePlugin : Plugin() {
         call.resolve(sosStatus())
     }
 
+    /** D4: monotonic clock (ms since boot) — the user cannot change it, so offline event times can be trusted. */
+    @PluginMethod
+    fun clock(call: PluginCall) = call.resolve(JSObject().put("elapsed", android.os.SystemClock.elapsedRealtime()).put("wall", System.currentTimeMillis()))
+
     /** Guard on duty: wake-up alarm + phone-off watch. Started after check-in, stopped at check-out. */
     @PluginMethod
     fun startDutyWatch(call: PluginCall) {

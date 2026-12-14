@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ClipboardList, Siren, Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
+import { AlertTriangle, ClipboardList, ShieldAlert, Siren, Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
 import { AppShell, EmptyState, type NavItem } from '@jgp/ui'
 import { can, type Role } from '@jgp/shared'
 import { useAuth } from '../lib/auth'
@@ -18,6 +18,7 @@ import { RoutesPage } from './RoutesPage'
 import { PatrolsPage } from './PatrolsPage'
 import { IncidentsPage } from './IncidentsPage'
 import { HandoversPage, SosAlarm, SosPage } from './SosPage'
+import { ReviewPage } from './ReviewPage'
 import type { SubscriptionInfo } from './types'
 
 const ROLE_LABEL: Record<Role, string> = { agency_admin: 'Agency admin', supervisor: 'Supervisor', client: 'Client', guard: 'Guard' }
@@ -31,6 +32,7 @@ function navFor(role: Role): NavItem[] {
   if (can(role, 'patrols.view')) items.push({ key: 'patrols', label: 'Patrols', icon: ShieldCheck, section: 'Monitor' })
   if (can(role, 'sos.respond')) items.push({ key: 'sos', label: 'SOS', icon: Siren, section: 'Monitor' })
   if (can(role, 'incidents.view')) items.push({ key: 'incidents', label: 'Incidents', icon: AlertTriangle, section: 'Monitor' })
+  if (can(role, 'reviews.decide')) items.push({ key: 'review', label: 'Suspicious activity', icon: ShieldAlert, section: 'Monitor' })
   if (can(role, 'attendance.view')) items.push({ key: 'attendance', label: 'Attendance', icon: CalendarCheck, section: 'Monitor' })
   if (can(role, 'attendance.view')) items.push({ key: 'handovers', label: 'Handovers', icon: ClipboardList, section: 'Monitor' })
   if (can(role, 'sites.manage')) items.push({ key: 'sites', label: 'Sites', icon: Building2, section: 'Set up' })
@@ -93,6 +95,7 @@ export function Shell() {
         {can(me.role, 'incidents.view') ? <Route element={<IncidentsPage />} path="/incidents" /> : null}
         {can(me.role, 'sos.respond') ? <Route element={<SosPage />} path="/sos" /> : null}
         {can(me.role, 'attendance.view') ? <Route element={<HandoversPage />} path="/handovers" /> : null}
+        {can(me.role, 'reviews.decide') ? <Route element={<ReviewPage />} path="/review" /> : null}
         {can(me.role, 'patrols.manage') ? <Route element={<CheckpointsPage />} path="/checkpoints" /> : null}
         {can(me.role, 'patrols.manage') ? <Route element={<RoutesPage />} path="/routes" /> : null}
         {can(me.role, 'sites.manage') ? <Route element={<SitesPage />} path="/sites" /> : null}

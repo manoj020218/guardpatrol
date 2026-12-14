@@ -71,4 +71,9 @@ export const REASON: Record<string, string> = {
   FACE_FAILED: 'Face verification failed',
   INDOOR_GPS_SKIPPED: 'Indoor checkpoint: GPS not used',
   NOT_IN_ROUND: 'Scanned when no round was open',
+  FACE_CHECK_MISSED: 'Random face check not done',
+  FACE_NO_MATCH: 'Face did not match at check-in / out',
+  OUT_OUTSIDE_SITE: 'Checked out away from the site',
+  OUTSIDE_SITE: 'Checked in away from the site',
+  GPS_MOCK: 'Mock / fake location app detected',
 }

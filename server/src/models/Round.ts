@@ -28,6 +28,8 @@ const roundSchema = new Schema(
     status: { type: String, enum: ['scheduled', 'in_progress', 'completed', 'partial', 'late', 'missed', 'cancelled', 'under_verification'], default: 'scheduled' },
     verified: { type: [Schema.Types.ObjectId], default: [] },
     firstScanAt: Date,
+    /** Random face check (kit 9): decided at the first scan; cpId null = none in this round. */
+    faceCheck: { cpId: { type: Schema.Types.ObjectId, ref: 'Checkpoint' }, decidedAt: Date },
     lastScanAt: Date,
     doneAt: Date,
     guardIds: { type: [Schema.Types.ObjectId], default: [] },

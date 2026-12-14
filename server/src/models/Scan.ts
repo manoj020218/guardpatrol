@@ -23,6 +23,8 @@ const scanSchema = new Schema(
     flags: { type: [String], default: [] },
     offline: { type: Boolean, default: false },
     note: String,
+    /** Random face check asked at this scan: pending → passed / failed / missed (FACE_CHECK_MISSED). */
+    faceCheck: { state: { type: String, enum: ['pending', 'passed', 'failed', 'missed'] }, score: Number, at: Date },
   },
   { timestamps: true },
 )

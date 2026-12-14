@@ -1,3 +1,4 @@
+import { reviewsRouter } from './routes/review.routes'
 import { dutyWatchRouter } from './routes/dutyWatch.routes'
 import { handoversRouter, sosRouter } from './routes/sos.routes'
 import express from 'express'
@@ -47,6 +48,7 @@ export function createApp() {
   app.use('/api/incidents', incidentsRouter)
   app.use('/api/sos', sosRouter)
   app.use('/api/duty-watch', dutyWatchRouter)
+  app.use('/api/reviews', reviewsRouter)
   app.use('/api/handovers', handoversRouter)
   // Duty paths: never behind the subscription gate.
   app.use('/api/mobile', mobileRouter)

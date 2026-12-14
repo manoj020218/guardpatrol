@@ -1,3 +1,5 @@
+import { faceCheckResult } from './review.routes'
+import { clientClock } from '../utils/clientClock'
 import { Router } from 'express'
 import { z } from 'zod'
 import { FACE_DIM, addDays, averageTemplate, localDate } from '@jgp/shared'
@@ -95,15 +97,16 @@ const punchBody = z.object({
   gps: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), acc: z.number().min(0).max(10_000), mock: z.boolean().optional() }),
   faceScore: z.number().min(0).max(100),
   note: z.string().trim().max(300).optional(),
+  elapsed: z.number().int().min(0).optional(),
 })
 
 mobileRouter.post('/duty/checkin', validateBody(punchBody), asyncHandler(async (req, res) => {
-  const r = await dutyPunch(req, 'in', req.body)
+  const r = await dutyPunch(req, 'in', req.body, clientClock(req))
   res.status(r.duplicate ? 200 : 201).json({ ok: true, duplicate: r.duplicate, attendance: attendanceView(r.attendance) })
 }))
 
 mobileRouter.post('/duty/checkout', validateBody(punchBody.omit({ siteId: true })), asyncHandler(async (req, res) => {
-  const r = await dutyPunch(req, 'out', req.body)
+  const r = await dutyPunch(req, 'out', req.body, clientClock(req))
   res.json({ ok: true, duplicate: r.duplicate, attendance: attendanceView(r.attendance) })
 }))
 
@@ -159,12 +162,18 @@ const scanBody = z.object({
   at: z.coerce.date(),
   gps: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), acc: z.number().min(0).max(100_000), mock: z.boolean().optional() }).strict(),
   saveForReview: z.boolean().optional(),
+  elapsed: z.number().int().min(0).optional(),
   note: z.string().trim().max(300).optional(),
 }).strict()
 
 mobileRouter.post('/scans', validateBody(scanBody), asyncHandler(async (req, res) => {
-  const r = await scanCheckpoint(req, req.body)
+  const r = await scanCheckpoint(req, req.body, clientClock(req))
   res.status(r.result === 'ok' || r.result === 'review' ? 201 : 200).json({ ok: true, ...r })
+}))
+
+/** Random face check answer (kit 9): score from the on-phone face match, or cancelled. */
+mobileRouter.post('/scans/:clientId/face', validateBody(z.object({ score: z.number().min(0).max(100).optional(), cancelled: z.boolean().optional() }).strict()), asyncHandler(async (req, res) => {
+  res.json({ ok: true, state: await faceCheckResult(req, String(req.params.clientId).slice(0, 64), req.body) })
 }))
 
 /* ───────────── Incidents (M5, kit 10 / 11) ───────────── */

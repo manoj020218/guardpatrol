@@ -234,6 +234,11 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 220 | `handoverNobody` | Nobody yet | अभी कोई नहीं | |
 | 221 | `noteFrom` | Note from {name} | {name} का नोट | |
 | 222 | `readOk` | OK, read | ठीक है, पढ़ लिया | |
+| 223 | `devicePending` | New phone: request sent to your agency. Log in again after it is approved. | नया फ़ोन: आपकी एजेंसी को अनुरोध भेजा गया। मंज़ूरी के बाद फिर से लॉग इन करें। | |
+| 224 | `faceCheckStart` | Start face check | चेहरा जांच शुरू करें | |
+| 225 | `faceCheckNoMatch` | Face did not match. Your supervisor will review it. | चेहरा मेल नहीं खाया। सुपरवाइज़र इसकी जांच करेंगे। | |
+| 226 | `faceCheckSkip` | Not now | अभी नहीं | |
+| 227 | `faceCheckOk` | Face check done ✓ | चेहरा जांच पूरी ✓ | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

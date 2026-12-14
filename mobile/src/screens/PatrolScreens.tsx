@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock, CloudUpload, MapPin, MapPinOff, QrCode, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, CloudUpload, Loader2, MapPin, MapPinOff, QrCode, ScanFace, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react'
 import { Button, CheckpointStep, G, ProgressRing, StatusBadge, VerifyChip, cx } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { usePatrol, type Round } from '../lib/patrol'
@@ -100,12 +100,33 @@ function ResultLayout({ tone, icon: Icon, title, sub, chips, children }: { tone:
   )
 }
 
+/** Kit 9: random face check during a round — the native face screen opens on Start. */
+function RandomFaceScreen() {
+  const { t } = useApp()
+  const { faceAsk, runFaceCheck } = usePatrol()
+  const busy = faceAsk?.state === 'busy'
+  return (
+    <div className="flex h-full min-h-screen flex-col bg-black">
+      <div className="bg-amber px-5 py-3 text-navy"><div className="text-base font-extrabold">{t('randomCheck')}</div><div className="text-xs font-semibold">{t('takes3s')}</div></div>
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center text-white">
+        <div className="grid h-40 w-40 place-items-center rounded-full border-4 border-amber/80">{busy ? <Loader2 className="animate-spin text-amber" size={56} /> : <ScanFace className="text-amber" size={72} />}</div>
+        <div className="text-lg font-bold">{t('lookCamera')}</div>
+      </div>
+      <div className="space-y-2 bg-black p-4">
+        <Button disabled={busy} full icon={ScanFace} kind="success" onClick={() => void runFaceCheck()} size="xl">{t('faceCheckStart')}</Button>
+        <Button disabled={busy} full kind="ghost" onClick={() => void runFaceCheck(true)}>{t('faceCheckSkip')}</Button>
+      </div>
+    </div>
+  )
+}
+
 /** Kit 8a–8d + saved-for-review / offline / problem screens. */
 export function ScanResultScreen() {
   const { t, setView } = useApp()
-  const { answer: a, closeAnswer, scan, saveForReview, nextStop } = usePatrol()
+  const { answer: a, closeAnswer, scan, saveForReview, nextStop, faceAsk } = usePatrol()
   if (!a) return null
   const again = () => { void scan() }
+  if (a.result === 'ok' && faceAsk && (faceAsk.state === 'ask' || faceAsk.state === 'busy')) return <RandomFaceScreen />
   if (a.result === 'ok') {
     const r = a.round
     const done = r && ['completed', 'late'].includes(r.status) && !nextStop
@@ -118,6 +139,8 @@ export function ScanResultScreen() {
           {r ? <VerifyChip detail={hhmm(new Date().toISOString())} icon={Clock} label={a.onTime === false ? t('late') : t('onTime')} tone={a.onTime === false ? 'warn' : 'ok'} /> : null}
           {r ? <VerifyChip detail={`${r.done} ${t('of')} ${r.total}`} icon={CheckCircle2} label={t('round')} tone="info" /> : null}
           {flagsText ? <VerifyChip detail={t('supervisorNotified')} icon={ShieldAlert} label={flagsText} tone="review" /> : null}
+          {faceAsk?.state === 'ok' ? <VerifyChip detail={t('randomCheck')} icon={ScanFace} label={t('faceCheckOk')} tone="ok" /> : null}
+          {faceAsk?.state === 'nomatch' ? <VerifyChip detail={t('supervisorNotified')} icon={ScanFace} label={t('faceCheckNoMatch')} tone="review" /> : null}
         </>}
         icon={CheckCircle2}
         sub={`${a.checkpoint.name} · ${hhmm(new Date().toISOString())}${a.already ? ` · ${t('alreadyScanned')}` : !r ? ` · ${t('notInRound')}` : ''}`}

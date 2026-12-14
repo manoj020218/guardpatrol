@@ -49,6 +49,8 @@ export interface GuardDevicePlugin {
   /** Supervisor phone: ring on SOS even with the app closed / after reboot. baseUrl like https://host/api */
   startSosWatch(options: { baseUrl: string; token: string }): Promise<SosWatchStatus>
   stopSosWatch(): Promise<void>
+  /** Monotonic clock in ms since boot (cannot be changed by the user) + wall clock. */
+  clock(): Promise<{ elapsed: number; wall: number }>
   /** Guard on duty: full-volume wake-up alarm when a round is pending + phone-off watch. */
   startDutyWatch(options: { baseUrl: string; token: string }): Promise<void>
   stopDutyWatch(): Promise<void>

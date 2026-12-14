@@ -228,6 +228,11 @@ const STRINGS = {
   handoverNobody: { en: 'Nobody yet', hi: 'अभी कोई नहीं' },
   noteFrom: { en: 'Note from {name}', hi: '{name} का नोट' },
   readOk: { en: 'OK, read', hi: 'ठीक है, पढ़ लिया' },
+  devicePending: { en: 'New phone: request sent to your agency. Log in again after it is approved.', hi: 'नया फ़ोन: आपकी एजेंसी को अनुरोध भेजा गया। मंज़ूरी के बाद फिर से लॉग इन करें।' },
+  faceCheckStart: { en: 'Start face check', hi: 'चेहरा जांच शुरू करें' },
+  faceCheckNoMatch: { en: 'Face did not match. Your supervisor will review it.', hi: 'चेहरा मेल नहीं खाया। सुपरवाइज़र इसकी जांच करेंगे।' },
+  faceCheckSkip: { en: 'Not now', hi: 'अभी नहीं' },
+  faceCheckOk: { en: 'Face check done ✓', hi: 'चेहरा जांच पूरी ✓' },
 } as const
 
 export type StringKey = keyof typeof STRINGS

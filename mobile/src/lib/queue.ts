@@ -9,9 +9,11 @@ import type { IncidentBody } from './incidents'
  */
 type Gps = { lat: number; lng: number; acc: number; mock?: boolean }
 export type QueuedPunch =
-  | { kind: 'checkin' | 'checkout'; queuedAt: string; body: { clientEventId: string; at: string; siteId?: string; gps: Gps; faceScore: number } }
+  | { kind: 'checkin' | 'checkout'; queuedAt: string; body: { clientEventId: string; at: string; siteId?: string; gps: Gps; faceScore: number; elapsed?: number } }
   /** Checkpoint scan made offline: saveForReview so a GPS problem found later is kept for the supervisor, not lost. */
-  | { kind: 'scan'; queuedAt: string; body: { clientId: string; token: string; at: string; gps: Gps; saveForReview: true } }
+  | { kind: 'scan'; queuedAt: string; body: { clientId: string; token: string; at: string; gps: Gps; saveForReview: true; elapsed?: number } }
+  /** Random face check answered offline (kit 9). */
+  | { kind: 'face'; queuedAt: string; body: { clientId: string; score?: number; cancelled?: boolean } }
   /** Incident made offline; photo / voice bytes are in IndexedDB under `key`. */
   | { kind: 'incident'; queuedAt: string; body: IncidentBody; media: Array<{ n: number; kind: 'photo' | 'voice'; mime: string; durationSec?: number; key: string }> }
   /** SOS pressed with no internet: always first in the queue (E2). */
@@ -41,6 +43,7 @@ export function flushQueue(): Promise<{ sent: number; dropped: number }> {
         if (it.kind === 'incident') await (await import('./incidents')).replayIncident(it.body, it.media)
         else if (it.kind === 'sos') await post('/mobile/sos', it.body)
         else if (it.kind === 'handover') await post('/mobile/handover', it.body)
+        else if (it.kind === 'face') { const { clientId, ...rest } = it.body; await post(`/mobile/scans/${clientId}/face`, rest) }
         else await post(it.kind === 'scan' ? '/mobile/scans' : `/mobile/duty/${it.kind}`, it.body)
         sent++
       } catch (e) {
