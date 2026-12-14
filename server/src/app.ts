@@ -1,3 +1,4 @@
+import { handoversRouter, sosRouter } from './routes/sos.routes'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -43,6 +44,8 @@ export function createApp() {
   app.use('/api/rounds', roundsRouter)
   app.use('/api/alerts', alertsRouter)
   app.use('/api/incidents', incidentsRouter)
+  app.use('/api/sos', sosRouter)
+  app.use('/api/handovers', handoversRouter)
   // Duty paths: never behind the subscription gate.
   app.use('/api/mobile', mobileRouter)
   app.use('/api/attendance', attendanceRouter)

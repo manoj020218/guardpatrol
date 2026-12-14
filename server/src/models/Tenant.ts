@@ -34,6 +34,8 @@ const tenantSchema = new Schema(
       offlineLoginHours: { type: Number, default: 72 },
       sosAdminAfterSec: { type: Number, default: 120 },
       sosClientAfterSec: { type: Number, default: 300 },
+      /** E3: tell the client's users too after sosClientAfterSec (off unless the agency turns it on). */
+      sosToClient: { type: Boolean, default: false },
       backupChannel: { type: String, enum: ['whatsapp', 'none'], default: 'whatsapp' },
       attendance: {
         lateAfterMin: { type: Number, default: DEFAULT_RULES.lateAfterMin, min: 0, max: 240 },

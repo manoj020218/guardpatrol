@@ -31,6 +31,9 @@ const patch = z.object({
     randomFaceRate: z.number().min(0).max(1),
     keepFacePhotos: z.boolean(),
     backupChannel: z.enum(['whatsapp', 'none']),
+    sosToClient: z.boolean(),
+    sosAdminAfterSec: z.number().int().min(30).max(1800),
+    sosClientAfterSec: z.number().int().min(60).max(3600),
     attendance: z.object({
       lateAfterMin: z.number().int().min(0).max(240),
       earlyBeforeMin: z.number().int().min(0).max(240),

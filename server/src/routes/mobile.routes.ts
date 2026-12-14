@@ -16,6 +16,8 @@ import { attendanceView, dutyPunch } from '../services/duty.service'
 import { guardRounds, scanCheckpoint } from '../services/patrol.service'
 import { addIncidentMedia, incidentBody, incidentView, mediaBody, reportIncident } from './incidents.routes'
 import { Incident } from '../models/Incident'
+import { handoverBody, handoverPrep, handoverSeen, handoverView, ownSos, raiseSos, saveHandover, sosBody, sosLocation, sosSafe, sosView } from './sos.routes'
+import { Handover } from '../models/Sos'
 import { openTemplate, sealTemplate } from '../services/faceCrypto'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
@@ -173,6 +175,35 @@ mobileRouter.post('/incidents/:id/media', validateBody(mediaBody), asyncHandler(
   const i = await addIncidentMedia(req, String(req.params.id), req.body)
   res.status(201).json({ ok: true, incident: incidentView(i) })
 }))
+
+const objectIdParam = (req: import('express').Request, _res: import('express').Response, next: import('express').NextFunction) =>
+  next(/^[a-f\d]{24}$/i.test(String(req.params.id)) ? undefined : AppError.notFound('Item'))
+
+/* SOS fast path (E1/E2): never gated by face, duty or subscription. */
+mobileRouter.post('/sos', validateBody(sosBody), asyncHandler(async (req, res) => {
+  res.status(201).json({ ok: true, sos: sosView(await raiseSos(req, req.body)) })
+}))
+mobileRouter.get('/sos/:id', objectIdParam, asyncHandler(async (req, res) => {
+  res.json({ ok: true, sos: sosView((await ownSos(req, String(req.params.id))).toObject()) })
+}))
+mobileRouter.post('/sos/:id/location', objectIdParam, validateBody(z.object({ gps: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), acc: z.number().min(0).max(100_000), mock: z.boolean().optional() }) }).strict()), asyncHandler(async (req, res) => {
+  res.json({ ok: true, sos: sosView(await sosLocation(req, String(req.params.id), req.body.gps)) })
+}))
+mobileRouter.post('/sos/:id/safe', objectIdParam, asyncHandler(async (req, res) => {
+  res.json({ ok: true, sos: sosView(await sosSafe(req, String(req.params.id))) })
+}))
+
+/* Duty handover (kit 14). */
+mobileRouter.get('/handover', asyncHandler(async (req, res) => {
+  res.json({ ok: true, ...(await handoverPrep(req)) })
+}))
+mobileRouter.post('/handover', validateBody(handoverBody), asyncHandler(async (req, res) => {
+  res.status(201).json({ ok: true, handover: handoverView(await saveHandover(req, req.body)) })
+}))
+mobileRouter.post('/handover/:id/seen', objectIdParam, asyncHandler(async (req, res) => {
+  res.json({ ok: true, handover: handoverView(await handoverSeen(req, String(req.params.id))) })
+}))
+void Handover
 
 mobileRouter.get('/incidents', asyncHandler(async (req, res) => {
   const list = await Incident.find({ guardId: req.user!.id }, { history: 0 }).sort({ at: -1 }).limit(20).lean()
