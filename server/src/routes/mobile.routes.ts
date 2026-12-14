@@ -14,6 +14,8 @@ import { validateBody } from '../middleware/validate'
 import { audit } from '../services/audit.service'
 import { attendanceView, dutyPunch } from '../services/duty.service'
 import { guardRounds, scanCheckpoint } from '../services/patrol.service'
+import { addIncidentMedia, incidentBody, incidentView, mediaBody, reportIncident } from './incidents.routes'
+import { Incident } from '../models/Incident'
 import { openTemplate, sealTemplate } from '../services/faceCrypto'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
@@ -158,4 +160,21 @@ const scanBody = z.object({
 mobileRouter.post('/scans', validateBody(scanBody), asyncHandler(async (req, res) => {
   const r = await scanCheckpoint(req, req.body)
   res.status(r.result === 'ok' || r.result === 'review' ? 201 : 200).json({ ok: true, ...r })
+}))
+
+/* ───────────── Incidents (M5, kit 10 / 11) ───────────── */
+
+mobileRouter.post('/incidents', validateBody(incidentBody), asyncHandler(async (req, res) => {
+  const i = await reportIncident(req, req.body)
+  res.status(201).json({ ok: true, incident: incidentView(i) })
+}))
+
+mobileRouter.post('/incidents/:id/media', validateBody(mediaBody), asyncHandler(async (req, res) => {
+  const i = await addIncidentMedia(req, String(req.params.id), req.body)
+  res.status(201).json({ ok: true, incident: incidentView(i) })
+}))
+
+mobileRouter.get('/incidents', asyncHandler(async (req, res) => {
+  const list = await Incident.find({ guardId: req.user!.id }, { history: 0 }).sort({ at: -1 }).limit(20).lean()
+  res.json({ ok: true, incidents: list.map((i) => incidentView(i)) })
 }))

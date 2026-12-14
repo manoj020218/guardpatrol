@@ -13,6 +13,7 @@ import { attendanceRouter } from './routes/attendance.routes'
 import { correctionsRouter } from './routes/corrections.routes'
 import { holidaysRouter, shiftsRouter } from './routes/shifts.routes'
 import { alertsRouter, checkpointsRouter, roundsRouter, routesRouter } from './routes/patrol.routes'
+import { incidentsRouter } from './routes/incidents.routes'
 import { errorHandler, notFound } from './middleware/errorHandler'
 
 export function createApp() {
@@ -24,6 +25,8 @@ export function createApp() {
   app.use(cors({ origin: origins.length ? origins : false }))
   // Guard import uploads an Excel file as base64: bigger body for that one path only.
   app.use('/api/users/import', express.json({ limit: '6mb' }))
+  // Incident photo / voice note (base64, ≤ 900 kB each).
+  app.use('/api/mobile/incidents', express.json({ limit: '2mb' }))
   app.use(express.json({ limit: '1mb' }))
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'guardpatrol-api', time: new Date().toISOString() }))
@@ -39,6 +42,7 @@ export function createApp() {
   app.use('/api/routes', routesRouter)
   app.use('/api/rounds', roundsRouter)
   app.use('/api/alerts', alertsRouter)
+  app.use('/api/incidents', incidentsRouter)
   // Duty paths: never behind the subscription gate.
   app.use('/api/mobile', mobileRouter)
   app.use('/api/attendance', attendanceRouter)

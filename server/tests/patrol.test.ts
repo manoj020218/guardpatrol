@@ -12,7 +12,9 @@ const OTHER = { name: 'Green Valley', lat: 26.95, lng: 75.85, radiusM: 150, minA
 const face = (seed: number) => { const v = Array.from({ length: FACE_DIM }, (_, i) => Math.sin(i * seed + 1)); const n = Math.hypot(...v); return v.map((x) => x / n) }
 const AT = (dLat = 0): { lat: number; lng: number; acc: number; mock?: boolean } => ({ lat: 26.9 + dLat, lng: 75.8, acc: 8 })
 /** 24 h window, a round every hour → one is always open (opens 10 min early, 55 min long). */
-const ALL_DAY = { start: '00:00', end: '00:00', everyMin: 60, times: [], graceMin: 10, minMin: 0, maxMin: 45, days: [], randomExtra: 0 }
+const NOW_HM = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false })
+/** One round a day at this minute (IST): exactly one round is open while the test runs, whatever the time. */
+const ALL_DAY = { start: '00:00', end: '00:00', everyMin: null, times: [NOW_HM], graceMin: 10, minMin: 0, maxMin: 45, days: [], randomExtra: 0 }
 
 async function setup() {
   const a = await newAgency()
@@ -63,9 +65,9 @@ describe('checkpoints + QR tokens (C1)', () => {
 describe('routes + schedule (C3)', () => {
   it('preview: every 60 min 22:00–06:00 = 8 rounds; route creates rounds; bad schedule refused', async () => {
     const { a, site, c1, c2 } = await setup()
-    const p = (await request(app).post('/api/routes/preview').set(a.auth).send({ siteId: site.id, date: '2026-12-12', schedule: { ...ALL_DAY, start: '22:00', end: '06:00', randomExtra: 2 } })).body
+    const p = (await request(app).post('/api/routes/preview').set(a.auth).send({ siteId: site.id, date: '2026-12-12', schedule: { ...ALL_DAY, everyMin: 60, times: [], start: '22:00', end: '06:00', randomExtra: 2 } })).body
     expect(p.rounds).toHaveLength(10)
-    expect((await request(app).post('/api/routes').set(a.auth).send({ siteId: site.id, name: 'Bad', stops: [{ checkpointId: c1.id }], schedule: { ...ALL_DAY, everyMin: 5 } })).status).toBe(400)
+    expect((await request(app).post('/api/routes').set(a.auth).send({ siteId: site.id, name: 'Bad', stops: [{ checkpointId: c1.id }], schedule: { ...ALL_DAY, everyMin: 5, times: [] } })).status).toBe(400)
     const r = await request(app).post('/api/routes').set(a.auth).send({ siteId: site.id, name: 'Night Round A', stops: [{ checkpointId: c1.id }, { checkpointId: c2.id }], schedule: ALL_DAY })
     expect(r.status).toBe(201)
     const rounds = (await request(app).get(`/api/rounds?siteId=${site.id}`).set(a.auth)).body.rounds

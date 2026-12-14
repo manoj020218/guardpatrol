@@ -226,7 +226,7 @@ alertsRouter.get('/', asyncHandler(async (req, res) => {
   const scope = siteScope(req)
   const open = req.query.open !== '0'
   const list = await Alert.find({ ...(open ? { ackAt: { $exists: false } } : {}), ...(scope ? { siteId: { $in: scope } } : {}) }).sort({ at: -1 }).limit(100).lean()
-  res.json({ ok: true, alerts: list.map((a) => ({ id: id(a._id), kind: a.kind, siteId: a.siteId ? id(a.siteId) : null, roundId: a.roundId ? id(a.roundId) : null, scanId: a.scanId ? id(a.scanId) : null, text: a.text, at: a.at, ackByName: a.ackByName ?? null, ackAt: a.ackAt ?? null })) })
+  res.json({ ok: true, alerts: list.map((a) => ({ id: id(a._id), kind: a.kind, siteId: a.siteId ? id(a.siteId) : null, roundId: a.roundId ? id(a.roundId) : null, scanId: a.scanId ? id(a.scanId) : null, incidentId: a.incidentId ? id(a.incidentId) : null, text: a.text, at: a.at, ackByName: a.ackByName ?? null, ackAt: a.ackAt ?? null })) })
 }))
 
 alertsRouter.post('/:id/ack', asyncHandler(async (req, res) => {

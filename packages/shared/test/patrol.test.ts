@@ -67,3 +67,14 @@ describe('scan checks (C4, C5)', () => {
     expect(TOKEN_RE.test('https://evil.example/JGP1.KT2-04.x')).toBe(false)
   })
 })
+
+import { canMove } from '../src'
+describe('incident lifecycle (E5)', () => {
+  it('forward, skip, reopen from resolved; closed is final', () => {
+    expect(canMove('open', 'acknowledged')).toBe(true)
+    expect(canMove('open', 'resolved')).toBe(true)
+    expect(canMove('investigating', 'open')).toBe(false)
+    expect(canMove('resolved', 'investigating')).toBe(true)
+    expect(canMove('closed', 'investigating')).toBe(false)
+  })
+})

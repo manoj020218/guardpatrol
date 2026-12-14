@@ -43,6 +43,8 @@ const tenantSchema = new Schema(
       },
     },
     lastUsageReportAt: Date,
+    /** Running number for incident ids (IN-1, IN-2 …) per agency. */
+    incidentSeq: { type: Number, default: 0 },
   },
   { timestamps: true },
 )
