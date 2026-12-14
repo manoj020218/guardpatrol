@@ -4,6 +4,7 @@ import { CheckCircle2, ShieldCheck } from 'lucide-react'
 import { Button, Field } from '@jgp/ui'
 import { useAuth } from '../lib/auth'
 import { FormError } from './FormError'
+import { InstallCard } from './InstallCard'
 
 /** Same look as the approved signup page (ui-kit › Super admin › Public signup page). */
 export function LoginPage() {
@@ -31,7 +32,7 @@ export function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-navy p-10 text-white lg:flex">
-        <div className="flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-amber"><ShieldCheck className="text-navy" size={22} /></span><b className="text-lg">Jenix Guard Patrol</b></div>
+        <div className="flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-amber"><ShieldCheck className="text-navy" size={22} /></span><b className="text-lg">Guard Patrol <span className="text-sm font-bold text-amber">by Jenix</span></b></div>
         <div>
           <div className="text-3xl font-extrabold leading-tight">Every Guard. Every Round.<br />Every Checkpoint. <span className="text-amber">Verified.</span></div>
           <ul className="mt-5 space-y-2 text-sm text-white/85">{['Face + GPS duty check-in on any Android phone', 'QR checkpoints you print yourself', 'Works offline in basements and remote sites', 'Reports your clients trust'].map((t) => <li className="flex gap-2" key={t}><CheckCircle2 className="mt-0.5 shrink-0 text-amber" size={16} /> {t}</li>)}</ul>
@@ -40,10 +41,12 @@ export function LoginPage() {
       </div>
       <div className="flex items-center justify-center p-6">
         <form className="w-full max-w-sm space-y-4" onSubmit={submit}>
-          <div className="flex items-center gap-2.5 lg:hidden"><span className="grid h-10 w-10 place-items-center rounded-xl bg-navy"><ShieldCheck className="text-amber" size={22} /></span><b className="text-lg">Jenix Guard Patrol</b></div>
+          <InstallCard compact />
+          <div className="flex items-center gap-2.5 lg:hidden"><span className="grid h-10 w-10 place-items-center rounded-xl bg-navy"><ShieldCheck className="text-amber" size={22} /></span><b className="text-lg">Guard Patrol <span className="text-sm font-bold text-amber">by Jenix</span></b></div>
           <div>
             <h1 className="text-2xl font-extrabold">Log in</h1>
             <p className="text-sm text-slate-500">Agency admins, supervisors and clients. Guards use the Android app.</p>
+            <p className="mt-1 text-xs font-semibold text-slate-400">Patrol proof clients trust: face check-in, QR rounds, GPS, SOS.</p>
           </div>
           <Field label="Email or mobile number"><input autoComplete="username" autoFocus className="input" onChange={(e) => setId(e.target.value)} required value={id} /></Field>
           <Field label="Password"><input autoComplete="current-password" className="input" onChange={(e) => setPw(e.target.value)} required type="password" value={pw} /></Field>

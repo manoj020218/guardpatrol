@@ -5,7 +5,9 @@
 export type Lang = 'en' | 'hi'
 
 const STRINGS = {
-  appName: { en: 'Jenix Guard Patrol', hi: 'जेनिक्स गार्ड पेट्रोल' },
+  appName: { en: 'Guard Patrol', hi: 'गार्ड पेट्रोल' },
+  byJenix: { en: 'by Jenix', hi: 'by Jenix' },
+  tagline: { en: 'Patrol proof clients trust: face check-in, QR rounds, GPS, SOS.', hi: 'पेट्रोल का ऐसा सबूत जिस पर क्लाइंट भरोसा करें: फेस चेक-इन, QR राउंड, GPS, SOS।' },
   login: { en: 'Log in', hi: 'लॉग इन करें' },
   mobile: { en: 'Mobile number', hi: 'मोबाइल नंबर' },
   pin: { en: '4-digit PIN', hi: '4 अंकों का पिन' },

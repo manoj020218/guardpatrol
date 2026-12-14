@@ -7,6 +7,7 @@ import { download } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { InstallCard } from './InstallCard'
 import type { SubscriptionInfo } from './types'
 
 type Dash = {
@@ -52,6 +53,7 @@ export function OverviewPage({ info }: { info: SubscriptionInfo | null }) {
     return (
       <>
         <PageHead actions={<><Button icon={Download} kind="ghost" onClick={() => void monthPdf()} size="sm">Monthly report (PDF)</Button>{live}</>} sub={`Security by ${brand?.name ?? 'your agency'} · read-only`} title={me.name} />
+        <InstallCard />
         <div className="mb-3"><FormError error={err ?? d.error} /></div>
         {x ? <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -96,6 +98,7 @@ export function OverviewPage({ info }: { info: SubscriptionInfo | null }) {
         sub={`Tonight · ${title} · ${me.role === 'supervisor' ? 'your sites' : 'all sites'}`}
         title="Operations"
       />
+      <InstallCard />
       <div className="mb-3"><FormError error={d.error} /></div>
       {x ? <>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">

@@ -49,7 +49,7 @@ export function AppShell({
             )
           })}
         </nav>
-        <div className="border-t border-white/10 px-5 py-3 text-[10.5px] text-white/45">Jenix Guard Patrol · by IOTSoft.in</div>
+        <div className="border-t border-white/10 px-5 py-3 text-[10.5px] text-white/45">Guard Patrol by Jenix · IOTSoft.in</div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center gap-3 border-b border-line bg-white px-5">

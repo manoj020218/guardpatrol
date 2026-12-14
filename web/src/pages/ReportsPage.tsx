@@ -93,7 +93,7 @@ export function ReportsPage() {
               {rep.data.report.rows.length ? (
                 <DataTable cols={rep.data.report.columns.map((c) => ({ key: c.key, label: c.label, align: c.align }))} rows={rep.data.report.rows.slice(0, 300).map((r) => Object.fromEntries(rep.data!.report.columns.map((c) => [c.key, r[c.key] ?? ''])))} />
               ) : <div className="p-6"><EmptyState icon={FileText} text="Nothing recorded for this period and site." title="No records" /></div>}
-              <div className="border-t border-line px-6 py-2.5 text-[10.5px] text-slate-500">{rep.data.report.rows.length > 300 ? `Showing 300 of ${rep.data.report.rows.length} rows — download for all. ` : ''}{rep.data.report.note ? `${rep.data.report.note} ` : ''}Jenix Guard Patrol · IOTSoft.in</div>
+              <div className="border-t border-line px-6 py-2.5 text-[10.5px] text-slate-500">{rep.data.report.rows.length > 300 ? `Showing 300 of ${rep.data.report.rows.length} rows — download for all. ` : ''}{rep.data.report.note ? `${rep.data.report.note} ` : ''}Guard Patrol by Jenix · IOTSoft.in</div>
             </div>
           ) : null}
         </div>

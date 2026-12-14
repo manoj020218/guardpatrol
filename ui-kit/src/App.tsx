@@ -1,3 +1,4 @@
+import { StoreShot } from './pages/StoreShot'
 import { useEffect, useState } from 'react'
 import { Shield } from 'lucide-react'
 import { cx } from '@jgp/ui'
@@ -30,6 +31,7 @@ function usePage(): [string, (p: string) => void] {
 
 export function App() {
   const [page, go] = usePage()
+  if (page.startsWith('store/')) return <StoreShot shot={page.slice(6)} />
   return (
     <div className="min-h-screen">
       <header className="no-print sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur">

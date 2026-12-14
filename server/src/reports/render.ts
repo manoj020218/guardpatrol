@@ -23,7 +23,7 @@ export function toCsv(d: ReportData): Buffer {
 
 export async function toXlsx(d: ReportData, b: Brand, m: Meta): Promise<Buffer> {
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'Jenix Guard Patrol'
+  wb.creator = 'Guard Patrol by Jenix'
   const ws = wb.addWorksheet(d.title.slice(0, 31).replace(/[\\/*?:[\]]/g, '-'))
   const color = safeColor(b.color).slice(1)
   ws.addRow([b.agency]).font = { bold: true, size: 13 }
@@ -47,7 +47,7 @@ export async function toXlsx(d: ReportData, b: Brand, m: Meta): Promise<Buffer> 
 /** A4 landscape PDF in the kit A9 layout: coloured header band, summary figures, table, footer note. */
 export function toPdf(d: ReportData, b: Brand, m: Meta): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 32, info: { Title: d.title, Author: b.agency, Creator: 'Jenix Guard Patrol' } })
+    const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 32, info: { Title: d.title, Author: b.agency, Creator: 'Guard Patrol by Jenix' } })
     const parts: Buffer[] = []
     doc.on('data', (x: Buffer) => parts.push(x))
     doc.on('end', () => resolve(Buffer.concat(parts)))
@@ -105,7 +105,7 @@ export function toPdf(d: ReportData, b: Brand, m: Meta): Promise<Buffer> {
       doc.moveTo(left, y + h).lineTo(left + W, y + h).strokeColor('#EEF1F7').stroke()
       doc.y = y + h
     }
-    const foot = `${d.note ? `${d.note} ` : ''}Jenix Guard Patrol · IOTSoft.in`
+    const foot = `${d.note ? `${d.note} ` : ''}Guard Patrol by Jenix · IOTSoft.in`
     doc.font('Helvetica').fontSize(7.5).fillColor('#64748B').text(foot, left, Math.min(doc.y + 10, doc.page.height - 44), { width: W })
     doc.end()
   })

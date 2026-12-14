@@ -18,7 +18,8 @@ export function LoginScreen() {
       <form className="flex flex-1 flex-col justify-center gap-5 px-7" onSubmit={submit}>
         <div className="flex flex-col items-center gap-2 text-center">
           <span className="grid h-16 w-16 place-items-center rounded-2xl bg-navy"><ShieldCheck className="text-amber" size={34} /></span>
-          <div className={cx('text-xl font-extrabold', G.text)}>{t('appName')}</div>
+          <div className={cx('text-xl font-extrabold', G.text)}>{t('appName')} <span className="text-sm font-bold text-amber">{t('byJenix')}</span></div>
+          <div className={cx('max-w-[260px] text-xs leading-snug', G.muted)}>{t('tagline')}</div>
         </div>
         {staffMode ? (
           <div className="space-y-3">

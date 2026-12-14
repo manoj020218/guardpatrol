@@ -65,7 +65,7 @@ export function Shell() {
     return (
       <div className="grid min-h-screen place-items-center p-6">
         <div className="card max-w-sm p-6 text-center">
-          <EmptyState icon={Smartphone} text="Guards use the Jenix Guard Patrol Android app for duty, rounds and SOS." title="Please use the phone app" />
+          <EmptyState icon={Smartphone} text="Guards use the Guard Patrol (by Jenix) Android app for duty, rounds and SOS." title="Please use the phone app" />
           <button className="mt-2 text-sm font-semibold text-navy underline" onClick={() => void logout()} type="button">Log out</button>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function Shell() {
     <AppShell
       active={active}
       banner={<SubscriptionBanner info={sub.data} />}
-      brand={{ name: agencyName || 'Jenix Guard Patrol', sub: 'Security operations', logo: logoSrc(brand?.logo) }}
+      brand={{ name: agencyName || 'Guard Patrol', sub: 'Security operations', logo: logoSrc(brand?.logo) }}
       fullScreen
       nav={navFor(me.role)}
       onLogout={() => void logout()}

@@ -7,7 +7,7 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 
 | # | Key | English | Hindi | Correction |
 |---|---|---|---|---|
-| 1 | `appName` | Jenix Guard Patrol | जेनिक्स गार्ड पेट्रोल | |
+| 1 | `appName` | Guard Patrol | गार्ड पेट्रोल | changed 2026-12-14 (app name "Guard Patrol - by Jenix") |
 | 2 | `login` | Log in | लॉग इन करें | |
 | 3 | `mobile` | Mobile number | मोबाइल नंबर | |
 | 4 | `pin` | 4-digit PIN | 4 अंकों का पिन | |
@@ -239,6 +239,8 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 225 | `faceCheckNoMatch` | Face did not match. Your supervisor will review it. | चेहरा मेल नहीं खाया। सुपरवाइज़र इसकी जांच करेंगे।| ✓ owner 2026-12-14 |
 | 226 | `faceCheckSkip` | Not now | अभी नहीं| ✓ owner 2026-12-14 |
 | 227 | `faceCheckOk` | Face check done ✓ | चेहरा जांच पूरी ✓| ✓ owner 2026-12-14 |
+| 228 | `byJenix` | by Jenix | by Jenix | brand kept in English |
+| 229 | `tagline` | Patrol proof clients trust: face check-in, QR rounds, GPS, SOS. | पेट्रोल का ऐसा सबूत जिस पर क्लाइंट भरोसा करें: फेस चेक-इन, QR राउंड, GPS, SOS। | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

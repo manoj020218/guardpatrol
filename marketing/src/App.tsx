@@ -468,7 +468,7 @@ function Footer() {
           {NAV.map(([l, id]) => <a className="hover:text-navy" href={`#${id}`} key={id}>{l}</a>)}
           <a className="hover:text-navy" href={LOGIN}>Login</a>
         </div>
-        <div className="text-xs text-slate-500">© {new Date().getFullYear()} IOTSoft · Made in India</div>
+        <div className="text-xs text-slate-500"><a className="font-semibold underline" href="/privacy/">Privacy policy</a> · © {new Date().getFullYear()} IOTSoft · Made in India</div>
       </div>
     </footer>
   )
