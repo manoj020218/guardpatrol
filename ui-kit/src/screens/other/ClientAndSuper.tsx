@@ -46,7 +46,7 @@ export function ClientDashboard() {
 export function SuperAgencies() {
   return (
     <>
-      <PageHead actions={<Button icon={Plus} kind="accent" size="sm">Add agency</Button>} sub="iotsoft.in/superadmin/guard-patrol · same billing platform as FireGuard, HotelQR, EdgeFolio" title="Guard Patrol · Agencies" />
+      <PageHead actions={<Button icon={Plus} kind="accent" size="sm">Add agency</Button>} sub="iotsoft.in/superadmin/guard-patrol" title="Guard Patrol · Agencies" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <KpiTile icon={Building2} label="Agencies" sub="1 trial · 1 in grace" value="5" />
         <KpiTile icon={Users} label="Active guards" sub="of 290 licensed" value="265" />

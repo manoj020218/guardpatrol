@@ -53,11 +53,11 @@ export function OverviewPage({ go }: { go: (p: string) => void }) {
         <Card title="Built on proven Jenix modules">
           <div className="space-y-2.5 text-sm">
             {[
-              [ScanFace, 'Face check-in with liveness', 'EdgeFolio face module (on-phone, MobileFaceNet, blink / head-turn)'],
-              [MapPin, 'GPS, geofence, offline queue', 'EdgeFolio / Jenix location plugin'],
-              [QrCode, 'Printable QR labels', 'HotelQR / QRunlock label printing'],
-              [CreditCard, 'Subscriptions & payments', 'iotsoft.in billing platform (as FireGuard)'],
-              [ClipboardList, 'Payroll-ready attendance export', 'EdgeFolio payroll format'],
+              [ScanFace, 'Face check-in with liveness', 'On the phone, works offline, blink / head-turn liveness'],
+              [MapPin, 'GPS, geofence, offline queue', 'Location checked only at check-in, scans, incidents and SOS'],
+              [QrCode, 'Printable QR labels', 'A4 sheet of 8 labels, print in the browser'],
+              [CreditCard, 'Subscriptions & payments', 'iotsoft.in billing: invoices, UPI / Razorpay'],
+              [ClipboardList, 'Payroll-ready attendance export', 'Excel export ready for payroll'],
               [Fingerprint, 'New for this product', 'Live QR scanner (camera only) + patrol engine'],
             ].map(([I, a, b]) => {
               const Icon = I as typeof Shield
@@ -138,7 +138,7 @@ export function FlowsPage() {
           <Chain>{(['open', 'acknowledged', 'investigating', 'resolved', 'closed'] as const).map((s) => <Step icon={Siren} key={s} title={INCIDENT_STATUS[s].label} tone={INCIDENT_STATUS[s].tone} />)}</Chain>
           <p className="mt-2 text-xs text-slate-500">Each step keeps who, when and notes. The client sees incidents of its own sites.</p>
         </Card>
-        <Card title="5 · Subscription (same as FireGuard)">
+        <Card title="5 · Subscription">
           <Chain>{[
             <Step icon={Users} key="a" sub="public page" title="Sign up" />,
             <Step icon={CheckCircle2} key="b" sub="90 days" title="Free trial" tone="info" />,

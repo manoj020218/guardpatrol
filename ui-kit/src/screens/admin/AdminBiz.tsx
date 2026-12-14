@@ -36,7 +36,7 @@ export function AdminAttendance() {
         </div>
         <div className="flex flex-wrap gap-3 border-t border-line px-4 py-2.5 text-[11px] text-slate-500">
           {Object.entries(MARK).map(([k, [l, c]]) => <span className="flex items-center gap-1.5" key={k}><span className={cx('rounded px-1.5 font-bold', c)}>{l}</span>{{ P: 'Present', L: 'Late', A: 'Absent', W: 'Weekly off', V: 'Leave', H: 'Half day' }[k]}</span>)}
-          <span className="ml-auto">Excel columns match EdgeFolio payroll import</span>
+          <span className="ml-auto">Excel columns ready for payroll import</span>
         </div>
       </Card>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">

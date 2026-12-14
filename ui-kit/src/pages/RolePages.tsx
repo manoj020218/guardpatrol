@@ -78,7 +78,7 @@ export function SuperPage() {
       <Intro text="Jenix team only. Lives in the existing iotsoft.in billing platform (invoices, UPI / Razorpay, salesmen, commission are already built there)." title="Super admin & subscriptions" />
       <AppShell
         active={k}
-        banner={k === 'ag' ? <Banner icon={CreditCard} title="Same subscription flow as FireGuard" tone="info">Signup → trial (billing platform creates the agency through a secure bridge) → invoice → payment link → active. Usage (active guards) is reported daily for invoicing.</Banner> : undefined}
+        banner={k === 'ag' ? <Banner icon={CreditCard} title="Subscription flow" tone="info">Signup → trial (billing platform creates the agency through a secure bridge) → invoice → payment link → active. Usage (active guards) is reported daily for invoicing.</Banner> : undefined}
         brand={{ name: 'IOTSoft Billing', sub: 'Super admin' }}
         nav={SUPER_NAV}
         onNav={setK}

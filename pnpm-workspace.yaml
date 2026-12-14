@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - ui-kit
+  - marketing
   - server
   - web
   - mobile

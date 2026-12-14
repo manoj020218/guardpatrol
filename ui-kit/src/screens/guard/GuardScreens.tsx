@@ -499,7 +499,7 @@ export function GHistory({ t, go }: ScreenProps) {
 export const GUARD_SCREENS: Array<{ key: GuardScreen; title: string; note: string; render: (p: ScreenProps) => ReactNode }> = [
   { key: 'login', title: '1 · Login', note: 'Mobile + PIN. First login on a new phone needs OTP (device binding).', render: (p) => <GLogin {...p} /> },
   { key: 'offduty', title: '2 · Before duty', note: 'Tonight\'s site and shift. One big Start duty button.', render: (p) => <GOffDuty {...p} /> },
-  { key: 'face', title: '3 · Face check-in', note: 'Native EdgeFolio face screen: 2 blinks or head turn, live match bar.', render: (p) => <GFace {...p} /> },
+  { key: 'face', title: '3 · Face check-in', note: 'Face screen on the phone: 2 blinks or head turn, live match bar.', render: (p) => <GFace {...p} /> },
   { key: 'checkedin', title: '4 · Checked in', note: 'Face + GPS both shown. Saved offline if no internet.', render: (p) => <GCheckedIn {...p} /> },
   { key: 'home', title: '5 · Home (on duty)', note: 'Round progress, big Scan, incident, end duty, SOS (hold 3 s).', render: (p) => <GHome {...p} /> },
   { key: 'round', title: '6 · Round', note: 'Checkpoints in order, next one highlighted, critical / indoor tags.', render: (p) => <GRound {...p} /> },
