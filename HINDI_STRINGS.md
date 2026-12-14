@@ -176,48 +176,48 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 162 | `back` | Back | वापस | |
 | 163 | `gpsOn` | GPS on | GPS चालू | |
 | 164 | `gpsOff` | GPS off | GPS बंद | |
-| 165 | `fixDay` | Report a wrong day | किसी दिन की गलती बताएं | |
-| 166 | `fixHint` | Forgot to end duty, phone was dead, or on leave? Tell your supervisor. | ड्यूटी ख़त्म करना भूल गए, फ़ोन बंद था, या छुट्टी थी? सुपरवाइज़र को बताएं। | |
-| 167 | `fixDate` | Day | दिन | |
-| 168 | `fixTimes` | Time wrong or missing | समय गलत या छूटा | |
-| 169 | `fixLeave` | I was on leave | उस दिन मेरी छुट्टी थी | |
-| 170 | `checkIn` | Came at | आने का समय | |
-| 171 | `checkOut` | Left at | जाने का समय | |
-| 172 | `fixReason` | What happened? | क्या हुआ? | |
-| 173 | `fixSent` | Sent to your supervisor. | सुपरवाइज़र को भेज दिया। | |
-| 174 | `myRequests` | My requests | मेरे अनुरोध | |
-| 175 | `reqPending` | Waiting | इंतज़ार में | |
-| 176 | `reqApproved` | Approved | मंज़ूर | |
-| 177 | `reqRejected` | Not approved | मंज़ूर नहीं | |
-| 178 | `errAlreadyPending` | A request for this day is already waiting. | इस दिन का अनुरोध पहले से इंतज़ार में है। | |
-| 179 | `errDateRange` | Choose a day from the last month. | पिछले एक महीने का कोई दिन चुनें। | |
-| 180 | `torchLight` | Torch | टॉर्च | |
-| 181 | `noRoundNow` | No round right now | अभी कोई राउंड नहीं | |
-| 182 | `nextRoundAt` | Next round at {t} | अगला राउंड {t} बजे | |
-| 183 | `roundsToday` | Today's rounds | आज के राउंड | |
-| 184 | `roundDone` | Round complete | राउंड पूरा हुआ | |
-| 185 | `allDoneNext` | All checkpoints scanned. Well done! | सभी चेकपॉइंट स्कैन हो गए। शाबाश! | |
-| 186 | `optional` | optional | ज़रूरी नहीं | |
-| 187 | `oldQr` | Old label — this QR was replaced | पुराना लेबल — यह QR बदल दिया गया है | |
-| 188 | `unknownQr` | Not a Guard Patrol checkpoint QR | यह गार्ड पेट्रोल चेकपॉइंट का QR नहीं है | |
-| 189 | `savedReview` | Saved. Your supervisor will check it. | सेव हो गया। सुपरवाइज़र इसे जांचेंगे। | |
-| 190 | `alreadyScanned` | Already scanned in this round | इस राउंड में पहले ही स्कैन हो चुका | |
-| 191 | `notInRound` | Recorded. No round is open right now. | दर्ज हो गया। अभी कोई राउंड खुला नहीं है। | |
-| 192 | `outOfOrder` | Out of order — follow the route | क्रम से बाहर — रूट के क्रम में चलें | |
-| 193 | `scanCancelled` | Scan closed | स्कैन बंद किया | |
-| 194 | `scanTimeout` | Camera closed to save battery. Tap Scan again. | बैटरी बचाने के लिए कैमरा बंद हुआ। फिर से स्कैन दबाएं। | |
-| 195 | `backHome` | Back to home | होम पर वापस | |
-| 196 | `roundOrderFixed` | Fixed order: scan the checkpoints one after another | तय क्रम: चेकपॉइंट एक के बाद एक स्कैन करें | |
-| 197 | `roundOrderAny` | Any order: scan every checkpoint | किसी भी क्रम में: हर चेकपॉइंट स्कैन करें | |
-| 198 | `describeOptional` | Add a few words (optional) | कुछ शब्द लिखें (ज़रूरी नहीं) | |
-| 199 | `tapToRecord` | Tap to record (up to 1 min) | रिकॉर्ड करने के लिए दबाएं (1 मिनट तक) | |
-| 200 | `recordingTap` | Recording… tap to stop | रिकॉर्ड हो रहा है… रोकने के लिए दबाएं | |
-| 201 | `removeItem` | Remove | हटाएं | |
-| 202 | `chooseCategory` | Choose what happened | चुनें क्या हुआ | |
-| 203 | `noGpsSend` | No GPS — it will be sent without location | GPS नहीं — बिना लोकेशन के भेजा जाएगा | |
-| 204 | `errMic` | Allow microphone for this app in phone settings. | फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें। | |
-| 205 | `myReports` | My reports | मेरी रिपोर्ट | |
-| 206 | `uploadingMedia` | Sending photos… | फ़ोटो भेजी जा रही हैं… | |
+| 165 | `fixDay` | Report a wrong day | किसी दिन की गलती बताएं || ✓ owner 2026-12-14 |
+| 166 | `fixHint` | Forgot to end duty, phone was dead, or on leave? Tell your supervisor. | ड्यूटी ख़त्म करना भूल गए, फ़ोन बंद था, या छुट्टी थी? सुपरवाइज़र को बताएं। || ✓ owner 2026-12-14 |
+| 167 | `fixDate` | Day | दिन || ✓ owner 2026-12-14 |
+| 168 | `fixTimes` | Time wrong or missing | समय गलत या छूटा || ✓ owner 2026-12-14 |
+| 169 | `fixLeave` | I was on leave | उस दिन मेरी छुट्टी थी || ✓ owner 2026-12-14 |
+| 170 | `checkIn` | Came at | आने का समय || ✓ owner 2026-12-14 |
+| 171 | `checkOut` | Left at | जाने का समय || ✓ owner 2026-12-14 |
+| 172 | `fixReason` | What happened? | क्या हुआ? || ✓ owner 2026-12-14 |
+| 173 | `fixSent` | Sent to your supervisor. | सुपरवाइज़र को भेज दिया। || ✓ owner 2026-12-14 |
+| 174 | `myRequests` | My requests | मेरे अनुरोध || ✓ owner 2026-12-14 |
+| 175 | `reqPending` | Waiting | इंतज़ार में || ✓ owner 2026-12-14 |
+| 176 | `reqApproved` | Approved | मंज़ूर || ✓ owner 2026-12-14 |
+| 177 | `reqRejected` | Not approved | मंज़ूर नहीं || ✓ owner 2026-12-14 |
+| 178 | `errAlreadyPending` | A request for this day is already waiting. | इस दिन का अनुरोध पहले से इंतज़ार में है। || ✓ owner 2026-12-14 |
+| 179 | `errDateRange` | Choose a day from the last month. | पिछले एक महीने का कोई दिन चुनें। || ✓ owner 2026-12-14 |
+| 180 | `torchLight` | Torch | टॉर्च || ✓ owner 2026-12-14 |
+| 181 | `noRoundNow` | No round right now | अभी कोई राउंड नहीं || ✓ owner 2026-12-14 |
+| 182 | `nextRoundAt` | Next round at {t} | अगला राउंड {t} बजे || ✓ owner 2026-12-14 |
+| 183 | `roundsToday` | Today's rounds | आज के राउंड || ✓ owner 2026-12-14 |
+| 184 | `roundDone` | Round complete | राउंड पूरा हुआ || ✓ owner 2026-12-14 |
+| 185 | `allDoneNext` | All checkpoints scanned. Well done! | सभी चेकपॉइंट स्कैन हो गए। शाबाश! || ✓ owner 2026-12-14 |
+| 186 | `optional` | optional | ज़रूरी नहीं || ✓ owner 2026-12-14 |
+| 187 | `oldQr` | Old label — this QR was replaced | पुराना लेबल — यह QR बदल दिया गया है || ✓ owner 2026-12-14 |
+| 188 | `unknownQr` | Not a Guard Patrol checkpoint QR | यह गार्ड पेट्रोल चेकपॉइंट का QR नहीं है || ✓ owner 2026-12-14 |
+| 189 | `savedReview` | Saved. Your supervisor will check it. | सेव हो गया। सुपरवाइज़र इसे जांचेंगे। || ✓ owner 2026-12-14 |
+| 190 | `alreadyScanned` | Already scanned in this round | इस राउंड में पहले ही स्कैन हो चुका || ✓ owner 2026-12-14 |
+| 191 | `notInRound` | Recorded. No round is open right now. | दर्ज हो गया। अभी कोई राउंड खुला नहीं है। || ✓ owner 2026-12-14 |
+| 192 | `outOfOrder` | Out of order — follow the route | क्रम से बाहर — रूट के क्रम में चलें || ✓ owner 2026-12-14 |
+| 193 | `scanCancelled` | Scan closed | स्कैन बंद किया || ✓ owner 2026-12-14 |
+| 194 | `scanTimeout` | Camera closed to save battery. Tap Scan again. | बैटरी बचाने के लिए कैमरा बंद हुआ। फिर से स्कैन दबाएं। || ✓ owner 2026-12-14 |
+| 195 | `backHome` | Back to home | होम पर वापस || ✓ owner 2026-12-14 |
+| 196 | `roundOrderFixed` | Fixed order: scan the checkpoints one after another | तय क्रम: चेकपॉइंट एक के बाद एक स्कैन करें || ✓ owner 2026-12-14 |
+| 197 | `roundOrderAny` | Any order: scan every checkpoint | किसी भी क्रम में: हर चेकपॉइंट स्कैन करें || ✓ owner 2026-12-14 |
+| 198 | `describeOptional` | Add a few words (optional) | कुछ शब्द लिखें (ज़रूरी नहीं) || ✓ owner 2026-12-14 |
+| 199 | `tapToRecord` | Tap to record (up to 1 min) | रिकॉर्ड करने के लिए दबाएं (1 मिनट तक) || ✓ owner 2026-12-14 |
+| 200 | `recordingTap` | Recording… tap to stop | रिकॉर्ड हो रहा है… रोकने के लिए दबाएं || ✓ owner 2026-12-14 |
+| 201 | `removeItem` | Remove | हटाएं || ✓ owner 2026-12-14 |
+| 202 | `chooseCategory` | Choose what happened | चुनें क्या हुआ || ✓ owner 2026-12-14 |
+| 203 | `noGpsSend` | No GPS — it will be sent without location | GPS नहीं — बिना लोकेशन के भेजा जाएगा || ✓ owner 2026-12-14 |
+| 204 | `errMic` | Allow microphone for this app in phone settings. | फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें। || ✓ owner 2026-12-14 |
+| 205 | `myReports` | My reports | मेरी रिपोर्ट || ✓ owner 2026-12-14 |
+| 206 | `uploadingMedia` | Sending photos… | फ़ोटो भेजी जा रही हैं… || ✓ owner 2026-12-14 |
 | 207 | `staffLogin` | Supervisor / admin login | सुपरवाइज़र / एडमिन लॉग इन | |
 | 208 | `guardLogin` | Guard login | गार्ड लॉग इन | |
 | 209 | `emailOrMobile` | Email or mobile | ईमेल या मोबाइल | |
