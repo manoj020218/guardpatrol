@@ -39,10 +39,11 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] owner: Hindi check of the History “Report a wrong day” strings (HINDI_STRINGS rows 165–179)
 
 ## M3 Core patrol
-- [ ] sites + map + emergency numbers (tenant defaults, per-site edit); checkpoints + tokens + replace/revoke + label PDF
-- [ ] routes; schedule engine (Agenda) incl. overnight + random rounds
-- [ ] guard home / round / live QR scan / 4 result screens
-- [ ] missed / late / partial job + alerts
+- [x] sites + map + emergency numbers (done in M2); checkpoints + opaque tokens + replace/revoke + label PDF (A4 × 8, jsPDF in the browser like QRunlock) (2026-12-14)
+- [x] routes; schedule engine (in-process job every minute instead of Agenda) incl. overnight + random rounds
+- [x] guard home / round / live QR scan (native CameraX + ML Kit, camera only) / 4 result screens + saved-for-review + offline
+- [x] missed / late / partial job + alerts; web Patrols monitor
+- [ ] owner: test scan on the phone with printed labels (C2 at 30 cm); Hindi check rows 180–197
 
 ## M4 Reliability and fraud
 - [ ] idempotent sync; offline round end to end

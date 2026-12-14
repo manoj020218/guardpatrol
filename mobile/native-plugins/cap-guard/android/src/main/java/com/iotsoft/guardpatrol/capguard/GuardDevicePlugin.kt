@@ -2,8 +2,11 @@ package com.iotsoft.guardpatrol.capguard
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
 import android.location.Location
 import android.location.LocationManager
+import androidx.activity.result.ActivityResult
 import android.os.Build
 import android.provider.Settings
 import com.getcapacitor.JSObject
@@ -11,6 +14,7 @@ import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
@@ -22,7 +26,10 @@ import java.time.Instant
 
 @CapacitorPlugin(
     name = "GuardDevice",
-    permissions = [Permission(alias = "location", strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])],
+    permissions = [
+        Permission(alias = "location", strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]),
+        Permission(alias = "camera", strings = [Manifest.permission.CAMERA]),
+    ],
 )
 class GuardDevicePlugin : Plugin() {
 
@@ -98,5 +105,42 @@ class GuardDevicePlugin : Plugin() {
                 })
             }
             .addOnFailureListener { e -> call.reject(e.message ?: "Location failed", "TIMEOUT") }
+    }
+
+    /** Live QR scan (camera only). Resolves { value } or rejects CANCELLED | TIMEOUT | PERMISSION_DENIED | CAMERA_ERROR. */
+    @PluginMethod
+    fun scanQr(call: PluginCall) {
+        if (getPermissionState("camera") != PermissionState.GRANTED) {
+            requestPermissionForAlias("camera", call, "cameraPermissionCallback")
+            return
+        }
+        launchScan(call)
+    }
+
+    @PermissionCallback
+    private fun cameraPermissionCallback(call: PluginCall) {
+        if (getPermissionState("camera") != PermissionState.GRANTED) { call.reject("Camera permission required", "PERMISSION_DENIED"); return }
+        launchScan(call)
+    }
+
+    private fun launchScan(call: PluginCall) {
+        val intent = Intent(context, QrScanActivity::class.java)
+        call.getString("hint")?.let { intent.putExtra(QrScanActivity.EXTRA_HINT, it) }
+        call.getString("sub")?.let { intent.putExtra(QrScanActivity.EXTRA_SUB, it) }
+        call.getString("cancelLabel")?.let { intent.putExtra(QrScanActivity.EXTRA_CANCEL, it) }
+        call.getString("torchLabel")?.let { intent.putExtra(QrScanActivity.EXTRA_TORCH, it) }
+        (call.getInt("timeoutMs")?.toLong() ?: call.getLong("timeoutMs"))?.let { intent.putExtra(QrScanActivity.EXTRA_TIMEOUT_MS, it) }
+        startActivityForResult(call, intent, "scanResult")
+    }
+
+    @ActivityCallback
+    private fun scanResult(call: PluginCall, result: ActivityResult) {
+        val value = result.data?.getStringExtra(QrScanActivity.EXTRA_VALUE)
+        if (result.resultCode == Activity.RESULT_OK && value != null) {
+            call.resolve(JSObject().apply { put("value", value) })
+        } else {
+            val reason = result.data?.getStringExtra(QrScanActivity.EXTRA_REASON) ?: "CANCELLED"
+            call.reject(reason, reason)
+        }
     }
 }

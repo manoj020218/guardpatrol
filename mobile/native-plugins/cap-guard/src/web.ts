@@ -1,5 +1,5 @@
 import { WebPlugin } from '@capacitor/core'
-import type { DeviceInfo, FixOptions, GpsFix, GpsStatus, GuardDevicePlugin } from './definitions'
+import type { DeviceInfo, FixOptions, GpsFix, GpsStatus, GuardDevicePlugin, ScanOptions } from './definitions'
 
 /** Browser fallback for development: random id kept in localStorage, browser geolocation (never mock). */
 export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
@@ -20,5 +20,12 @@ export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
         { enableHighAccuracy: true, timeout: options?.timeoutMs ?? 20000, maximumAge: 0 },
       )
     })
+  }
+  /** Browser development only: a test page sets window.jgpDevScan = async () => '<qr text>'. */
+  async scanQr(_options?: ScanOptions): Promise<{ value: string }> {
+    const hook = (globalThis as { jgpDevScan?: () => Promise<string | null> }).jgpDevScan
+    const value = hook ? await hook() : null
+    if (!value) throw Object.assign(new Error('Camera scanner only in the Android app'), { code: hook ? 'CANCELLED' : 'UNAVAILABLE' })
+    return { value }
   }
 }

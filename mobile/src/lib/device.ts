@@ -6,6 +6,8 @@ import { FACE_DIM, normalise } from '@jgp/shared'
 export const isNative = Capacitor.isNativePlatform()
 export const getDevice = () => GuardDevice.getDevice()
 export const getGpsStatus = () => GuardDevice.getStatus().catch(() => null)
+/** Live camera QR scan (native screen; camera only, no gallery). */
+export const scanQr = (o: { hint?: string; sub?: string; cancelLabel?: string; torchLabel?: string; timeoutMs?: number }) => GuardDevice.scanQr(o)
 export const getFix = async (): Promise<GpsFix> => {
   // Browser development only: a test location set in localStorage (jgp.devFix = {"lat":..,"lng":..,"acc":..}).
   const dev = !isNative && import.meta.env.DEV ? localStorage.getItem('jgp.devFix') : null

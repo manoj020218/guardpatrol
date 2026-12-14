@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { CloudUpload, Clock, History, Hourglass, LogOut, MapPinOff, RefreshCw, ScanFace } from 'lucide-react'
+import { CloudUpload, Clock, History, Hourglass, LogOut, MapPin, MapPinOff, RefreshCw, ScanFace } from 'lucide-react'
 import { Button, G, cx } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { Conn, EmergencyCard, GuardHeader, Page, hhmm } from './parts'
+import { RoundCard } from './PatrolScreens'
 
 function Notice({ icon: Icon, title, text, action }: { icon: typeof ScanFace; title: string; text: string; action: React.ReactNode }) {
   return (
@@ -64,13 +65,15 @@ export function HomeScreen() {
             <div className={cx('text-base font-extrabold', G.text)}>{t('onDuty')} {t('since')} {boot.duty.in ? hhmm(boot.duty.in.at) : ''}</div>
           </div>
         </div>
+        <RoundCard />
         {confirmEnd ? (
           <div className={cx('space-y-3 p-4', G.card)}>
             <p className={cx('text-sm font-semibold', G.text)}>{t('endDutyConfirm')}</p>
             <div className="grid grid-cols-2 gap-2"><Button full kind="ghost" onClick={() => setConfirmEnd(false)}>{t('cancel')}</Button><Button full icon={ScanFace} kind="primary" onClick={() => { setConfirmEnd(false); void endDuty() }}>{t('yesEnd')}</Button></div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
+            <Tile icon={MapPin} label={t('round')} onClick={() => setView('round')} />
             <Tile icon={History} label={t('history')} onClick={() => setView('history')} />
             <Tile icon={LogOut} label={t('endDuty')} onClick={() => setConfirmEnd(true)} />
           </div>

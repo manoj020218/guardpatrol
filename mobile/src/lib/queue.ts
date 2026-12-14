@@ -6,7 +6,11 @@ import { K, load, save } from './store'
  * that already reached the server comes back as "duplicate" instead of a second record.
  * Replays in order; stops at the first network failure; drops items the server refuses for good.
  */
-export type QueuedPunch = { kind: 'checkin' | 'checkout'; queuedAt: string; body: { clientEventId: string; at: string; siteId?: string; gps: { lat: number; lng: number; acc: number; mock?: boolean }; faceScore: number } }
+type Gps = { lat: number; lng: number; acc: number; mock?: boolean }
+export type QueuedPunch =
+  | { kind: 'checkin' | 'checkout'; queuedAt: string; body: { clientEventId: string; at: string; siteId?: string; gps: Gps; faceScore: number } }
+  /** Checkpoint scan made offline: saveForReview so a GPS problem found later is kept for the supervisor, not lost. */
+  | { kind: 'scan'; queuedAt: string; body: { clientId: string; token: string; at: string; gps: Gps; saveForReview: true } }
 
 export const getQueue = async () => (await load<QueuedPunch[]>(K.queue)) ?? []
 export async function enqueue(item: QueuedPunch) { await save(K.queue, [...(await getQueue()), item]) }
@@ -20,7 +24,7 @@ export function flushQueue(): Promise<{ sent: number; dropped: number }> {
     while (items.length) {
       const it = items[0]!
       try {
-        await post(`/mobile/duty/${it.kind}`, it.body)
+        await post(it.kind === 'scan' ? '/mobile/scans' : `/mobile/duty/${it.kind}`, it.body)
         sent++
       } catch (e) {
         if (e instanceof NetworkError || (e instanceof ApiError && (e.status >= 500 || e.status === 401))) break

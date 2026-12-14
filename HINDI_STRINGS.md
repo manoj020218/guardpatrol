@@ -191,6 +191,24 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 177 | `reqRejected` | Not approved | मंज़ूर नहीं | |
 | 178 | `errAlreadyPending` | A request for this day is already waiting. | इस दिन का अनुरोध पहले से इंतज़ार में है। | |
 | 179 | `errDateRange` | Choose a day from the last month. | पिछले एक महीने का कोई दिन चुनें। | |
+| 180 | `torchLight` | Torch | टॉर्च | |
+| 181 | `noRoundNow` | No round right now | अभी कोई राउंड नहीं | |
+| 182 | `nextRoundAt` | Next round at {t} | अगला राउंड {t} बजे | |
+| 183 | `roundsToday` | Today's rounds | आज के राउंड | |
+| 184 | `roundDone` | Round complete | राउंड पूरा हुआ | |
+| 185 | `allDoneNext` | All checkpoints scanned. Well done! | सभी चेकपॉइंट स्कैन हो गए। शाबाश! | |
+| 186 | `optional` | optional | ज़रूरी नहीं | |
+| 187 | `oldQr` | Old label — this QR was replaced | पुराना लेबल — यह QR बदल दिया गया है | |
+| 188 | `unknownQr` | Not a Guard Patrol checkpoint QR | यह गार्ड पेट्रोल चेकपॉइंट का QR नहीं है | |
+| 189 | `savedReview` | Saved. Your supervisor will check it. | सेव हो गया। सुपरवाइज़र इसे जांचेंगे। | |
+| 190 | `alreadyScanned` | Already scanned in this round | इस राउंड में पहले ही स्कैन हो चुका | |
+| 191 | `notInRound` | Recorded. No round is open right now. | दर्ज हो गया। अभी कोई राउंड खुला नहीं है। | |
+| 192 | `outOfOrder` | Out of order — follow the route | क्रम से बाहर — रूट के क्रम में चलें | |
+| 193 | `scanCancelled` | Scan closed | स्कैन बंद किया | |
+| 194 | `scanTimeout` | Camera closed to save battery. Tap Scan again. | बैटरी बचाने के लिए कैमरा बंद हुआ। फिर से स्कैन दबाएं। | |
+| 195 | `backHome` | Back to home | होम पर वापस | |
+| 196 | `roundOrderFixed` | Fixed order: scan the checkpoints one after another | तय क्रम: चेकपॉइंट एक के बाद एक स्कैन करें | |
+| 197 | `roundOrderAny` | Any order: scan every checkpoint | किसी भी क्रम में: हर चेकपॉइंट स्कैन करें | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

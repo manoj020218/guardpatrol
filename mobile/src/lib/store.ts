@@ -16,4 +16,5 @@ export const K = {
   queue: 'jgp.queue',
   lang: 'jgp.lang',
   lastLogin: 'jgp.lastLogin',
+  patrol: 'jgp.patrol',
 } as const

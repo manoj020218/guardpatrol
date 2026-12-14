@@ -8,7 +8,7 @@ import { enqueue, flushQueue, getQueue } from './queue'
 import { K, drop, load, save } from './store'
 import type { Boot, Duty } from './types'
 
-export type View = 'home' | 'history' | 'menu'
+export type View = 'home' | 'history' | 'menu' | 'round'
 export type Busy = null | 'gps' | 'face' | 'send'
 export type Result =
   | { ok: true; kind: 'in' | 'out'; at: string; faceScore: number; distanceM: number; acc: number; offline: boolean; workedMin: number | null }

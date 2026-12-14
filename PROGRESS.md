@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** M2 Guards and attendance (M1 done except VPS deploy, which waits for owner go-ahead)
+**Current milestone:** M3 Core patrol — built, on-phone test pending (M1 done except VPS deploy, which waits for owner go-ahead; M2 done)
 **Repo:** https://github.com/manoj020218/guardpatrol (branch `main`)
 **Last completed (2026-12-12):**
 - pnpm workspace: `packages/shared` (status, i18n en/hi, roles, subscription rules), `packages/ui` (approved kit components), kit builds from them
@@ -17,7 +17,9 @@
 
 - M2 finished (2026-12-13): shifts (night shifts count on the start day), guard shift, holidays, agency rules (late 10 min, early 15 min, OT after 8:30 h, half day below 4 h, all editable), monthly grid with marks + day panel, corrections (guard asks from the app History, supervisor asks or decides for own sites, admin applies at once, nobody decides their own), payroll Excel + EdgeFolio ALOG file, guards Excel import — 50 server + 24 shared tests pass
 
-**Next action:** M3 QR patrol — checkpoints + QR labels, routes + schedule, live QR scan + result screens, missed / late rounds. Incidents in M5.
+- M3 built (2026-12-14): checkpoints with opaque QR tokens (replace / revoke), A4 label PDF made in the browser (jsPDF, QRunlock approach), routes + schedule (every N min / custom times, overnight on the start date, random rounds hidden from guards), round job every minute (missed / partial / late + alerts), scan API (QR → GPS accuracy → radius → order / speed), web Checkpoints / Routes / Patrols, guard app round card + round list + native camera-only QR scanner (CameraX + ML Kit, torch, 60 s auto-close) + result screens 8a–8d — 31 shared + 55 server tests pass
+
+**Next action:** owner tries M3 on the phone (print labels, route, scan); then M4 (offline round end to end, review queue, random face check) or M5 incidents — owner to choose.
 **Waiting on owner:** merge of the billing branch; go-ahead before any VPS deploy.
 
 ## How to run locally
