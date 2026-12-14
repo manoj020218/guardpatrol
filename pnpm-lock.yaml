@@ -56,6 +56,9 @@ importers:
 
   mobile:
     dependencies:
+      '@capacitor-community/speech-recognition':
+        specifier: 7.0.1
+        version: 7.0.1(@capacitor/core@7.6.11)
       '@capacitor/android':
         specifier: ^7.0.0
         version: 7.6.11(@capacitor/core@7.6.11)
@@ -472,6 +475,11 @@ packages:
   '@babel/types@7.29.18':
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
+
+  '@capacitor-community/speech-recognition@7.0.1':
+    resolution: {integrity: sha512-ykpBZziR575X0eURO5vXaD9gVrXXC/7Ra2qql/2KP6/jxWOqAFuw4eKjSPjwdAgGE6a/Z+v8FJm4SVh57MVwDA==}
+    peerDependencies:
+      '@capacitor/core': '>=7.0.0'
 
   '@capacitor/android@7.6.11':
     resolution: {integrity: sha512-ukNpc4yWUAn6p69kL6PbhtdyCc0bhA5+0RJ2P1wb+6HsBl0/p/YH3qI7bfjNLorSxPUm5eyqO80w/c4ylvkH6w==}
@@ -3789,6 +3797,10 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
+
+  '@capacitor-community/speech-recognition@7.0.1(@capacitor/core@7.6.11)':
+    dependencies:
+      '@capacitor/core': 7.6.11
 
   '@capacitor/android@7.6.11(@capacitor/core@7.6.11)':
     dependencies:

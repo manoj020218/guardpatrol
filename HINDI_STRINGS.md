@@ -241,6 +241,11 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 227 | `faceCheckOk` | Face check done ✓ | चेहरा जांच पूरी ✓| ✓ owner 2026-12-14 |
 | 228 | `byJenix` | by Jenix | by Jenix | brand kept in English |
 | 229 | `tagline` | Patrol proof clients trust: face check-in, QR rounds, GPS, SOS. | पेट्रोल का ऐसा सबूत जिस पर क्लाइंट भरोसा करें: फेस चेक-इन, QR राउंड, GPS, SOS। | |
+| 230 | `speakToWrite` | Speak — we will write it | बोलिए — हम लिख देंगे | |
+| 231 | `listeningNow` | Listening… speak now | सुन रहे हैं… अब बोलिए | |
+| 232 | `errSpeechUnsupported` | Voice typing is not available on this phone (needs the Google app). Please type or record a voice note. | इस फ़ोन पर बोलकर लिखना उपलब्ध नहीं है (Google ऐप ज़रूरी है)। टाइप करें या वॉइस नोट रिकॉर्ड करें। | |
+| 233 | `errSpeechNet` | Voice typing needs internet. Record a voice note instead. | बोलकर लिखने के लिए इंटरनेट चाहिए। इसकी जगह वॉइस नोट रिकॉर्ड करें। | |
+| 234 | `errSpeechAgain` | Couldn't catch that — tap the mic and speak again. | आवाज़ समझ नहीं आई — माइक दबाकर फिर से बोलें। | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

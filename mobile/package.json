@@ -1,7 +1,7 @@
 {
   "name": "@jgp/mobile",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Jenix Guard Patrol — guard Android app (Capacitor 7 + React).",
   "scripts": {
@@ -12,6 +12,7 @@
     "sync": "cap sync android"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "7.0.1",
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
     "@capacitor/core": "^7.0.0",

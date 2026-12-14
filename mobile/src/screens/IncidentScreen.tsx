@@ -6,6 +6,7 @@ import { useApp } from '../lib/app'
 import { getFix } from '../lib/device'
 import { submitIncident, type MediaItem } from '../lib/incidents'
 import { compressPhoto, startRecording, type Recording } from '../lib/media'
+import { listen, speechErrorKey, speechLang, speechSupported, stopListening } from '../lib/speech'
 import { Page, Top } from './parts'
 
 const ICON: Record<IncidentCategory, typeof Flame> = { entry: Users, fire: Flame, theft: ShieldAlert, water: Droplets, electric: Zap, suspicious: AlertTriangle, damage: Wrench, medical: Stethoscope, door: DoorOpen, other: ChevronRight }
@@ -23,7 +24,7 @@ type Fix = { lat: number; lng: number; acc: number; mock: boolean }
 
 /** Kit 10: one-tap category, photos, voice note, severity, GPS → kit 11 sent / saved on phone. */
 export function IncidentScreen() {
-  const { t, setView, boot, uploadNow } = useApp()
+  const { t, lang, setView, boot, uploadNow } = useApp()
   const [cat, setCat] = useState<IncidentCategory | null>(null)
   const [sev, setSev] = useState<Severity>('medium')
   const [note, setNote] = useState('')
@@ -34,6 +35,7 @@ export function IncidentScreen() {
   const [fix, setFix] = useState<Fix | null | 'none'>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [hearing, setHearing] = useState<string | null>(null) // null = not listening; '' or partial text while listening
   const [done, setDone] = useState<{ sent: true; ref: string } | { sent: false } | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const site = boot?.sites.find((s) => s.id === boot.duty?.siteId) ?? boot?.sites[0]
@@ -43,7 +45,7 @@ export function IncidentScreen() {
   useEffect(() => { if (!recording) return; const id = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(id) }, [recording])
   // Free photo / audio memory when leaving.
   const urls = useRef<string[]>([])
-  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), [])
+  useEffect(() => () => { urls.current.forEach((u) => URL.revokeObjectURL(u)); stopListening() }, [])
   const keepUrl = (b: Blob) => { const u = URL.createObjectURL(b); urls.current.push(u); return u }
 
   const addPhoto = async (f: File | undefined) => {
@@ -63,7 +65,22 @@ export function IncidentScreen() {
       setVoice(null); setRecording({ stop, since: Date.now() })
     } catch { setMsg(t('errMic')) }
   }
+  // Voice typing (SiteMitra pattern): speak in Hindi/English, the words are added to the note.
+  const speak = async () => {
+    setMsg(null)
+    if (hearing !== null) { stopListening(); return }
+    if (recording) { const r = await recording.stop(); setRecording(null); setVoice({ ...r, url: keepUrl(r.blob) }) } // one mic user at a time
+    setHearing('')
+    try {
+      const text = await listen({ lang: speechLang(lang), onPartial: (p) => setHearing(p) })
+      if (text) setNote((n) => (n.trim() ? `${n.trim()} ${text}` : text).slice(0, INCIDENT_LIMITS.noteChars))
+      else setMsg(t('errSpeechAgain'))
+    } catch (e) {
+      setMsg(t(speechErrorKey(e)))
+    } finally { setHearing(null) }
+  }
   const send = async () => {
+    stopListening()
     if (!cat) return
     setBusy(true); setMsg(null)
     try {
@@ -132,7 +149,13 @@ export function IncidentScreen() {
           </div>
           {voice && !recording ? <button aria-label={t('removeItem')} className="p-2 text-slate-400" onClick={() => setVoice(null)} type="button"><Trash2 size={16} /></button> : null}
         </div>
-        <textarea className={cx('h-16 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-navy dark:border-white/10 dark:bg-navy-700 dark:text-white')} maxLength={INCIDENT_LIMITS.noteChars} onChange={(e) => setNote(e.target.value)} placeholder={t('describeOptional')} value={note} />
+        <div className="relative">
+          <textarea className={cx('h-20 w-full rounded-xl border border-line bg-white py-2 pl-3 pr-16 text-sm text-navy dark:border-white/10 dark:bg-navy-700 dark:text-white')} maxLength={INCIDENT_LIMITS.noteChars} onChange={(e) => setNote(e.target.value)} placeholder={hearing !== null ? (hearing || t('listeningNow')) : speechSupported() ? t('speakToWrite') : t('describeOptional')} value={hearing ? `${note}${note ? ' ' : ''}${hearing}` : note} readOnly={hearing !== null} />
+          {speechSupported() ? (
+            <button aria-label={t('speakToWrite')} className={cx('absolute right-2 top-2 grid h-14 w-14 place-items-center rounded-full text-navy shadow', hearing !== null ? 'animate-pulse bg-bad text-white' : 'bg-amber')} onClick={() => void speak()} type="button">{hearing !== null ? <Square size={18} /> : <Mic size={24} />}</button>
+          ) : null}
+        </div>
+        {hearing !== null ? <div className="text-xs font-bold text-bad">{t('listeningNow')}</div> : null}
         <div className={cx('text-xs font-bold', G.muted)}>{t('severity')}</div>
         <div className="grid grid-cols-4 gap-1.5">
           {SEV.map(([s, k, bg]) => <button className={cx('rounded-lg py-2.5 text-center text-xs font-bold', sev === s ? cx(bg, 'text-white') : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-200')} key={s} onClick={() => setSev(s)} type="button">{t(k)}</button>)}
