@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { AlertTriangle, ClipboardList, FileText, ShieldAlert, Siren, Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
 import { AppShell, EmptyState, type NavItem } from '@jgp/ui'
 import { can, type Role } from '@jgp/shared'
-import { useAuth } from '../lib/auth'
+import { logoSrc, useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { SubscriptionBanner } from './SubscriptionBanner'
 import { OverviewPage } from './OverviewPage'
@@ -54,7 +54,7 @@ function navFor(role: Role): NavItem[] {
 }
 
 export function Shell() {
-  const { me, agencyName, logout } = useAuth()
+  const { me, agencyName, brand, logout } = useAuth()
   const nav = useNavigate()
   const loc = useLocation()
   const isAdmin = me ? can(me.role, 'billing.view') : false
@@ -77,7 +77,7 @@ export function Shell() {
     <AppShell
       active={active}
       banner={<SubscriptionBanner info={sub.data} />}
-      brand={{ name: agencyName || 'Jenix Guard Patrol', sub: 'Security operations' }}
+      brand={{ name: agencyName || 'Jenix Guard Patrol', sub: 'Security operations', logo: logoSrc(brand?.logo) }}
       fullScreen
       nav={navFor(me.role)}
       onLogout={() => void logout()}

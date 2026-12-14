@@ -61,9 +61,11 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [ ] later: FCM push as a second wake-up path (needs the owner's Firebase project)
 
 ## M6 Commercial
-- [ ] live dashboard + sockets; supervisor web; client portal
-- [ ] 15 reports (PDF/Excel/CSV) + scheduled email
-- [ ] branding; super admin plans editor
+- [x] live dashboard (A1, refresh every 15 s — no sockets needed behind nginx); supervisor web (own sites); client portal (C1)
+- [x] 15 reports (screen / PDF / Excel / CSV) + scheduled email (weekly / monthly, PDF attached)
+- [x] branding (logo, name, contact line, report colour → header + reports)
+- [ ] SMTP account for scheduled emails (owner: give SMTP_URL)
+- [ ] super admin plans editor → billing platform repo (SA2), not this repo
 
 ## M7 Production
 - [ ] mandatory test list; battery; permissions; restart/reboot

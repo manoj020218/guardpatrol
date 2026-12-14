@@ -26,6 +26,11 @@
 | 2026-12-14 | M4: D1 offline scans upload once at their real time and revive a round closed as missed; D2 repeated upload = duplicate answer, no second record; D3 mock location refused + queued; D4 phone clock +10 min → TIME_CHANGED, server time stored (monotonic clock / clock difference, 4 shared tests); D5 new phone → NEW_DEVICE request, supervisor cannot approve, admin approves → new phone logs in, old phone refused; D6 face check rate within ±20 % over 1000 seeded rounds, one per round, fail → FACE_FAILED, unanswered → FACE_CHECK_MISSED; D7 decision needs note, decided once, audited, accept counts a saved scan — 6 server + 5 shared tests; 74 server, 37 shared | pass |
 | 2026-12-14 | M4 web: Suspicious activity page (kit A8) checked in Chrome — 3 kinds listed, Not valid with note → Decided tab shows who / when / note | pass |
 | 2026-12-14 | M4 on phone: airplane-mode round (D1 real), mock-location app (D3 real), change phone time (D4 real), second phone (D5), random face check screen | open |
+| 2026-12-14 | M6 reports: every report's numbers match a seeded month (F2), PDF / Excel / CSV files valid, range > 92 days refused, client gets only client reports of own sites (F1) — 3 tests; PDF layout checked as image | pass |
+| 2026-12-14 | M6 scheduled email (F3): weekly / monthly period, sent once at the hour with PDF attached, send now, no SMTP → reason shown — 2 tests (stub mail sender) | pass |
+| 2026-12-14 | M6 branding (F4): logo / colour checked, reach header for any role and the report (logo drawn in PDF) — 1 test | pass |
+| 2026-12-14 | M6 live dashboard: KPIs, patrols, site compliance; client sees own site, no flags / phones / face (F1) — 1 test; 81 server | pass |
+| 2026-12-14 | M6 in a browser (dashboard, reports, schedules, branding) and a real email via SMTP | open |
 | 2026-12-13 | server: roster, own-site check, branding (40 tests total) | pass |
 | 2026-12-13 | web in Chrome vs local API + simulated phone: create site on map, assign site, approve face with thumbnails, check-in 810 m away refused / at site accepted, attendance view, manual check-out, settings save | pass |
 | 2026-12-13 | mobile in browser (dev mode) vs local API: second phone refused, check-in refused 810 m away / accepted at site, end duty with API down → saved offline → uploaded when API back, history | pass |

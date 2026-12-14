@@ -25,7 +25,8 @@ const tenantSchema = new Schema(
     },
     limits: { type: limitsSchema, required: true },
     features: { type: [String], default: [] },
-    branding: { logoUrl: String, color: String, reportHeader: String, contactLine: String },
+    /** logo = PNG / JPEG base64 (≤ 150 kB), shown in the web header and on reports (F4). */
+    branding: { logoUrl: String, logo: String, color: String, reportHeader: String, contactLine: String },
     defaultEmergency: { type: [emergencySchema], default: [] },
     settings: {
       faceThreshold: { type: Number, default: DEFAULT_FACE_THRESHOLD, min: 40, max: 95 },

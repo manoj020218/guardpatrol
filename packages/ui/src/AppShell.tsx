@@ -12,7 +12,7 @@ export type NavItem = { key: string; label: string; icon: LucideIcon; badge?: nu
 export function AppShell({
   role, brand, nav, active, onNav, user, children, banner, alerts = 0, fullScreen, tools = true, onLogout,
 }: {
-  role: string; brand: { name: string; sub: string }; nav: NavItem[]; active: string; onNav: (k: string) => void
+  role: string; brand: { name: string; sub: string; logo?: string | null }; nav: NavItem[]; active: string; onNav: (k: string) => void
   user: string; children: ReactNode; banner?: ReactNode; alerts?: number
   /** Real app: fill the window. Kit: framed card. */ fullScreen?: boolean
   /** Search, site picker and alerts bell (hidden until those features exist). */ tools?: boolean
@@ -23,7 +23,7 @@ export function AppShell({
     <div className={cx('flex overflow-hidden bg-page', fullScreen ? 'h-screen' : 'min-h-[760px] rounded-3xl border border-line shadow-card')}>
       <aside className="flex w-60 shrink-0 flex-col bg-navy text-white">
         <div className="flex items-center gap-2.5 px-5 py-5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber"><ShieldCheck className="text-navy" size={20} /></span>
+          {brand.logo ? <img alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-0.5" src={brand.logo} /> : <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber"><ShieldCheck className="text-navy" size={20} /></span>}
           <div className="leading-tight">
             <div className="text-sm font-extrabold">{brand.name}</div>
             <div className="text-[11px] text-white/60">{brand.sub}</div>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, ImagePlus, Palette } from 'lucide-react'
 import { Button, Card, Field, PageHead, Toggle } from '@jgp/ui'
-import { patch } from '../lib/api'
+import { fileBase64, patch } from '../lib/api'
+import { logoSrc, useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
 import { EmergencyEditor, cleanEmergency } from './EmergencyEditor'
@@ -9,9 +10,14 @@ import type { Emergency, TenantInfo } from './types'
 
 const RATES = [{ v: 0, l: 'Off' }, { v: 0.1, l: '1 in 10 rounds' }, { v: 0.25, l: '1 in 4 rounds' }, { v: 0.5, l: '1 in 2 rounds' }, { v: 1, l: 'Every round' }]
 
-/** Kit A11. Built now: agency name + contact line, security policy, default emergency numbers. Logo / colours come with reports (M6). */
+const COLORS = ['#16233F', '#0F766E', '#7F1D1D']
+
+/** Kit A11: branding (logo, name, contact line, report colour), security policy, default emergency numbers. */
 export function SettingsPage() {
   const t = useApi<{ tenant: TenantInfo }>('/tenant')
+  const { reloadBrand } = useAuth()
+  const [logo, setLogo] = useState<string | null | undefined>(undefined) // undefined = unchanged
+  const [color, setColor] = useState('#16233F')
   const [f, setF] = useState<{ name: string; contactLine: string; faceThreshold: number; randomFaceRate: number; keepFacePhotos: boolean; backupChannel: 'whatsapp' | 'none'; sosToClient: boolean; sosAdminAfterSec: number; sosClientAfterSec: number; wakeAfterMin: number; phoneOffAfterMin: number } | null>(null)
   const [emergency, setEmergency] = useState<Emergency[]>([])
   const [busy, setBusy] = useState(false)
@@ -22,6 +28,7 @@ export function SettingsPage() {
     if (!x) return
     setF({ name: x.name, contactLine: x.branding.contactLine ?? '', faceThreshold: x.settings.faceThreshold, randomFaceRate: x.settings.randomFaceRate, keepFacePhotos: Boolean(x.settings.keepFacePhotos), backupChannel: x.settings.backupChannel, sosToClient: Boolean(x.settings.sosToClient), sosAdminAfterSec: x.settings.sosAdminAfterSec ?? 120, sosClientAfterSec: x.settings.sosClientAfterSec ?? 300, wakeAfterMin: x.settings.wakeAfterMin ?? 10, phoneOffAfterMin: x.settings.phoneOffAfterMin ?? 10 })
     setEmergency(x.defaultEmergency)
+    setColor(x.branding.color ?? '#16233F')
   }, [t.data])
   if (!f) return <div className="p-6 text-sm text-slate-500">{t.error ? <FormError error={t.error} /> : 'Loading…'}</div>
 
@@ -30,12 +37,13 @@ export function SettingsPage() {
     try {
       await patch('/tenant', {
         name: f.name,
-        branding: { contactLine: f.contactLine },
+        branding: { contactLine: f.contactLine, color, ...(logo !== undefined ? { logo } : {}) },
         defaultEmergency: cleanEmergency(emergency),
         settings: { faceThreshold: Number(f.faceThreshold), randomFaceRate: f.randomFaceRate, keepFacePhotos: f.keepFacePhotos, backupChannel: f.backupChannel, sosToClient: f.sosToClient, sosAdminAfterSec: f.sosAdminAfterSec, sosClientAfterSec: f.sosClientAfterSec, wakeAfterMin: f.wakeAfterMin, phoneOffAfterMin: f.phoneOffAfterMin },
       })
       setSaved(true)
-      await t.reload()
+      setLogo(undefined)
+      await Promise.all([t.reload(), reloadBrand()])
     } catch (e) { setError(e) } finally { setBusy(false) }
   }
 
@@ -45,12 +53,22 @@ export function SettingsPage() {
       <div className="mb-3 space-y-2"><FormError error={error} />{saved ? <div className="rounded-xl bg-ok-soft px-4 py-2 text-sm font-semibold text-ok">Saved.</div> : null}</div>
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-4">
-          <Card title="Agency">
-            <div className="space-y-2">
-              <Field label="Agency name"><input className="input" onChange={(e) => setF({ ...f, name: e.target.value })} value={f.name} /></Field>
-              <Field hint="Printed on reports" label="Contact line"><input className="input" onChange={(e) => setF({ ...f, contactLine: e.target.value })} placeholder="Jaipur · 0141-4000000 · ops@agency.in" value={f.contactLine} /></Field>
+          <Card title="Branding">
+            <div className="flex items-center gap-4">
+              <label className="grid h-16 w-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 text-xs text-slate-400" title="PNG or JPEG, under 150 kB">
+                {(logo === undefined ? logoSrc(t.data?.tenant.branding.logo) : logoSrc(logo)) ? <img alt="Logo" className="h-full w-full object-contain" src={(logo === undefined ? logoSrc(t.data?.tenant.branding.logo) : logoSrc(logo))!} /> : <span className="flex flex-col items-center gap-0.5"><ImagePlus size={16} />Logo</span>}
+                <input accept="image/png,image/jpeg" className="hidden" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 150_000) { setError(new Error('Logo must be under 150 kB')); return } setLogo(await fileBase64(file)) }} type="file" />
+              </label>
+              <div className="flex-1 space-y-2">
+                <input aria-label="Agency name" className="input" onChange={(e) => setF({ ...f, name: e.target.value })} value={f.name} />
+                <input aria-label="Contact line" className="input" onChange={(e) => setF({ ...f, contactLine: e.target.value })} placeholder="Jaipur · 0141-4000000 · ops@agency.in" value={f.contactLine} />
+              </div>
             </div>
-            <p className="mt-2 text-xs text-slate-500">Logo and report colours come with reports. White-label (your name on the app icon and login) is an Enterprise option.</p>
+            <div className="mt-3 flex items-center gap-2 text-sm"><Palette className="text-slate-400" size={16} /> Report header colour
+              {COLORS.map((c) => <button aria-label={c} className={`h-6 w-6 rounded-md ${color === c ? 'ring-2 ring-amber ring-offset-2' : ''}`} key={c} onClick={() => setColor(c)} style={{ background: c }} type="button" />)}
+              {logoSrc(t.data?.tenant.branding.logo) && logo !== null ? <button className="ml-auto text-xs font-semibold text-slate-500 underline" onClick={() => setLogo(null)} type="button">Remove logo</button> : null}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Logo, name and contact line appear in the dashboard header and on every report. White-label (your name on the app icon and login) is an Enterprise option.</p>
           </Card>
           <EmergencyEditor
             foot="Up to 4 numbers can be ticked for the SOS screen. Used by every site that has no numbers of its own."

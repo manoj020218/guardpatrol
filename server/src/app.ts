@@ -1,3 +1,4 @@
+import { dashboardRouter } from './routes/dashboard.routes'
 import { reportsRouter, schedulesRouter } from './routes/reports.routes'
 import { reviewsRouter } from './routes/review.routes'
 import { dutyWatchRouter } from './routes/dutyWatch.routes'
@@ -11,7 +12,7 @@ import { bridgeRouter } from './routes/bridge.routes'
 import { subscriptionRouter } from './routes/subscription.routes'
 import { usersRouter } from './routes/users.routes'
 import { sitesRouter } from './routes/sites.routes'
-import { tenantRouter } from './routes/tenant.routes'
+import { tenantRouter, brandRouter } from './routes/tenant.routes'
 import { mobileRouter } from './routes/mobile.routes'
 import { attendanceRouter } from './routes/attendance.routes'
 import { correctionsRouter } from './routes/corrections.routes'
@@ -51,6 +52,8 @@ export function createApp() {
   app.use('/api/duty-watch', dutyWatchRouter)
   app.use('/api/reviews', reviewsRouter)
   app.use('/api/reports', reportsRouter)
+  app.use('/api/brand', brandRouter)
+  app.use('/api/dashboard', dashboardRouter)
   app.use('/api/report-schedules', schedulesRouter)
   app.use('/api/handovers', handoversRouter)
   // Duty paths: never behind the subscription gate.
