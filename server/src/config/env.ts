@@ -16,6 +16,9 @@ const schema = z.object({
   APP_LOGIN_URL: z.string().url().default('https://guardpatrol.iotsoft.in/app'),
   CORS_ORIGINS: z.string().default(''),
   USAGE_REPORT_HOURS: z.coerce.number().min(0).default(24),
+  /** Scheduled report emails: smtp(s)://user:pass@host:port — empty = no emails (schedules show the reason). */
+  SMTP_URL: z.string().default(''),
+  MAIL_FROM: z.string().default('Jenix Guard Patrol <no-reply@iotsoft.in>'),
   LOG_LEVEL: z.string().default('info'),
 })
 

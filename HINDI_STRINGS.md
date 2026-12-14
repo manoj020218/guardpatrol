@@ -218,27 +218,27 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 204 | `errMic` | Allow microphone for this app in phone settings. | फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें। || ✓ owner 2026-12-14 |
 | 205 | `myReports` | My reports | मेरी रिपोर्ट || ✓ owner 2026-12-14 |
 | 206 | `uploadingMedia` | Sending photos… | फ़ोटो भेजी जा रही हैं… || ✓ owner 2026-12-14 |
-| 207 | `staffLogin` | Supervisor / admin login | सुपरवाइज़र / एडमिन लॉग इन | |
-| 208 | `guardLogin` | Guard login | गार्ड लॉग इन | |
-| 209 | `emailOrMobile` | Email or mobile | ईमेल या मोबाइल | |
-| 210 | `password` | Password | पासवर्ड | |
-| 211 | `errStaffOnly` | This app is for guards, supervisors and agency admins. | यह ऐप गार्ड, सुपरवाइज़र और एजेंसी एडमिन के लिए है। | |
-| 212 | `sosSending` | Sending SOS… | SOS भेजा जा रहा है… | |
-| 213 | `sosNoNet` | No internet — SOS goes out the moment it returns. Call now: | इंटरनेट नहीं — इंटरनेट आते ही SOS चला जाएगा। अभी कॉल करें: | |
-| 214 | `stepRinging` | Supervisor's phone ringing | सुपरवाइज़र के फ़ोन पर अलार्म बज रहा है | |
-| 215 | `stepAckBy` | {name} is handling it | {name} संभाल रहे हैं | |
-| 216 | `stepEscalated` | Agency admin alerted | एजेंसी एडमिन को सूचना दी गई | |
-| 217 | `whatsappTo` | WhatsApp {name} | {name} को WhatsApp | |
-| 218 | `safeNoted` | Supervisor told you are safe | सुपरवाइज़र को बताया कि आप सुरक्षित हैं | |
-| 219 | `handoverAndEnd` | Save note and end duty | नोट सेव करें और ड्यूटी ख़त्म करें | |
-| 220 | `handoverNobody` | Nobody yet | अभी कोई नहीं | |
-| 221 | `noteFrom` | Note from {name} | {name} का नोट | |
-| 222 | `readOk` | OK, read | ठीक है, पढ़ लिया | |
-| 223 | `devicePending` | New phone: request sent to your agency. Log in again after it is approved. | नया फ़ोन: आपकी एजेंसी को अनुरोध भेजा गया। मंज़ूरी के बाद फिर से लॉग इन करें। | |
-| 224 | `faceCheckStart` | Start face check | चेहरा जांच शुरू करें | |
-| 225 | `faceCheckNoMatch` | Face did not match. Your supervisor will review it. | चेहरा मेल नहीं खाया। सुपरवाइज़र इसकी जांच करेंगे। | |
-| 226 | `faceCheckSkip` | Not now | अभी नहीं | |
-| 227 | `faceCheckOk` | Face check done ✓ | चेहरा जांच पूरी ✓ | |
+| 207 | `staffLogin` | Supervisor / admin login | सुपरवाइज़र / एडमिन लॉग इन| ✓ owner 2026-12-14 |
+| 208 | `guardLogin` | Guard login | गार्ड लॉग इन| ✓ owner 2026-12-14 |
+| 209 | `emailOrMobile` | Email or mobile | ईमेल या मोबाइल| ✓ owner 2026-12-14 |
+| 210 | `password` | Password | पासवर्ड| ✓ owner 2026-12-14 |
+| 211 | `errStaffOnly` | This app is for guards, supervisors and agency admins. | यह ऐप गार्ड, सुपरवाइज़र और एजेंसी एडमिन के लिए है।| ✓ owner 2026-12-14 |
+| 212 | `sosSending` | Sending SOS… | SOS भेजा जा रहा है…| ✓ owner 2026-12-14 |
+| 213 | `sosNoNet` | No internet — SOS goes out the moment it returns. Call now: | इंटरनेट नहीं — इंटरनेट आते ही SOS चला जाएगा। अभी कॉल करें:| ✓ owner 2026-12-14 |
+| 214 | `stepRinging` | Supervisor's phone ringing | सुपरवाइज़र के फ़ोन पर अलार्म बज रहा है| ✓ owner 2026-12-14 |
+| 215 | `stepAckBy` | {name} is handling it | {name} संभाल रहे हैं| ✓ owner 2026-12-14 |
+| 216 | `stepEscalated` | Agency admin alerted | एजेंसी एडमिन को सूचना दी गई| ✓ owner 2026-12-14 |
+| 217 | `whatsappTo` | WhatsApp {name} | {name} को WhatsApp| ✓ owner 2026-12-14 |
+| 218 | `safeNoted` | Supervisor told you are safe | सुपरवाइज़र को बताया कि आप सुरक्षित हैं| ✓ owner 2026-12-14 |
+| 219 | `handoverAndEnd` | Save note and end duty | नोट सेव करें और ड्यूटी ख़त्म करें| ✓ owner 2026-12-14 |
+| 220 | `handoverNobody` | Nobody yet | अभी कोई नहीं| ✓ owner 2026-12-14 |
+| 221 | `noteFrom` | Note from {name} | {name} का नोट| ✓ owner 2026-12-14 |
+| 222 | `readOk` | OK, read | ठीक है, पढ़ लिया| ✓ owner 2026-12-14 |
+| 223 | `devicePending` | New phone: request sent to your agency. Log in again after it is approved. | नया फ़ोन: आपकी एजेंसी को अनुरोध भेजा गया। मंज़ूरी के बाद फिर से लॉग इन करें।| ✓ owner 2026-12-14 |
+| 224 | `faceCheckStart` | Start face check | चेहरा जांच शुरू करें| ✓ owner 2026-12-14 |
+| 225 | `faceCheckNoMatch` | Face did not match. Your supervisor will review it. | चेहरा मेल नहीं खाया। सुपरवाइज़र इसकी जांच करेंगे।| ✓ owner 2026-12-14 |
+| 226 | `faceCheckSkip` | Not now | अभी नहीं| ✓ owner 2026-12-14 |
+| 227 | `faceCheckOk` | Face check done ✓ | चेहरा जांच पूरी ✓| ✓ owner 2026-12-14 |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 
