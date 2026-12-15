@@ -73,7 +73,7 @@ export function SupervisorApp() {
         </div>
       </div>
       <div className="-mt-3 flex-1 space-y-3 overflow-auto px-4 pb-6">
-        <WatchCard onFix={async (kind) => { if (kind === 'start') await startWatch().catch(() => undefined); else await GuardDevice.allowBackground({ fullScreen: kind === 'fullScreen' }); setTimeout(() => void checkWatch(), 800) }} w={watch} />
+        <WatchCard onFix={async (kind) => { if (kind === 'start') await startWatch().catch(() => undefined); else if (kind === 'autostart') await GuardDevice.openAutostart(); else await GuardDevice.allowBackground({ fullScreen: kind === 'fullScreen' }); setTimeout(() => void checkWatch(), 800) }} w={watch} />
         <div className="label px-1">SOS · last 7 days</div>
         <div className={cx('overflow-hidden', G.card)}>
           {list.length === 0 ? <p className={cx('px-4 py-6 text-center text-sm', G.muted)}>No SOS. Your phone will ring when a guard presses SOS.</p> : null}
@@ -94,19 +94,24 @@ export function SupervisorApp() {
   )
 }
 
-function WatchCard({ w, onFix }: { w: SosWatchStatus | null; onFix: (k: 'start' | 'battery' | 'fullScreen') => Promise<void> }) {
+type Fix = 'start' | 'battery' | 'fullScreen' | 'autostart'
+const AUTOSTART_DONE = 'jgp.autostartDone'
+
+function WatchCard({ w, onFix }: { w: SosWatchStatus | null; onFix: (k: Fix) => Promise<void> }) {
+  const [autoDone, setAutoDone] = useState(() => localStorage.getItem(AUTOSTART_DONE) === '1')
   if (!w) return null
-  const problems: Array<[string, string, 'start' | 'battery' | 'fullScreen' | null]> = []
+  const problems: Array<[string, string, Fix | null]> = []
   if (!w.on) problems.push(['SOS alarm is off on this phone', 'Turn on', 'start'])
   if (w.on && !w.batteryFree) problems.push(['Phone may put the alarm to sleep', 'Allow', 'battery'])
   if (w.on && !w.fullScreen) problems.push(['Alarm cannot open over the lock screen', 'Allow', 'fullScreen'])
   if (w.on && !w.notifications) problems.push(['Notifications are off for this app (sound still rings)', '', null])
+  const autostart = w.on && w.needsAutostart && !autoDone
   return (
     <div className={cx('p-4', G.card)}>
       <div className="flex items-center gap-3">
-        <span className={cx('grid h-11 w-11 place-items-center rounded-2xl', problems.length ? 'bg-warn-soft' : 'bg-ok-soft')}>{problems.length ? <BatteryWarning className="text-warn" size={22} /> : <AlarmClock className="text-ok" size={22} />}</span>
+        <span className={cx('grid h-11 w-11 place-items-center rounded-2xl', problems.length || autostart ? 'bg-warn-soft' : 'bg-ok-soft')}>{problems.length || autostart ? <BatteryWarning className="text-warn" size={22} /> : <AlarmClock className="text-ok" size={22} />}</span>
         <div className="flex-1">
-          <div className={cx('text-sm font-extrabold', G.text)}>{w.on && !problems.length ? 'SOS alarm is on' : 'SOS alarm needs attention'}</div>
+          <div className={cx('text-sm font-extrabold', G.text)}>{w.on && !problems.length && !autostart ? 'SOS alarm is on' : 'SOS alarm needs attention'}</div>
           <div className={cx('text-[11px]', G.muted)}>{w.on ? `Rings even when the app is closed or the phone is on silent${w.lastOkAt ? ` · server checked ${hhmm(new Date(w.lastOkAt).toISOString())}` : ''}` : 'Turn it on to hear SOS from your guards.'}</div>
         </div>
       </div>
@@ -116,6 +121,15 @@ function WatchCard({ w, onFix }: { w: SosWatchStatus | null; onFix: (k: 'start' 
           {kind ? <Button kind="ghost" onClick={() => void onFix(kind)} size="sm">{btn}</Button> : null}
         </div>
       ))}
+      {autostart ? (
+        <div className="mt-2 rounded-xl bg-warn-soft px-3 py-2">
+          <div className="text-xs font-semibold text-warn">{w.maker ? `${w.maker} phone: ` : ''}turn on <b>Autostart</b> for Guard Patrol, or the alarm stops when you close the app. Also set Battery saver to <b>No restrictions</b>.</div>
+          <div className="mt-1.5 flex gap-2">
+            <Button kind="ghost" onClick={() => void onFix('autostart')} size="sm">Open Autostart</Button>
+            <Button kind="ghost" onClick={() => { localStorage.setItem(AUTOSTART_DONE, '1'); setAutoDone(true) }} size="sm">Done</Button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -218,6 +218,8 @@ class GuardDevicePlugin : Plugin() {
             put("batteryFree", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(context.packageName))
             put("notifications", Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled())
             put("fullScreen", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent())
+            put("needsAutostart", KeepAlive.needsAutostart())
+            put("maker", Build.MANUFACTURER)
         }
     }
 
@@ -234,6 +236,13 @@ class GuardDevicePlugin : Plugin() {
             activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
         }
         call.resolve()
+    }
+
+    /** Xiaomi / Oppo / Vivo…: open the maker's Autostart page so the alarm can come back after the app is closed. */
+    @PluginMethod
+    fun openAutostart(call: PluginCall) {
+        val maker = try { KeepAlive.openAutostart(activity) } catch (_: Exception) { false }
+        call.resolve(JSObject().put("makerPage", maker))
     }
 
     /** tel:, whatsapp:, https: — handed to Android (dialer, WhatsApp, browser). */

@@ -4,7 +4,7 @@ import { SOS_DEFAULTS, SOS_WAIT_SEC, sosRingsFor, sosText, type SosLevel } from 
 import { runUnscoped, runWithTenant } from '../db/tenantContext'
 import { logger } from '../config/logger'
 import { Site } from '../models/Site'
-import { Sos } from '../models/Sos'
+import { Sos, Watcher } from '../models/Sos'
 import { Tenant } from '../models/Tenant'
 import { User } from '../models/User'
 
@@ -143,4 +143,39 @@ export function startSosJob(everyMs = 10_000): () => void {
     escalateSos().catch((err) => logger.error({ err }, 'sos escalation failed')).finally(() => { busy = false })
   }, everyMs)
   return () => clearInterval(timer)
+}
+
+/* ───────────── Alarm phone offline → WhatsApp at once ───────────── */
+
+/** An alarm phone that has not asked /sos/wait for this long is treated as off (closed app, Xiaomi autostart block, no data). */
+export const WATCH_STALE_MS = 90_000
+
+/**
+ * Right after an SOS: the people whose phone should ring now (level 0 = site supervisors, or the admins when the site
+ * has none) but whose alarm phone has not checked in recently get the WhatsApp straight away instead of after the
+ * escalation delay. Best effort, never throws; the SOS history shows what was sent.
+ */
+export async function wakeOfflineResponders(tenantId: string, sosId: string, now = new Date()): Promise<{ offline: number; sent: number }> {
+  try {
+    return await runWithTenant(tenantId, async () => {
+      const s = await Sos.findById(sosId).lean()
+      if (!s) return { offline: 0, sent: 0 }
+      const t = await Tenant.findById(tenantId, { settings: 1 }).lean()
+      if ((t?.settings as { backupChannel?: string } | undefined)?.backupChannel === 'none') return { offline: 0, sent: 0 }
+      const sups = await User.find({ status: 'active', role: 'supervisor', siteIds: s.siteId }, { phone: 1, name: 1 }).lean()
+      const people = sups.length ? sups : await User.find({ status: 'active', role: 'agency_admin' }, { phone: 1, name: 1 }).lean()
+      const fresh = new Set((await Watcher.find({ userId: { $in: people.map((p) => p._id) }, revokedAt: null, lastSeenAt: { $gte: new Date(now.getTime() - WATCH_STALE_MS) } }, { userId: 1 }).lean()).map((w) => id(w.userId)))
+      const off = people.filter((p) => !fresh.has(id(p._id)))
+      if (!off.length) return { offline: 0, sent: 0 }
+      const site = await Site.findById(s.siteId, { name: 1 }).lean()
+      const text = `${sosText({ guardName: s.guardName ?? '', siteName: site?.name ?? '', at: s.at, lat: s.lat, lng: s.lng, level: 0 })}\n\n(Your Guard Patrol alarm phone is not connected — open the app.)`
+      const r = await sendWhatsApp(off.map((p) => p.phone ?? ''), text)
+      const note = r.off ? 'Alarm phone offline; WhatsApp not set up on this server' : `Alarm phone offline for ${off.map((p) => p.name).join(', ')}: WhatsApp sent to ${r.sent}${r.failed ? `, failed ${r.failed}` : ''}`
+      await Sos.updateOne({ _id: s._id }, { $push: { events: { kind: 'whatsapp', at: new Date(), note } } })
+      return { offline: off.length, sent: r.sent }
+    })
+  } catch (err) {
+    logger.error({ err }, 'wake offline responders failed')
+    return { offline: 0, sent: 0 }
+  }
 }

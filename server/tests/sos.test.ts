@@ -144,3 +144,25 @@ describe('duty handover (kit 14)', () => {
     expect((await request(app).post('/api/mobile/handover').set(g1.h).send({ clientId: randomUUID(), toId: '0'.repeat(24), checklist: [], at: new Date().toISOString() })).status).toBe(400)
   })
 })
+
+describe('alarm phone offline (closed app / Xiaomi autostart)', () => {
+  it('responder whose alarm phone stopped checking in gets WhatsApp at once; a live one does not', async () => {
+    const { a, g1, sup } = await setup()
+    const { Watcher } = await import('../src/models/Sos')
+    const { runUnscoped } = await import('../src/db/tenantContext')
+    // Live alarm phone → only the ring, no WhatsApp at raise time.
+    sentWa.length = 0
+    const s1 = (await raise(g1.h)).body.sos
+    await new Promise((ok) => setTimeout(ok, 300))
+    expect(sentWa).toHaveLength(0)
+    await request(app).post(`/api/sos/${s1.id}/resolve`).set(a.auth).send({ note: 'test' })
+    // Phone went quiet 5 min ago (app swiped away and killed).
+    await runUnscoped(() => Watcher.updateMany({}, { lastSeenAt: new Date(Date.now() - 300_000) }))
+    const s2 = (await raise(g1.h)).body.sos
+    await new Promise((ok) => setTimeout(ok, 300))
+    expect(sentWa.map((m) => m.phone)).toEqual([`91${sup.phone}`])
+    expect(sentWa[0]!.message).toContain('alarm phone is not connected')
+    const ev = (await request(app).get('/api/sos').set(a.auth)).body.sos.find((x: any) => x.id === s2.id).events
+    expect(ev.some((e: any) => e.kind === 'whatsapp' && /offline/.test(e.note))).toBe(true)
+  })
+})

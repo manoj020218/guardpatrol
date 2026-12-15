@@ -105,7 +105,14 @@ class SosAlarmService : Service() {
             stopping = false
             worker.post { loop() }
         }
+        KeepAlive.scheduleChecks(this)
         return START_STICKY
+    }
+
+    /** App swiped away from recents: some phones kill the service with it, so ask to be started again. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (isOn(this)) KeepAlive.restartSoon(this)
+        super.onTaskRemoved(rootIntent)
     }
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
@@ -249,6 +256,7 @@ class SosAlarmService : Service() {
 
     private fun shutdown() {
         stopping = true
+        KeepAlive.cancelChecksIfIdle(this)
         running = false
         ringingIds = emptySet()
         stopAlarm()
@@ -272,13 +280,14 @@ class SosBootReceiver : android.content.BroadcastReceiver() {
         if (SosAlarmService.isOn(ctx)) {
             val p = ctx.getSharedPreferences(SosAlarmService.PREFS, Context.MODE_PRIVATE)
             val b = p.getString("base", null); val t = p.getString("token", null)
-            if (b != null && t != null) SosAlarmService.start(ctx, b, t)
+            if (b != null && t != null) KeepAlive.tryStart(ctx) { SosAlarmService.start(ctx, b, t) }
         }
         // Guard still on duty after a restart: the watch comes back, so the supervisor sees "back online".
         if (DutyWatchService.isOn(ctx)) {
             val p = ctx.getSharedPreferences(DutyWatchService.PREFS, Context.MODE_PRIVATE)
             val b = p.getString("base", null); val t = p.getString("token", null)
-            if (b != null && t != null) DutyWatchService.start(ctx, b, t)
+            if (b != null && t != null) KeepAlive.tryStart(ctx) { DutyWatchService.start(ctx, b, t) }
         }
+        KeepAlive.cancelChecksIfIdle(ctx)
     }
 }

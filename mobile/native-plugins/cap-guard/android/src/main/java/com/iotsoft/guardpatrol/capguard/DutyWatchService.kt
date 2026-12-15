@@ -112,7 +112,14 @@ class DutyWatchService : Service() {
         val n = watchNotification("On duty — wake-up alarm is on")
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID_WATCH, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(ID_WATCH, n)
         if (!running) { running = true; stopping = false; worker.post { loop() } }
+        KeepAlive.scheduleChecks(this)
         return START_STICKY
+    }
+
+    /** App swiped away from recents: some phones kill the service with it, so ask to be started again. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (isOn(this)) KeepAlive.restartSoon(this)
+        super.onTaskRemoved(rootIntent)
     }
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
@@ -219,6 +226,7 @@ class DutyWatchService : Service() {
 
     private fun shutdown() {
         stopping = true; running = false; ringingId = null
+        KeepAlive.cancelChecksIfIdle(this)
         stopAlarm()
         try { unregisterReceiver(shutdownReceiver) } catch (_: Exception) {}
         thread.quitSafely(); thread.interrupt()

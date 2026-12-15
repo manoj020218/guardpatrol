@@ -14,7 +14,7 @@ import { authenticate, requirePermission } from '../middleware/auth'
 import { validateBody } from '../middleware/validate'
 import { audit } from '../services/audit.service'
 import { assertSiteAccess, siteScope } from '../services/siteAccess'
-import { sosChanged, waitAlarms, type Watching } from '../services/sos.service'
+import { sosChanged, wakeOfflineResponders, waitAlarms, type Watching } from '../services/sos.service'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
 
@@ -49,6 +49,7 @@ export async function raiseSos(req: Request, b: z.infer<typeof sosBody>) {
     events: [{ kind: 'raised', at, byName: me.name, note: offline ? 'sent later (no internet when pressed)' : b.gps?.mock ? 'fake location app on' : undefined }],
   })
   sosChanged(me.tenantId)
+  void wakeOfflineResponders(me.tenantId, id(s._id))
   void Alert.create({ siteId, kind: 'sos', sosId: s._id, at, text: `SOS from ${me.name}` }).catch(() => undefined)
   void audit(req, { tenantId: me.tenantId, action: 'sos.raised', targetType: 'sos', targetId: id(s._id), meta: { offline } }).catch(() => undefined)
   return s.toObject()
@@ -126,7 +127,7 @@ sosRouter.post('/watch', validateBody(z.object({ deviceUid: z.string().max(120).
   const deviceUid = (req.body as { deviceUid?: string }).deviceUid
   if (deviceUid) await Watcher.updateMany({ userId: me.id, deviceUid, revokedAt: null }, { revokedAt: new Date() })
   const token = `jgw_${randomBytes(32).toString('base64url')}`
-  await Watcher.create({ userId: me.id, tokenHash: hash(token), deviceUid })
+  await Watcher.create({ userId: me.id, tokenHash: hash(token), deviceUid, lastSeenAt: new Date() })
   await audit(req, { tenantId: me.tenantId, action: 'sos.watch_on', targetType: 'user', targetId: me.id, meta: { deviceUid } })
   res.status(201).json({ ok: true, token })
 }))

@@ -37,5 +37,6 @@ export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
   async dutyWatchOn(): Promise<{ on: boolean; running: boolean }> { return { on: false, running: false } }
   async sosWatchStatus(): Promise<SosWatchStatus> { return { on: false, running: false, lastOkAt: 0, batteryFree: true, notifications: true, fullScreen: true } }
   async allowBackground(): Promise<void> {}
+  async openAutostart(): Promise<{ makerPage: boolean }> { return { makerPage: false } }
   async openUrl({ url }: { url: string }): Promise<void> { window.open(url, '_blank') }
 }

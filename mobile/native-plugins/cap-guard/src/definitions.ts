@@ -58,12 +58,17 @@ export interface GuardDevicePlugin {
   sosWatchStatus(): Promise<SosWatchStatus>
   /** Opens the battery-optimisation (or, with fullScreen, the full-screen alarm) permission screen. */
   allowBackground(options?: { fullScreen?: boolean }): Promise<void>
+  /** Opens the phone maker's Autostart page (Xiaomi, Oppo, Vivo…); makerPage false = app settings opened instead. */
+  openAutostart(): Promise<{ makerPage: boolean }>
   /** tel: / whatsapp: / https: link handed to Android. */
   openUrl(options: { url: string }): Promise<void>
 }
 
 export interface SosWatchStatus {
   on: boolean
+  /** Phone maker blocks restarts after a swipe unless Autostart is allowed (cannot be read, only opened). */
+  needsAutostart?: boolean
+  maker?: string
   running: boolean
   /** ms epoch of the last answer from the server (0 = none yet) */
   lastOkAt: number
