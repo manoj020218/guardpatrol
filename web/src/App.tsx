@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { LoginPage } from './pages/LoginPage'
+import { SignupPage } from './pages/SignupPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { Shell } from './pages/Shell'
 
@@ -11,6 +12,7 @@ export function App() {
     return (
       <Routes>
         <Route element={<LoginPage />} path="/login" />
+        <Route element={<SignupPage />} path="/signup" />
         <Route element={<Navigate replace to="/login" />} path="*" />
       </Routes>
     )

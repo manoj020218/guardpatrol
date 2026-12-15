@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setMailSender, type Mail } from '../src/services/mail.service'
 import request from 'supertest'
 import { BRIDGE, app, useDb } from './helpers'
 
 useDb()
+afterEach(() => setMailSender(null))
 
 const body = { orgName: 'Rajputana Guarding Co.', adminName: 'Bhanwar Singh', adminEmail: 'Ops@Rajputana.test', adminPhone: '+91 94140 00000', billingClientId: 'bc-1' }
 
@@ -39,5 +41,20 @@ describe('billing bridge (spec A3)', () => {
     expect(r.body.subscription.status).toBe('active')
     expect(r.body.limits).toMatchObject({ guards: 60, sites: 10, admins: 3 })
     expect((await request(app).post('/api/bridge/subscription').set(BRIDGE).send({ billingClientId: 'nope' })).status).toBe(404)
+  })
+})
+
+describe('welcome message after signup', () => {
+  it('emails the admin the dashboard link, login and temporary password', async () => {
+    const sent: Mail[] = []
+    setMailSender(async (m) => { sent.push(m) })
+    const r = await request(app).post('/api/bridge/provision').set(BRIDGE).send({ ...body, adminEmail: 'welcome@rajputana.test', adminPhone: '+91 94140 00009', billingClientId: 'bc-w' })
+    expect(r.status).toBe(201)
+    await new Promise((ok) => setTimeout(ok, 50))
+    expect(sent).toHaveLength(1)
+    expect(sent[0].to).toEqual(['welcome@rajputana.test'])
+    expect(sent[0].text).toContain('Open your Guard Patrol dashboard: ')
+    expect(sent[0].text).toContain('/login')
+    expect(sent[0].text).toContain(r.body.tempPassword)
   })
 })

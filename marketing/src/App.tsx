@@ -12,7 +12,8 @@ const PHONE = '+91 72402 26566'
 const WA = 'https://wa.me/917240226566'
 const EMAIL = 'iotsoft.in@gmail.com'
 const LOGIN = 'https://guardpatrol.iotsoft.in/app/'
-const trialLink = `${WA}?text=${encodeURIComponent('Hello, I want the 3-month free trial of Jenix Guard Patrol for my security agency.')}`
+const trialLink = '/app/signup'
+const waTrialLink = `${WA}?text=${encodeURIComponent('Hello, I want the 3-month free trial of Jenix Guard Patrol for my security agency.')}`
 const demoLink = `${WA}?text=${encodeURIComponent('Hello, please give me a demo of Jenix Guard Patrol.')}`
 
 const NAV = [['Why', 'disputes'], ['Features', 'features'], ['Live demo', 'demo'], ['How it works', 'how'], ['Industries', 'industries'], ['Pricing', 'pricing'], ['FAQ', 'faq']] as const
@@ -37,7 +38,7 @@ function Header() {
         </nav>
         <div className="ml-auto hidden items-center gap-2 sm:flex lg:ml-0">
           <a className="rounded-xl px-3 py-2 text-sm font-bold text-navy hover:bg-slate-100" href={LOGIN}>Login</a>
-          <a className="rounded-xl bg-amber px-4 py-2.5 text-sm font-extrabold text-navy shadow-sm hover:brightness-95" href={trialLink} rel="noreferrer" target="_blank">Start free trial</a>
+          <a className="rounded-xl bg-amber px-4 py-2.5 text-sm font-extrabold text-navy shadow-sm hover:brightness-95" href={trialLink}>Start free trial</a>
         </div>
         <button aria-label="Menu" className="ml-auto rounded-lg p-2 lg:hidden sm:ml-0" onClick={() => setOpen(!open)} type="button"><ChevronDown className={cx('transition', open && 'rotate-180')} /></button>
       </div>
@@ -79,7 +80,7 @@ function Hero() {
           <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">Proof that every round was <span className="text-amber">really done.</span></h1>
           <p className="mt-5 max-w-xl text-lg text-white/80">Face check-in, QR checkpoints you print yourself and GPS radius check — on the ordinary Android phones your guards already have. <b className="text-white">No patrol hardware to buy.</b></p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a className="flex items-center gap-2 rounded-2xl bg-amber px-6 py-3.5 text-base font-extrabold text-navy shadow-lg hover:brightness-95" href={trialLink} rel="noreferrer" target="_blank">Start 3-month free trial <ArrowRight size={18} /></a>
+            <a className="flex items-center gap-2 rounded-2xl bg-amber px-6 py-3.5 text-base font-extrabold text-navy shadow-lg hover:brightness-95" href={trialLink}>Start 3-month free trial <ArrowRight size={18} /></a>
             <a className="flex items-center gap-2 rounded-2xl border-2 border-white/30 px-6 py-3.5 text-base font-bold text-white hover:bg-white/10" href="#demo"><Play size={18} /> Try the live demo</a>
           </div>
           <div className="mt-7 grid max-w-lg grid-cols-3 gap-3 text-center">
@@ -389,7 +390,7 @@ function Pricing() {
           <ul className="mt-5 space-y-2 text-sm font-semibold">
             {['Every feature switched on', 'Guard app on Android phones you already have', 'Setup help on WhatsApp', 'Your data stays yours — export any time'].map((x) => <li className="flex gap-2" key={x}><CheckCircle2 className="mt-0.5 shrink-0" size={16} /> {x}</li>)}
           </ul>
-          <a className="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-navy px-6 py-3.5 font-extrabold text-white hover:brightness-110" href={trialLink} rel="noreferrer" target="_blank">Start free trial <ArrowRight size={18} /></a>
+          <a className="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-navy px-6 py-3.5 font-extrabold text-white hover:brightness-110" href={trialLink}>Start free trial <ArrowRight size={18} /></a>
         </div>
         <div className="rounded-3xl border border-white/20 p-8">
           <div className="text-sm font-extrabold uppercase tracking-wide text-amber">After the trial</div>
@@ -443,7 +444,7 @@ function Contact() {
             <h2 className="text-3xl font-extrabold sm:text-4xl">Ready to prove every patrol?</h2>
             <p className="mt-3 text-white/75">Message us on WhatsApp. We set up your first site with you — usually the same day.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a className="flex items-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 font-extrabold text-white hover:brightness-95" href={trialLink} rel="noreferrer" target="_blank"><MessageCircle size={18} /> WhatsApp us</a>
+              <a className="flex items-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 font-extrabold text-white hover:brightness-95" href={waTrialLink} rel="noreferrer" target="_blank"><MessageCircle size={18} /> WhatsApp us</a>
               <a className="flex items-center gap-2 rounded-2xl border-2 border-white/30 px-5 py-3 font-bold hover:bg-white/10" href={`tel:${PHONE.replace(/\s/g, '')}`}><Phone size={18} /> {PHONE}</a>
             </div>
           </div>

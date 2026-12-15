@@ -13,6 +13,7 @@ import { AppError } from '../utils/AppError'
 import { normalizePhone } from '../utils/phone'
 import { env } from '../config/env'
 import { logger } from '../config/logger'
+import { sendWelcome } from '../services/welcome.service'
 
 /** Calls from the iotsoft.in billing platform only (X-Bridge-Secret). FireGuard pattern. */
 export const bridgeRouter = Router()
@@ -54,6 +55,7 @@ bridgeRouter.post('/provision', validateBody(provisionBody), asyncHandler(async 
     throw err
   }
   res.status(201).json({ ok: true, tenantId, adminEmail: b.adminEmail, tempPassword: password, loginUrl: env.APP_LOGIN_URL, trialEndsAt: trialEndsAt.toISOString() })
+  void sendWelcome({ name: b.adminName, org: b.orgName, email: b.adminEmail, phone, password, trialEndsAt })
 }))
 
 const subBody = z.object({
