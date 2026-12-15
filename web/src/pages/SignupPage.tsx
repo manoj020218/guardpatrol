@@ -63,7 +63,7 @@ export function SignupPage() {
               {error && <div className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700" role="alert">{error}</div>}
               <Button className="mt-5" disabled={busy} full kind="primary" size="lg" type="submit">{busy ? 'Creating your account…' : 'Create my account'}</Button>
               <p className="mt-4 text-center text-sm text-slate-500">Already have an account? <Link className="font-bold text-navy underline" to="/login">Log in</Link></p>
-              <p className="mt-2 text-center text-xs text-slate-400">By signing up you agree to our <a className="underline" href="/privacy/">privacy notice</a>.</p>
+              <p className="mt-2 text-center text-xs text-slate-400">By signing up you agree to our <a className="underline" href="/terms/">terms</a> and <a className="underline" href="/privacy/">privacy notice</a>.</p>
             </form>
           ) : (
             <div className="text-center">

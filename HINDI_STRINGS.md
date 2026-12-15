@@ -249,6 +249,14 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 235 | `showSecret` | Show what I typed | जो लिखा वह दिखाएं | |
 | 236 | `hideSecret` | Hide what I typed | जो लिखा वह छिपाएं | |
 | 237 | `volumeSos` | or press Volume Up 3 times | या आवाज़ बढ़ाने वाला बटन 3 बार दबाएं | |
+| 238 | `howToUse` | How to use the app | ऐप कैसे चलाएं | |
+| 239 | `qs1` | Start duty: at the site tap Start duty, look at the camera and do what it says. | ड्यूटी शुरू: साइट पर "ड्यूटी शुरू करें" दबाएं, कैमरे में देखें और जैसा कहे वैसा करें। | |
+| 240 | `qs2` | Round: when a round is due, tap it and scan every QR label on the way. | राउंड: राउंड का समय होने पर उसे दबाएं और रास्ते के हर QR लेबल को स्कैन करें। | |
+| 241 | `qs3` | Something wrong? Tap Report incident, take a photo and send. | कुछ गड़बड़? "घटना बताएं" दबाएं, फ़ोटो लें और भेजें। | |
+| 242 | `qs4` | Danger: hold the red SOS button for 3 seconds. Your supervisor's phone rings. | ख़तरा: लाल SOS बटन 3 सेकंड दबाकर रखें। सुपरवाइज़र के फ़ोन पर अलार्म बजेगा। | |
+| 243 | `qs5` | No internet? Keep working — everything uploads by itself later. | इंटरनेट नहीं? काम करते रहें — सब बाद में अपने आप अपलोड होगा। | |
+| 244 | `qs6` | Going home: tap End duty. | घर जाते समय: "ड्यूटी ख़त्म करें" दबाएं। | |
+| 245 | `gotIt` | Got it | समझ गया | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

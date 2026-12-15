@@ -331,14 +331,15 @@ function Demo() {
 
 function How() {
   const steps: Array<[typeof Building2, string, string]> = [
-    [MapPinned, 'Add your sites', 'Drop a pin on the map, set the radius and the site’s emergency numbers.'],
-    [QrCode, 'Print QR labels', 'Add checkpoints, print the A4 label sheet and stick them on the walls.'],
+    [MapPinned, 'Add your site', 'Drop a pin on the map, set the check-in radius and the site’s emergency numbers.'],
+    [QrCode, 'Checkpoints + QR labels', 'Add each place guards must visit, print the A4 label sheet and stick them up.'],
+    [Route, 'Route and schedule', 'Pick the checkpoints and how often — e.g. every hour from 10 PM to 6 AM.'],
     [Users, 'Add guards', 'Import from Excel. Each guard logs in with mobile + PIN and registers the face once.'],
     [BarChart3, 'Watch live', 'Rounds, incidents and SOS live on the dashboard. Reports for clients in one click.'],
   ]
   return (
-    <Section eyebrow="How it works" id="how" sub="Most agencies are running their first site the same day." title="Live in 4 steps" tone="soft">
-      <div className="grid gap-4 md:grid-cols-4">
+    <Section eyebrow="How it works" id="how" sub="Most agencies are running their first site the same day. After login, a checklist in the dashboard walks you through each step." title="Live in 5 steps" tone="soft">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {steps.map(([Icon, title, text], i) => (
           <div className="relative rounded-2xl border border-line bg-white p-5" key={title}>
             <div className="mb-3 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-amber text-sm font-extrabold text-navy">{i + 1}</span><Icon className="text-navy" size={22} /></div>
@@ -417,10 +418,13 @@ const FAQ: Array<[string, string]> = [
   ['How does SOS reach the supervisor?', 'The supervisor’s phone rings like an alarm, even on silent or locked. If nobody acknowledges in 2 minutes, the agency admin is alerted with WhatsApp too, and the client after 5 minutes if you choose.'],
 ]
 
+const FAQ_LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
+
 function Faq() {
   const [open, setOpen] = useState(0)
   return (
     <Section eyebrow="FAQ" id="faq" title="Questions agencies ask" tone="soft">
+      <script dangerouslySetInnerHTML={{ __html: FAQ_LD }} type="application/ld+json" />
       <div className="mx-auto max-w-3xl space-y-2.5">
         {FAQ.map(([q, a], i) => (
           <div className="rounded-2xl border border-line bg-white" key={q}>
@@ -469,7 +473,7 @@ function Footer() {
           {NAV.map(([l, id]) => <a className="hover:text-navy" href={`#${id}`} key={id}>{l}</a>)}
           <a className="hover:text-navy" href={LOGIN}>Login</a>
         </div>
-        <div className="text-xs text-slate-500"><a className="font-semibold underline" href="/privacy/">Privacy policy</a> · © {new Date().getFullYear()} IOTSoft · Made in India</div>
+        <div className="text-xs text-slate-500"><a className="font-semibold underline" href="/privacy/">Privacy policy</a> · <a className="font-semibold underline" href="/terms/">Terms</a> · © {new Date().getFullYear()} IOTSoft · Made in India</div>
       </div>
     </footer>
   )

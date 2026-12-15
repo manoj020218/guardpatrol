@@ -3,6 +3,7 @@ import { AlertTriangle, CloudUpload, Clock, History, Hourglass, LogOut, MapPin, 
 import { Button, G, SosButton, cx } from '@jgp/ui'
 import { api } from '../lib/api'
 import { IncomingNote, type Incoming } from './HandoverScreen'
+import { QuickStartCard } from './QuickStart'
 import { useApp } from '../lib/app'
 import { Conn, EmergencyCard, GuardHeader, Page, hhmm } from './parts'
 import { RoundCard } from './PatrolScreens'
@@ -90,6 +91,7 @@ export function HomeScreen() {
       <Conn />
       <div className="mt-3 flex-1 space-y-3 overflow-auto px-4 pb-6">
         {body}
+        <QuickStartCard />
         {pending > 0 ? (
           <button className="flex w-full items-center gap-3 rounded-2xl bg-info-soft px-4 py-3 text-left" disabled={!online} onClick={() => void uploadNow()} type="button">
             <CloudUpload className="text-info" size={22} />

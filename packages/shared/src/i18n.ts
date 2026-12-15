@@ -243,6 +243,14 @@ const STRINGS = {
   faceCheckNoMatch: { en: 'Face did not match. Your supervisor will review it.', hi: 'चेहरा मेल नहीं खाया। सुपरवाइज़र इसकी जांच करेंगे।' },
   faceCheckSkip: { en: 'Not now', hi: 'अभी नहीं' },
   faceCheckOk: { en: 'Face check done ✓', hi: 'चेहरा जांच पूरी ✓' },
+  howToUse: { en: 'How to use the app', hi: 'ऐप कैसे चलाएं' },
+  qs1: { en: 'Start duty: at the site tap Start duty, look at the camera and do what it says.', hi: 'ड्यूटी शुरू: साइट पर "ड्यूटी शुरू करें" दबाएं, कैमरे में देखें और जैसा कहे वैसा करें।' },
+  qs2: { en: 'Round: when a round is due, tap it and scan every QR label on the way.', hi: 'राउंड: राउंड का समय होने पर उसे दबाएं और रास्ते के हर QR लेबल को स्कैन करें।' },
+  qs3: { en: 'Something wrong? Tap Report incident, take a photo and send.', hi: 'कुछ गड़बड़? "घटना बताएं" दबाएं, फ़ोटो लें और भेजें।' },
+  qs4: { en: "Danger: hold the red SOS button for 3 seconds. Your supervisor's phone rings.", hi: 'ख़तरा: लाल SOS बटन 3 सेकंड दबाकर रखें। सुपरवाइज़र के फ़ोन पर अलार्म बजेगा।' },
+  qs5: { en: 'No internet? Keep working — everything uploads by itself later.', hi: 'इंटरनेट नहीं? काम करते रहें — सब बाद में अपने आप अपलोड होगा।' },
+  qs6: { en: 'Going home: tap End duty.', hi: 'घर जाते समय: "ड्यूटी ख़त्म करें" दबाएं।' },
+  gotIt: { en: 'Got it', hi: 'समझ गया' },
 } as const
 
 export type StringKey = keyof typeof STRINGS

@@ -2,8 +2,9 @@ import { CloudUpload, Languages, LogOut, Smartphone } from 'lucide-react'
 import { Button, G, cx } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { Page, Top } from './parts'
+import { QuickStartMenu } from './QuickStart'
 
-const VERSION = '0.1.0'
+const VERSION = __APP_VERSION__
 
 export function MenuScreen() {
   const { t, setView, lang, setLang, pending, uploadNow, online, logout, boot, deviceModel } = useApp()
@@ -18,6 +19,7 @@ export function MenuScreen() {
             <Button full kind={lang === 'en' ? 'primary' : 'ghost'} onClick={() => setLang('en')}>English</Button>
           </div>
         </div>
+        <QuickStartMenu />
         <div className={cx('flex items-center gap-3 p-4', G.card)}>
           <CloudUpload className="text-info" size={22} />
           <div className="flex-1 text-sm"><b className={G.text}>{pending} {t('toUpload')}</b><div className={cx('text-xs', G.muted)}>{t('noDupNote')}</div></div>

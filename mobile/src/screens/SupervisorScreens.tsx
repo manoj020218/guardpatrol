@@ -4,6 +4,7 @@ import { AlarmClock, BatteryWarning, Check, ChevronRight, LogOut, MapPin, Phone,
 import { GuardDevice, type SosWatchStatus } from '@jgp/cap-guard'
 import { Button, G, StatusBadge, cx } from '@jgp/ui'
 import { NetworkError, api, post } from '../lib/api'
+import { SupervisorQuickStart } from './QuickStart'
 import { useApp } from '../lib/app'
 import { Page, hhmm } from './parts'
 
@@ -74,6 +75,7 @@ export function SupervisorApp() {
       </div>
       <div className="-mt-3 flex-1 space-y-3 overflow-auto px-4 pb-6">
         <WatchCard onFix={async (kind) => { if (kind === 'start') await startWatch().catch(() => undefined); else if (kind === 'autostart') await GuardDevice.openAutostart(); else await GuardDevice.allowBackground({ fullScreen: kind === 'fullScreen' }); setTimeout(() => void checkWatch(), 800) }} w={watch} />
+        <SupervisorQuickStart />
         <div className="label px-1">SOS · last 7 days</div>
         <div className={cx('overflow-hidden', G.card)}>
           {list.length === 0 ? <p className={cx('px-4 py-6 text-center text-sm', G.muted)}>No SOS. Your phone will ring when a guard presses SOS.</p> : null}

@@ -4,3 +4,6 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE?: string
 }
 interface ImportMeta { readonly env: ImportMetaEnv }
+
+/** From package.json at build time (vite define). */
+declare const __APP_VERSION__: string
