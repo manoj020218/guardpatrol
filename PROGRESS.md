@@ -32,8 +32,9 @@
 - Play Store (2026-12-14): app "Guard Patrol - by Jenix" (tagline "Trust on every round"), PWA install for the dashboard, privacy page with delete-your-data section, store listing + graphics, data safety, content rating, closed testing Alpha with all tester lists; 0.1.1 adds speak-to-write in incident notes (SiteMitra speech pattern, `@capacitor-community/speech-recognition`) and target SDK 36
 - Play review account (2026-12-14): `User.reviewMode` (set by script, one account) lifts site / checkpoint distance and accuracy, auto-approves face, rebinds phone; server-only — 86 tests
 - Billing (2026-12-15): bridge merged + deployed on iotsoft.in (backup first), shared secret copied on the server, product seeded, usage call verified; self-serve signup page /app/signup, welcome email + WhatsApp with the dashboard link; `app.sh` now builds before deploying (it used to ship a stale dist)
-**Next action:** owner: foreground-service video → Claude fills the Play declaration → owner sends for review; one real signup test; phone tests (docs/PHONE_TESTS.md, voice typing). Then M8 web demo (/demo) or production move.
-**Waiting on owner:** FGS video; signup test; phone tests; Hindi rows 228–234; production server move when the trial is proven.
+- 2026-12-15: SOS hold fix + growing button (0.1.2), alarm survives app close (0.1.3, owner tested), Play release 4 (0.1.3) ready with all declarations; Volume Up SOS (0.1.4) built but not working on the owner's phone — deferred, hints hidden
+**Next action:** owner sends the Play review; first real agency on the trial server; M8 marketing (demo, PDFs, terms). Volume Up SOS later.
+**Waiting on owner:** Send for review; signup test; phone tests; Hindi rows 228–234; production server move when the trial is proven.
 
 ## How to run locally
 - `pnpm install` at repo root

@@ -16,6 +16,11 @@
   restrictions* are allowed for the app — this must be set on every phone at install.
 - Phone-off detection = no contact for N minutes (default 10); a phone with no network looks the same as
   a switched-off phone, and the alert comes after that delay.
+- **Volume Up ×3 SOS does not work yet** (owner test 2026-12-15 on Redmi 23076RN4BI, app 0.1.4, neither with the
+  app open nor closed). Code is in (MainActivity key count; DutyWatchService MediaSession with remote volume;
+  POST /api/duty-watch/sos, server tested) but the on-screen hints are hidden. Deferred; to debug: logcat while
+  pressing, check that MainActivity.dispatchKeyEvent sees KEYCODE_VOLUME_UP (WebView may consume it) and whether
+  MIUI routes volume keys to an idle remote session at all. Play build stays 0.1.3 until then.
 - WhatsApp backup alerts go through the billing platform's whatsapp-service (one sending number); if
   that service is down, the alarm still rings in the apps and the failure is written on the SOS.
 - Report emails go from Gmail iotsoft.in@gmail.com: about 500 emails a day. Use a domain mail account or

@@ -98,7 +98,7 @@ export function HomeScreen() {
           </button>
         ) : null}
         {!boot.duty && face.state === 'approved' && site ? <button className={cx('flex w-full items-center justify-center gap-2 py-2 text-xs font-bold', G.muted)} onClick={() => setView('history')} type="button"><History size={14} /> {t('history')}</button> : null}
-        {face.state === 'approved' && site ? <div className="flex justify-center pt-1"><SosButton hint={`${t('holdSos')} · ${t('volumeSos')}`} onFire={() => { navigator.vibrate?.(400); setView('sos') }} size={92} /></div> : null}
+        {face.state === 'approved' && site ? <div className="flex justify-center pt-1"><SosButton hint={t('holdSos')} onFire={() => { navigator.vibrate?.(400); setView('sos') }} size={92} /></div> : null}
         <EmergencyCard />
       </div>
     </Page>

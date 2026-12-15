@@ -75,7 +75,9 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] upload key `guardpatrol` + signed AAB / APK 0.1.0 (builds/)
 - [ ] owner: battery 8 h on 2 phones, permissions Android 10–15, kill / reboot (docs/PHONE_TESTS.md)
 - [x] privacy notice live at /privacy/ (+ #delete-data); Play Console listing, data safety, content rating, declarations; closed test Alpha release 2 (0.1.1) staged
-- [ ] owner: foreground-service video (unlisted YouTube) → Claude fills the declaration → owner presses Send for review
+- [x] foreground-service declaration saved with owner's video; Alpha release = 4 (0.1.3), 0 errors — owner presses Send for review
+- [x] SOS with supervisor app closed (0.1.3: restart after swipe + Autostart step) — owner tested on Xiaomi
+- [ ] Volume Up ×3 SOS (0.1.4) — built but NOT working on owner's Redmi; hints hidden; deferred (see docs/KNOWN_LIMITATIONS.md)
 - [x] Play review account: User.reviewMode on the demo guard (no geofence, face auto-approved, any phone; fake GPS still refused)
 - [ ] owner: phone-test speak-to-write in incident note (0.1.1); Hindi rows 228–234
 
