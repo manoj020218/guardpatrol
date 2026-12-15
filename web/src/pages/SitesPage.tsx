@@ -5,6 +5,7 @@ import { Button, Card, DataTable, EmptyState, Field, MapView, PageHead, StatusBa
 import { patch, post } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { SaveBar } from './SaveBar'
 import { EmergencyEditor, cleanEmergency } from './EmergencyEditor'
 import type { Emergency, Site } from './types'
 
@@ -87,7 +88,7 @@ function SiteForm({ initial, siteId, onChange }: { initial: Omit<Site, 'id' | 's
   return (
     <form onSubmit={submit}>
       <PageHead
-        actions={<>{siteId ? <Button icon={Archive} kind="ghost" onClick={() => void archive()} size="sm">Archive</Button> : null}<Button disabled={busy} kind="accent" size="sm" type="submit">{busy ? 'Saving…' : siteId ? 'Save' : 'Create site'}</Button></>}
+        actions={<>{siteId ? <Button icon={Archive} kind="ghost" onClick={() => void archive()} size="sm">Archive</Button> : null}<Button disabled={busy} kind="accent" size="sm" type="submit">{busy ? 'Saving…' : 'Save site'}</Button></>}
         sub={siteId ? [f.clientName, f.address].filter(Boolean).join(' · ') || 'Site' : 'Click the map to place the site centre'}
         title={siteId ? f.name || 'Site' : 'New site'}
       />
@@ -122,6 +123,7 @@ function SiteForm({ initial, siteId, onChange }: { initial: Omit<Site, 'id' | 's
           />
         </div>
       </div>
+      <SaveBar busy={busy} error={error} label="Save site" saved={saved} />
     </form>
   )
 }

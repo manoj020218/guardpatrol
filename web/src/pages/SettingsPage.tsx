@@ -5,6 +5,7 @@ import { fileBase64, patch } from '../lib/api'
 import { logoSrc, useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { SaveBar } from './SaveBar'
 import { EmergencyEditor, cleanEmergency } from './EmergencyEditor'
 import type { Emergency, TenantInfo } from './types'
 
@@ -95,6 +96,7 @@ export function SettingsPage() {
           </div>
         </Card>
       </div>
+      <SaveBar busy={busy} error={error} label="Save settings" onSave={() => void save()} saved={saved} />
     </>
   )
 }
