@@ -117,7 +117,7 @@ class DutyWatchService : Service() {
             ACTION_STOP -> { shutdown(); return START_NOT_STICKY }
             ACTION_AWAKE -> { stopAlarm(); worker.post { post("/duty-watch/awake", 10_000) }; return START_STICKY }
         }
-        val n = watchNotification("On duty — wake-up alarm is on · SOS: press Volume Up 3 times")
+        val n = watchNotification("On duty — wake-up alarm is on")
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID_WATCH, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(ID_WATCH, n)
         if (!running) { running = true; stopping = false; worker.post { loop() } }
         startVolumeSos()
@@ -171,7 +171,7 @@ class DutyWatchService : Service() {
                     nm.notify(ID_ALARM, alarmNotification(if (ring.optString("reason") == "supervisor") "Supervisor is calling you" else "Wake up — round pending", ring.optString("text")))
                     if (rid != ringingId) { ringingId = rid; startAlarm() }
                 }
-                if (failures >= 3) nm.notify(ID_WATCH, watchNotification("On duty — wake-up alarm is on · SOS: press Volume Up 3 times"))
+                if (failures >= 3) nm.notify(ID_WATCH, watchNotification("On duty — wake-up alarm is on"))
                 failures = 0
             } catch (e: Exception) {
                 if (stopping) return
