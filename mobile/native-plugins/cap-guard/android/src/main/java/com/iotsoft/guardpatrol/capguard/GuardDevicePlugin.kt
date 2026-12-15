@@ -36,6 +36,10 @@ import java.time.Instant
     ],
 )
 class GuardDevicePlugin : Plugin() {
+    override fun handleOnResume() { super.handleOnResume(); VolumePresses.appVisible = true }
+    override fun handleOnPause() { super.handleOnPause(); VolumePresses.appVisible = false }
+    override fun load() { super.load(); VolumePresses.appVisible = true }
+
 
     @PluginMethod
     fun getDevice(call: PluginCall) {

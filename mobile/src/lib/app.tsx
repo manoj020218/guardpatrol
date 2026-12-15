@@ -173,6 +173,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id)
   }, [pending, online, active, sync])
 
+  // Volume Up pressed 3 times (MainActivity) → SOS screen, same as holding the button. Guards only, once set up.
+  useEffect(() => {
+    const on = () => {
+      if (staff || phase !== 'ready' || !boot || boot.face.state !== 'approved' || !boot.sites.length || view === 'sos') return
+      navigator.vibrate?.(400)
+      setResult(null)
+      setView('sos')
+    }
+    window.addEventListener('jgpVolumeSos', on)
+    return () => window.removeEventListener('jgpVolumeSos', on)
+  }, [staff, phase, boot, view])
+
   // Android back button: back to home, or leave the app from home.
   useEffect(() => {
     const h = CapApp.addListener('backButton', () => {

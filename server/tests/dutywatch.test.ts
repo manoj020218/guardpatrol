@@ -89,3 +89,21 @@ describe('phone switched off / unreachable', () => {
     expect((await wait()).status).toBe(401)
   })
 })
+
+describe('SOS from Volume Up (background service, duty watch key)', () => {
+  it('raises the same SOS once per clientId, marked as volume; refused without a key or off duty', async () => {
+    const { a, gh, token } = await setup()
+    const send = (h: Record<string, string>, clientId = 'vol-1234-abcd') => request(app).post('/api/duty-watch/sos').set(h).send({ clientId })
+    expect((await send({})).status).toBe(401)
+    const r1 = await send({ 'X-Watch-Token': token })
+    expect(r1.status).toBe(201)
+    const r2 = await send({ 'X-Watch-Token': token })
+    expect(r2.body.sosId).toBe(r1.body.sosId) // retry after a lost answer → same SOS
+    const list = (await request(app).get('/api/sos').set(a.auth)).body.sos
+    expect(list).toHaveLength(1)
+    expect(list[0].events[0].note).toContain('Volume Up')
+    await request(app).post('/api/mobile/duty/checkout').set(gh).send({ clientEventId: randomUUID(), at: new Date().toISOString(), gps: GPS, faceScore: 90 })
+    const off = await send({ 'X-Watch-Token': token }, 'vol-5678-efgh')
+    expect([401, 409]).toContain(off.status)
+  })
+})

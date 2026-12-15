@@ -31,7 +31,7 @@ export const sosView = (s: Record<string, any>, opts: { events?: boolean } = {})
 
 /* ───────────── Guard: SOS fast path (E1, E2) ───────────── */
 
-export const sosBody = z.object({ clientId: z.string().min(8).max(64), at: z.coerce.date(), gps: gps.optional() }).strict()
+export const sosBody = z.object({ clientId: z.string().min(8).max(64), at: z.coerce.date(), gps: gps.optional(), via: z.enum(['button', 'volume']).optional() }).strict()
 
 /** Smallest possible path: one find (idempotency), one duty lookup, one insert, then wake the watchers. */
 export async function raiseSos(req: Request, b: z.infer<typeof sosBody>) {
@@ -46,7 +46,7 @@ export async function raiseSos(req: Request, b: z.infer<typeof sosBody>) {
   const at = offline && b.at < now ? b.at : now
   const s = await Sos.create({
     clientId: b.clientId, siteId, guardId: me.id, guardName: me.name, at, receivedAt: now, offline, lat: b.gps?.lat, lng: b.gps?.lng, acc: b.gps?.acc,
-    events: [{ kind: 'raised', at, byName: me.name, note: offline ? 'sent later (no internet when pressed)' : b.gps?.mock ? 'fake location app on' : undefined }],
+    events: [{ kind: 'raised', at, byName: me.name, note: [offline ? 'sent later (no internet when pressed)' : '', b.gps?.mock ? 'fake location app on' : '', b.via === 'volume' ? 'pressed Volume Up 3 times' : ''].filter(Boolean).join(' · ') || undefined }],
   })
   sosChanged(me.tenantId)
   void wakeOfflineResponders(me.tenantId, id(s._id))

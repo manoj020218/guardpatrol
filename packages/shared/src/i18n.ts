@@ -22,6 +22,7 @@ const STRINGS = {
   report: { en: 'Report incident', hi: 'घटना बताएं' },
   sos: { en: 'SOS', hi: 'SOS' },
   holdSos: { en: 'Hold 3 seconds for SOS', hi: 'SOS के लिए 3 सेकंड दबाएं' },
+  volumeSos: { en: 'or press Volume Up 3 times', hi: 'या आवाज़ बढ़ाने वाला बटन 3 बार दबाएं' },
   progress: { en: 'Round progress', hi: 'राउंड प्रगति' },
   of: { en: 'of', hi: 'में से' },
   done: { en: 'Done', hi: 'हो गया' },

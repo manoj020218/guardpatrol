@@ -248,6 +248,7 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 234 | `errSpeechAgain` | Couldn't catch that — tap the mic and speak again. | आवाज़ समझ नहीं आई — माइक दबाकर फिर से बोलें। | |
 | 235 | `showSecret` | Show what I typed | जो लिखा वह दिखाएं | |
 | 236 | `hideSecret` | Hide what I typed | जो लिखा वह छिपाएं | |
+| 237 | `volumeSos` | or press Volume Up 3 times | या आवाज़ बढ़ाने वाला बटन 3 बार दबाएं | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

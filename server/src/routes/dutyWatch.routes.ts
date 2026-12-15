@@ -7,6 +7,8 @@ import { audit } from '../services/audit.service'
 import { noteRing, phoneSeen, phoneShutdown, ringEtag, ringFor } from '../services/dutyWatch.service'
 import { sosChanged, waitTenantChange } from '../services/sos.service'
 import { asyncHandler } from '../utils/asyncHandler'
+import { User } from '../models/User'
+import { raiseSos } from './sos.routes'
 import { AppError } from '../utils/AppError'
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex')
@@ -74,6 +76,24 @@ dutyWatchRouter.post('/shutdown', asyncHandler(async (req, res) => {
   const { tenantId, att } = await dutyOf(req)
   if (att) await runWithTenant(tenantId, () => phoneShutdown(att, new Date()))
   res.json({ ok: true })
+}))
+
+/**
+ * SOS from the phone's background service (Volume Up pressed 3 times while on duty, app closed or screen locked).
+ * Same SOS as the app's button; the guard is known from the duty watch key. Idempotent by clientId.
+ */
+dutyWatchRouter.post('/sos', asyncHandler(async (req, res) => {
+  const clientId = typeof req.body?.clientId === 'string' && /^[\w-]{8,64}$/.test(req.body.clientId) ? req.body.clientId : null
+  if (!clientId) throw AppError.badRequest('clientId needed', 'BAD_REQUEST')
+  const { tenantId, att, w } = await dutyOf(req)
+  if (!att) throw AppError.conflict('You are not on duty.', 'NOT_ON_DUTY')
+  const sos = await runWithTenant(tenantId, async () => {
+    const u = await User.findById(w.userId, { name: 1, role: 1, siteIds: 1, status: 1 }).lean()
+    if (!u || u.status !== 'active') throw AppError.unauthorized('Account not active', 'ACCOUNT_INACTIVE')
+    const fake = { ...req, user: { id: String(u._id), tenantId, role: u.role, name: u.name, siteIds: (u.siteIds ?? []).map(String) } } as unknown as Request
+    return raiseSos(fake, { clientId, at: new Date(), via: 'volume' })
+  })
+  res.status(201).json({ ok: true, sosId: String(sos._id) })
 }))
 
 /** Supervisor / admin: ring this guard's phone now. */
