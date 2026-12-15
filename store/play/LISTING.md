@@ -45,7 +45,7 @@ Demo guard login: created on the trial server for Google review (see D:\gpdeploy
 Steps: open app → mobile + PIN → Start duty (face) → Home. SOS/Scan need a site; reviewer can browse Home, Round, Incident.
 
 ## Foreground service declaration (special use) — needs a video link to save
-Video: 30–60 s phone screen recording (YouTube unlisted or Drive link): Start duty → persistent "On duty" notification →
+Video: https://www.youtube.com/shorts/0Xt6qGqPV-w (declaration saved 2026-12-15)
 supervisor phone rings on SOS (lock screen) → Check out → notification gone.
 
 Text:
@@ -59,4 +59,4 @@ stops at check-out.
 Privacy URL, ads none, financial none, health none, government no, advertising ID no, sign-in details (demo guard 9000012345,
 PIN in D:\gpdeploy\CREDENTIALS.txt), full-screen intent = Other (app checks canUseFullScreenIntent), target audience 18+,
 data safety (collected, not shared; delete link /privacy/#delete-data). Closed testing Alpha: release 2 (0.1.1), India,
-all 10 tester lists. Pending: content rating (IARC terms), trader status, FGS video.
+all 10 tester lists. All declarations done 2026-12-15; release 4 (0.1.3) only, no errors; owner sends for review.
