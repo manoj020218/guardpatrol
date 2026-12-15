@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { AlarmClock, ArrowRight, BarChart3, Bell, Building2, CalendarCheck, Camera, CheckCircle2, ChevronDown, ClipboardList, CloudOff, Eye, Factory, FileText, Fingerprint, Home, Hospital, Landmark, Languages, LayoutDashboard, Mail, MapPin, MapPinned, MessageCircle, Phone, Play, QrCode, Route, ScanFace, ShieldAlert, ShieldCheck, ShoppingBag, Siren, Smartphone, Sun, Users, Warehouse, XCircle } from 'lucide-react'
+import { AlarmClock, ArrowRight, BarChart3, Bell, BluetoothConnected, Building2, CalendarCheck, Camera, CheckCircle2, ChevronDown, ClipboardList, CloudOff, Eye, Factory, FileText, Fingerprint, Home, Hospital, Landmark, Languages, LayoutDashboard, Mail, MapPin, MapPinned, MessageCircle, Nfc, Phone, Play, QrCode, Route, ScanFace, ShieldAlert, ShieldCheck, ShoppingBag, Siren, Smartphone, Sun, Users, Warehouse, XCircle } from 'lucide-react'
 import { makeT, type Lang } from '@jgp/shared'
 import { AppShell, PhoneFrame, cx, type NavItem } from '@jgp/ui'
 import { GUARD_SCREENS, type GuardScreen } from '../../ui-kit/src/screens/guard/GuardScreens'
@@ -329,6 +329,29 @@ function Demo() {
   )
 }
 
+function ComingSoon() {
+  const items: Array<[typeof Nfc, string, string, string[]]> = [
+    [Nfc, 'NFC tag checkpoints', 'Guards tap the phone on a sealed NFC tag at each checkpoint instead of scanning a printed QR label.', ['Works in dust, rain and darkness', 'Weather-proof tags, much harder to copy than paper', 'Mix QR and NFC at the same site']],
+    [BluetoothConnected, 'Bluetooth SOS button', 'A small panic button the guard wears, paired with the guard app. One press sends the SOS — no need to take out the phone.', ['Rings the supervisor like the app SOS', 'Sends the guard’s GPS location', 'For night duty and lone guards']],
+  ]
+  return (
+    <Section eyebrow="Coming soon" id="coming-soon" sub="On our roadmap for agencies that want even stronger proof and faster help. Ask us to be among the first to try them." title="Next on Guard Patrol">
+      <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-2">
+        {items.map(([Icon, title, text, points]) => (
+          <div className="relative rounded-3xl border-2 border-dashed border-amber/60 bg-amber-50/40 p-6" key={title}>
+            <span className="absolute right-5 top-5 rounded-full bg-navy px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-amber">Coming soon</span>
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-navy"><Icon className="text-amber" size={24} /></span>
+            <div className="mt-4 text-lg font-extrabold text-navy">{title}</div>
+            <p className="mt-1 text-sm text-slate-600">{text}</p>
+            <ul className="mt-3 space-y-1.5 text-sm text-navy">{points.map((x) => <li className="flex gap-2" key={x}><CheckCircle2 className="mt-0.5 shrink-0 text-amber-700" size={16} />{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 text-center"><a className="inline-flex items-center gap-2 rounded-2xl border-2 border-navy px-5 py-3 text-sm font-extrabold text-navy hover:bg-navy hover:text-white" href={`${WA}?text=${encodeURIComponent('Hello, please tell me when NFC checkpoints / the Bluetooth SOS button are available for Guard Patrol.')}`} rel="noreferrer" target="_blank"><MessageCircle size={18} /> Tell me when it’s ready</a></div>
+    </Section>
+  )
+}
+
 function How() {
   const steps: Array<[typeof Building2, string, string]> = [
     [MapPinned, 'Add your site', 'Drop a pin on the map, set the check-in radius and the site’s emergency numbers.'],
@@ -492,6 +515,7 @@ export function App() {
       <Disputes />
       <Problem />
       <Features />
+      <ComingSoon />
       <Demo />
       <How />
       <Industries />

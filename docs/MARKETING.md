@@ -7,7 +7,7 @@ page; the guard app shows a 6-step "How to use the app" card (Hindi / English) a
 
 ## Done on the website (2026-12-15)
 
-- Terms of Service page `/terms/` (linked from footer, privacy page and signup). **Owner to check:** refund rule, liability cap (3 months' fees), courts at Kota, Rajasthan.
+- Terms of Service page `/terms/` (linked from footer, privacy page and signup). **Owner to check:** confirmed 2026-12-15: software-only role, no liability for theft or incidents at premises, courts at Jaipur.
 - Search: `robots.txt` (dashboard and API not indexed), `sitemap.xml`, canonical URL, keywords, structured data (SoftwareApplication + FAQ, the FAQ generated from the page's own list).
 - Link preview for WhatsApp / Facebook / LinkedIn: `og.png` (Play feature graphic).
 - "How it works" now 5 steps in the same order as the in-app checklist.
