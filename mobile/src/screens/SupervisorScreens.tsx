@@ -91,6 +91,10 @@ export function SupervisorApp() {
             </button>
           ))}
         </div>
+        <button className="flex w-full items-center gap-3 rounded-2xl border border-amber/50 bg-amber-50 px-4 py-3 text-left" onClick={() => open('https://guardpatrol.iotsoft.in/?utm_source=app&utm_medium=supervisor')} type="button">
+          <div className="min-w-0 flex-1"><div className="text-sm font-extrabold text-navy">Know a new security agency?</div><div className="text-xs leading-snug text-slate-600">Run guards with face, GPS and QR proof — free for 3 months</div></div>
+          <ChevronRight className="shrink-0 text-amber-700" size={20} />
+        </button>
       </div>
     </Page>
   )

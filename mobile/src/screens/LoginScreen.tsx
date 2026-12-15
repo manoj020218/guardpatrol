@@ -1,8 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { Button, G, cx, PasswordInput } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { Page } from './parts'
+import { GuardDevice } from '@jgp/cap-guard'
+
+/** Marketing site, tagged so visits from the app show up separately. */
+export const SITE_FROM_APP = 'https://guardpatrol.iotsoft.in/?utm_source=app&utm_medium=login'
+export const openSite = (url = SITE_FROM_APP) => void GuardDevice.openUrl({ url }).catch(() => { window.location.href = url })
 
 /** Kit G1: mobile + PIN (guards; first login links this phone). Supervisors / admins: password, for the SOS alarm. */
 export function LoginScreen() {
@@ -38,6 +43,10 @@ export function LoginScreen() {
         <Button disabled={busy !== null || (staffMode ? who.length < 5 || password.length < 6 : mobile.length < 10 || pin.length < 4)} full kind="primary" size="xl" type="submit">{busy ? t('sending') : t('login')}</Button>
         <button className={cx('text-center text-xs font-bold underline', G.muted)} onClick={() => setStaffMode((x) => !x)} type="button">{staffMode ? t('guardLogin') : t('staffLogin')}</button>
       </form>
+      <button className="mx-6 mb-3 flex items-center gap-3 rounded-2xl border border-amber/50 bg-amber-50 px-4 py-3 text-left" onClick={() => openSite()} type="button">
+        <div className="min-w-0 flex-1"><div className="text-sm font-extrabold text-navy">{t('newAgency')}</div><div className="text-xs leading-snug text-slate-600">{t('newAgencyLine')}</div></div>
+        <ArrowRight className="shrink-0 text-amber-700" size={20} />
+      </button>
       <div className="flex justify-center gap-4 pb-6 text-xs font-semibold">
         <button className={lang === 'en' ? 'text-navy underline' : G.muted} onClick={() => setLang('en')} type="button">English</button>
         <span className={G.muted}>·</span>

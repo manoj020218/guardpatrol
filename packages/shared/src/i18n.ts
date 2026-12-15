@@ -251,6 +251,8 @@ const STRINGS = {
   qs5: { en: 'No internet? Keep working — everything uploads by itself later.', hi: 'इंटरनेट नहीं? काम करते रहें — सब बाद में अपने आप अपलोड होगा।' },
   qs6: { en: 'Going home: tap End duty.', hi: 'घर जाते समय: "ड्यूटी ख़त्म करें" दबाएं।' },
   gotIt: { en: 'Got it', hi: 'समझ गया' },
+  newAgency: { en: 'New security agency?', hi: 'नई सिक्योरिटी एजेंसी?' },
+  newAgencyLine: { en: 'Run your guards with face, GPS and QR proof — free for 3 months', hi: 'अपने गार्ड चेहरा, GPS और QR सबूत के साथ चलाएं — 3 महीने फ़्री' },
 } as const
 
 export type StringKey = keyof typeof STRINGS

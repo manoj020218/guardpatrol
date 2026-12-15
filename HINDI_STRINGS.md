@@ -257,6 +257,8 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 243 | `qs5` | No internet? Keep working — everything uploads by itself later. | इंटरनेट नहीं? काम करते रहें — सब बाद में अपने आप अपलोड होगा। | |
 | 244 | `qs6` | Going home: tap End duty. | घर जाते समय: "ड्यूटी ख़त्म करें" दबाएं। | |
 | 245 | `gotIt` | Got it | समझ गया | |
+| 246 | `newAgency` | New security agency? | नई सिक्योरिटी एजेंसी? | |
+| 247 | `newAgencyLine` | Run your guards with face, GPS and QR proof — free for 3 months | अपने गार्ड चेहरा, GPS और QR सबूत के साथ चलाएं — 3 महीने फ़्री | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 
