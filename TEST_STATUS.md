@@ -78,3 +78,4 @@ Not yet tested: deployment; Guard Patrol → billing daily usage call over the n
 
 | 2026-12-15 | phones (owner): 0.1.2 guard on Redmi 23076RN4BI → SOS hold 3 s → agency admin phone (2201116SI, staff login) rang; 0.1.1 hold was cut short by Android long-press (fixed). Server 87 tests | pass |
 | 2026-12-15 | SOS with alarm phone offline: responder WhatsApp at once (1 test); keep-alive + Autostart step built into 0.1.3 — owner to test swipe-close on Xiaomi | pass (server) / pending (phone) |
+| 2026-12-15 | phones (owner): 0.1.3 — agency phone app closed (Xiaomi, Autostart on) → guard SOS → alarm rang | pass |
