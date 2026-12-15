@@ -76,3 +76,4 @@ Not yet tested: deployment; Guard Patrol → billing daily usage call over the n
 | Android app termination and restart | — | open (PHONE_TESTS §3) |
 | Database backup restoration | restore drill on the trial server (above) | — |
 
+| 2026-12-15 | phones (owner): 0.1.2 guard on Redmi 23076RN4BI → SOS hold 3 s → agency admin phone (2201116SI, staff login) rang; 0.1.1 hold was cut short by Android long-press (fixed). Server 87 tests | pass |
