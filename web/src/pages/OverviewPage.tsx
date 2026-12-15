@@ -7,6 +7,7 @@ import { download } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { SetupGuide } from './SetupGuide'
 import { InstallCard } from './InstallCard'
 import type { SubscriptionInfo } from './types'
 
@@ -98,6 +99,7 @@ export function OverviewPage({ info }: { info: SubscriptionInfo | null }) {
         sub={`Tonight · ${title} · ${me.role === 'supervisor' ? 'your sites' : 'all sites'}`}
         title="Operations"
       />
+      <SetupGuide />
       <InstallCard />
       <div className="mb-3"><FormError error={d.error} /></div>
       {x ? <>

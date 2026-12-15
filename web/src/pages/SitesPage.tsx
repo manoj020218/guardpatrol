@@ -5,6 +5,7 @@ import { Button, Card, DataTable, EmptyState, Field, MapView, PageHead, StatusBa
 import { patch, post } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { NextStep } from './SetupGuide'
 import { SaveBar } from './SaveBar'
 import { EmergencyEditor, cleanEmergency } from './EmergencyEditor'
 import type { Emergency, Site } from './types'
@@ -35,6 +36,7 @@ export function SitesPage() {
         )}
       </Card>
       {sites.length ? <p className="mt-2 text-xs text-slate-500">{sites.length} active site{sites.length === 1 ? '' : 's'}. Checkpoints and QR labels: Set up → Checkpoints. Rounds: Set up → Routes.</p> : null}
+      <NextStep after="site" />
     </>
   )
 }
@@ -123,6 +125,7 @@ function SiteForm({ initial, siteId, onChange }: { initial: Omit<Site, 'id' | 's
           />
         </div>
       </div>
+      {siteId ? <NextStep after="site" /> : null}
       <SaveBar busy={busy} error={error} label="Save site" saved={saved} />
     </form>
   )

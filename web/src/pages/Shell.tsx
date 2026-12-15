@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ClipboardList, FileText, ShieldAlert, Siren, Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
+import { AlertTriangle, ClipboardList, FileText, ShieldAlert, Siren, Building2, CalendarCheck, Clock, QrCode, Route as RouteIcon, ShieldCheck, CreditCard, KeyRound, LifeBuoy, LayoutDashboard, Settings, Smartphone, Users, UserCog } from 'lucide-react'
 import { AppShell, EmptyState, type NavItem } from '@jgp/ui'
 import { can, type Role } from '@jgp/shared'
 import { logoSrc, useAuth } from '../lib/auth'
@@ -11,6 +11,7 @@ import { SubscriptionPage } from './SubscriptionPage'
 import { ChangePasswordPage } from './ChangePasswordPage'
 import { SiteEditor, SitesPage } from './SitesPage'
 import { SettingsPage } from './SettingsPage'
+import { HelpPage } from './HelpPage'
 import { AttendancePage } from './AttendancePage'
 import { ShiftsPage } from './ShiftsPage'
 import { CheckpointsPage } from './CheckpointsPage'
@@ -49,6 +50,7 @@ function navFor(role: Role): NavItem[] {
   }
   if (can(role, 'tenant.manage')) items.push({ key: 'settings', label: 'Settings', icon: Settings, section: 'Account' })
   if (can(role, 'billing.view')) items.push({ key: 'subscription', label: 'Subscription', icon: CreditCard, section: 'Account' })
+  if (role !== 'client') items.push({ key: 'help', label: 'Help & setup guide', icon: LifeBuoy, section: 'Account' })
   items.push({ key: 'password', label: 'Change password', icon: KeyRound, section: 'Account' })
   return items
 }
@@ -105,6 +107,7 @@ export function Shell() {
         {can(me.role, 'sites.manage') ? <Route element={<SiteEditor onChange={sub.reload} />} path="/sites/:id" /> : null}
         {can(me.role, 'tenant.manage') ? <Route element={<SettingsPage />} path="/settings" /> : null}
         {isAdmin ? <Route element={<SubscriptionPage info={sub.data} />} path="/subscription" /> : null}
+        {me.role !== 'client' ? <Route element={<HelpPage />} path="/help" /> : null}
         <Route element={<ChangePasswordPage />} path="/password" />
         <Route element={<Navigate replace to="/" />} path="*" />
       </Routes>

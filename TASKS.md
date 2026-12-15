@@ -66,6 +66,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] branding (logo, name, contact line, report colour → header + reports)
 - [x] SMTP for scheduled emails: Gmail iotsoft.in@gmail.com app password on the trial server (2026-12-14)
 - [ ] super admin plans editor → billing platform repo (SA2), not this repo
+- [x] setup guide (Overview checklist, next-step bars, Help page), responsive dashboard, payment history + time bar on Subscription (2026-12-15)
 
 ## M7 Production
 - [x] mandatory test list (§25 table in TEST_STATUS; 3 new tests for the gaps)
@@ -79,7 +80,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] SOS with supervisor app closed (0.1.3: restart after swipe + Autostart step) — owner tested on Xiaomi
 - [ ] Volume Up ×3 SOS (0.1.4) — built but NOT working on owner's Redmi; hints hidden; deferred (see docs/KNOWN_LIMITATIONS.md)
 - [x] Play review account: User.reviewMode on the demo guard (no geofence, face auto-approved, any phone; fake GPS still refused)
-- [ ] owner: phone-test speak-to-write in incident note (0.1.1); Hindi rows 228–234
+- [ ] owner: phone-test speak-to-write in incident note (0.1.1); Hindi approved
 
 ## M8 Marketing
 - [x] marketing page + privacy page; self-serve signup /app/signup → billing → welcome email + WhatsApp with dashboard link (2026-12-15)

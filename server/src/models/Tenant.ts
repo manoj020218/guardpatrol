@@ -21,6 +21,8 @@ const tenantSchema = new Schema(
       plan: { type: String, default: 'trial' },
       trialEndsAt: Date,
       periodEndsAt: Date,
+      /** When the current paid period began (set when billing moves periodEndsAt) — for the dashboard's time bar. */
+      periodStartsAt: Date,
       graceDays: { type: Number, default: GRACE_DAYS },
     },
     limits: { type: limitsSchema, required: true },

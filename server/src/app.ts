@@ -2,6 +2,7 @@ import { dashboardRouter } from './routes/dashboard.routes'
 import { reportsRouter, schedulesRouter } from './routes/reports.routes'
 import { reviewsRouter } from './routes/review.routes'
 import { dutyWatchRouter } from './routes/dutyWatch.routes'
+import { setupRouter } from './routes/setup.routes'
 import { handoversRouter, sosRouter } from './routes/sos.routes'
 import express from 'express'
 import cors from 'cors'
@@ -54,6 +55,7 @@ export function createApp() {
   app.use('/api/reports', reportsRouter)
   app.use('/api/brand', brandRouter)
   app.use('/api/dashboard', dashboardRouter)
+  app.use('/api/setup', setupRouter)
   app.use('/api/report-schedules', schedulesRouter)
   app.use('/api/handovers', handoversRouter)
   // Duty paths: never behind the subscription gate.

@@ -1,7 +1,7 @@
 import type { AttendanceRules, DayResult, MonthSummary, PlanLimits, Role, ShiftRule, SubscriptionView } from '@jgp/shared'
 
 export type SubscriptionInfo = {
-  subscription: SubscriptionView & { plan: string }
+  subscription: SubscriptionView & { plan: string; startsAt: string | null }
   limits: PlanLimits
   usage: { guards: number; admins: number; sites: number }
   features: string[]

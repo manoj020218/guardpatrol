@@ -180,12 +180,13 @@ export function Banner({ tone, icon: Icon, title, children, action }: { tone: To
   )
 }
 
-export function EmptyState({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text?: string }) {
+export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="grid place-items-center gap-2 py-10 text-center">
       <span className="grid h-12 w-12 place-items-center rounded-2xl bg-navy-50"><Icon className="text-navy" size={22} /></span>
       <div className="font-bold">{title}</div>
       {text ? <div className="max-w-xs text-sm text-slate-500">{text}</div> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   )
 }

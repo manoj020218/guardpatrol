@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Ban, Download, MapPin, Pencil, Plus, Printer, QrCode, RefreshCw, Trash2 } from 'lucide-react'
 import { Button, Card, DataTable, EmptyState, Field, MapView, PageHead, StatusBadge, type MapPin as Pin } from '@jgp/ui'
 import { api, patch, post } from '../lib/api'
@@ -6,6 +7,7 @@ import { useAuth } from '../lib/auth'
 import { labelsPdf, saveBlob } from '../lib/labels'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { NextStep } from './SetupGuide'
 import type { CheckpointRow, Site } from './types'
 
 export function useSitePick() {
@@ -23,6 +25,7 @@ type Draft = { id?: string; code: string; name: string; lat: number; lng: number
 /** Kit A3 · checkpoints of a site + QR labels (print, replace, revoke). */
 export function CheckpointsPage() {
   const { agencyName } = useAuth()
+  const nav = useNavigate()
   const { site, siteId, select, sites, loading } = useSitePick()
   const list = useApi<{ checkpoints: CheckpointRow[]; used: number; limit: number }>(siteId ? `/checkpoints?siteId=${siteId}` : null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -41,7 +44,7 @@ export function CheckpointsPage() {
     for (let n = cps.length + 1; ; n++) { const c = `${prefix}-${String(n).padStart(2, '0')}`; if (!cps.some((x) => x.code === c)) return c }
   }
 
-  if (!loading && sites.length === 0) return <><PageHead title="Checkpoints" /><EmptyState icon={MapPin} text="Add a site first (Set up → Sites)." title="No sites yet" /></>
+  if (!loading && sites.length === 0) return <><PageHead title="Checkpoints" /><EmptyState action={<Button icon={Plus} kind="accent" onClick={() => nav('/sites/new')}>Add a site first</Button>} icon={MapPin} text="Checkpoints belong to a site. Add the site, then come back here." title="No sites yet" /></>
   return (
     <>
       <PageHead
@@ -78,6 +81,7 @@ export function CheckpointsPage() {
         </Card>
         <Card title="Map · site area and checkpoints">{site ? <MapView center={[site.lat, site.lng]} fence={site.radiusM} height={380} pins={pins} /> : null}</Card>
       </div>
+      <NextStep after="checkpoints" refresh={cps.length} />
     </>
   )
 }

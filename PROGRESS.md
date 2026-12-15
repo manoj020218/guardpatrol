@@ -33,8 +33,9 @@
 - Play review account (2026-12-14): `User.reviewMode` (set by script, one account) lifts site / checkpoint distance and accuracy, auto-approves face, rebinds phone; server-only — 86 tests
 - Billing (2026-12-15): bridge merged + deployed on iotsoft.in (backup first), shared secret copied on the server, product seeded, usage call verified; self-serve signup page /app/signup, welcome email + WhatsApp with the dashboard link; `app.sh` now builds before deploying (it used to ship a stale dist)
 - 2026-12-15: SOS hold fix + growing button (0.1.2), alarm survives app close (0.1.3, owner tested), Play release 4 (0.1.3) ready with all declarations; Volume Up SOS (0.1.4) built but not working on the owner's phone — deferred, hints hidden
+- Dashboard ease of use (2026-12-15): Save button bar on Site / Settings forms; "Getting started" checklist on Overview (8 steps ticked from live data via `GET /api/setup`) + "Next: …" bar after each setup step; empty Checkpoints / Routes pages offer "Add a site first" / "Add checkpoints first"; Help & setup guide page; dashboard responsive (phone menu slides in, menu scrolls); Subscription page: trial / plan time bar + payment history and pay links read from billing (`POST /api/guardpatrol/account`, no separate billing login) — 91 server tests, 11 billing GP tests
 **Next action:** owner sends the Play review; first real agency on the trial server; M8 marketing (demo, PDFs, terms). Volume Up SOS later.
-**Waiting on owner:** Send for review; signup test; phone tests; Hindi rows 228–234; production server move when the trial is proven.
+**Waiting on owner:** Send for review; signup test; phone tests; Hindi approved; production server move when the trial is proven.
 
 ## How to run locally
 - `pnpm install` at repo root

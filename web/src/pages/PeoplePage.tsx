@@ -6,6 +6,7 @@ import { patch, post } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { NextStep } from './SetupGuide'
 import type { GuardRow, ShiftRow, Site } from './types'
 import { GuardImport } from './GuardImport'
 
@@ -110,6 +111,7 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
           <FaceApproval guard={pending[0]!} key={pending[0]!.id} more={pending.length - 1} onDone={refresh} />
         </div>
       ) : table}
+      <NextStep after={kind === 'guards' ? 'guards' : 'supervisor'} refresh={list.data?.users.length ?? 0} />
     </>
   )
 }

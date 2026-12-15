@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, CheckCircle2, Moon, Plus, Route as RouteIcon, Trash2, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowDown, ArrowUp, CheckCircle2, MapPin, Moon, Plus, Route as RouteIcon, Trash2, X } from 'lucide-react'
 import { DEFAULT_SCHEDULE, scheduleError, type RouteSchedule } from '@jgp/shared'
 import { Button, Card, EmptyState, Field, PageHead, StatusBadge, Tabs, Toggle, cx } from '@jgp/ui'
 import { api, patch, post } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
+import { NextStep } from './SetupGuide'
 import { useSitePick } from './CheckpointsPage'
 import type { CheckpointRow, RouteRow } from './types'
 
@@ -14,7 +16,8 @@ const hm = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2
 
 /** Kit A4 · route (checkpoints in order) + schedule (rounds per shift). */
 export function RoutesPage() {
-  const { site, siteId, select } = useSitePick()
+  const nav = useNavigate()
+  const { site, siteId, select, sites, loading } = useSitePick()
   const routes = useApi<{ routes: RouteRow[] }>(siteId ? `/routes?siteId=${siteId}` : null)
   const cps = useApi<{ checkpoints: CheckpointRow[] }>(siteId ? `/checkpoints?siteId=${siteId}` : null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -22,6 +25,7 @@ export function RoutesPage() {
   const points = cps.data?.checkpoints ?? []
   useEffect(() => { setDraft(null) }, [siteId])
   const open = (r: RouteRow) => setDraft({ id: r.id, name: r.name, ordered: r.ordered, stops: r.stops, schedule: { ...DEFAULT_SCHEDULE, ...r.schedule } })
+  if (!loading && sites.length === 0) return <><PageHead title="Routes & schedule" /><EmptyState action={<Button icon={Plus} kind="accent" onClick={() => nav('/sites/new')}>Add a site first</Button>} icon={MapPin} text="Routes belong to a site. Add the site and its checkpoints, then come back here." title="No sites yet" /></>
   return (
     <>
       <PageHead
@@ -30,7 +34,7 @@ export function RoutesPage() {
         title="Routes & schedule"
       />
       <FormError error={routes.error ?? cps.error} />
-      {!points.length && cps.data ? <EmptyState icon={RouteIcon} text="Add checkpoints for this site first (Set up → Checkpoints)." title="No checkpoints yet" /> : null}
+      {!points.length && cps.data ? <EmptyState action={<Button icon={Plus} kind="accent" onClick={() => nav('/checkpoints')}>Add checkpoints first</Button>} icon={RouteIcon} text="A route is a list of checkpoints. Add them for this site and print the QR labels, then come back here." title="No checkpoints yet" /> : null}
       <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
         <Card pad={false} title="Routes">
           {list.length === 0 ? <p className="px-4 pb-4 text-sm text-slate-500">No routes at this site.</p> : list.map((r) => (
@@ -42,6 +46,7 @@ export function RoutesPage() {
         </Card>
         {draft && site ? <RouteEditor draft={draft} key={draft.id ?? 'new'} onClose={() => setDraft(null)} onSaved={async (r) => { await routes.reload(); if (r) open(r); else setDraft(null) }} points={points} siteId={site.id} /> : list.length ? <p className="self-center text-sm text-slate-500">Choose a route to edit it.</p> : null}
       </div>
+      <NextStep after="route" refresh={list.length} />
     </>
   )
 }

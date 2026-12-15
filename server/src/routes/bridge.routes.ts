@@ -76,6 +76,10 @@ bridgeRouter.post('/subscription', validateBody(subBody), asyncHandler(async (re
   for (const k of ['status', 'plan', 'trialEndsAt', 'periodEndsAt', 'graceDays'] as const) if (b[k] !== undefined) set[`subscription.${k}`] = b[k]
   for (const [k, v] of Object.entries(b.limits ?? {})) set[`limits.${k}`] = v
   if (b.features) set.features = b.features
+  if (b.periodEndsAt) {
+    const cur = await Tenant.findOne({ billingClientId: b.billingClientId }, { 'subscription.periodEndsAt': 1 }).lean()
+    if (!cur?.subscription?.periodEndsAt || +cur.subscription.periodEndsAt !== +b.periodEndsAt) set['subscription.periodStartsAt'] = new Date()
+  }
   const t = await Tenant.findOneAndUpdate({ billingClientId: b.billingClientId }, { $set: set }, { new: true }).lean()
   if (!t) throw AppError.notFound('Agency for this billing client')
   const tenantId = String(t._id)
