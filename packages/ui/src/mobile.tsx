@@ -56,44 +56,76 @@ export function ConnStrip({ online, gps, gpsOn, pending, t }: { online: boolean;
 /** Big round SOS: must be HELD for `holdMs` (no accidental taps). */
 export function SosButton({ onFire, size = 120, label = 'SOS', hint }: { onFire?: () => void; size?: number; label?: string; hint?: string }) {
   const [progress, setProgress] = useState(0)
+  const holding = useRef(false)
   const start = useRef(0)
   const raf = useRef(0)
+  const lastSec = useRef(0)
   const holdMs = 3000
+  const off = useRef<() => void>(() => undefined)
   const stop = () => {
+    holding.current = false
     cancelAnimationFrame(raf.current)
+    off.current()
     setProgress(0)
   }
   const tick = () => {
+    if (!holding.current) return
     const p = Math.min(1, (performance.now() - start.current) / holdMs)
     setProgress(p)
+    const sec = Math.floor(p * 3)
+    if (sec > lastSec.current && sec < 3) { lastSec.current = sec; navigator.vibrate?.(60) }
     if (p >= 1) {
+      stop()
       onFire?.()
-      setProgress(0)
       return
     }
     raf.current = requestAnimationFrame(tick)
   }
-  useEffect(() => () => cancelAnimationFrame(raf.current), [])
-  const r = size / 2 + 6
+  // Android WebView turns a still finger into a "long press" and cancels the touch (pointercancel / pointerleave),
+  // which used to reset the hold before 3 s. Only lifting the finger (anywhere on screen) stops it now.
+  const begin = () => {
+    if (holding.current) return
+    holding.current = true
+    start.current = performance.now()
+    lastSec.current = 0
+    navigator.vibrate?.(60)
+    const end = () => stop()
+    window.addEventListener('pointerup', end)
+    window.addEventListener('touchend', end)
+    window.addEventListener('mouseup', end)
+    off.current = () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('touchend', end)
+      window.removeEventListener('mouseup', end)
+    }
+    raf.current = requestAnimationFrame(tick)
+  }
+  useEffect(() => () => { cancelAnimationFrame(raf.current); off.current() }, [])
+  const active = progress > 0
+  const scale = 1 + 0.5 * progress // grows to 1.5x over the 3 s
+  const box = Math.round(size * 1.5) + 16
+  const r = (size * scale) / 2 + 6
   const c = 2 * Math.PI * r
+  const left = Math.max(1, 3 - Math.floor(progress * 3))
   return (
-    <div className="flex flex-col items-center gap-2 select-none">
-      <div className="relative grid place-items-center" style={{ width: size + 16, height: size + 16 }}>
-        <svg className="absolute inset-0 -rotate-90" height={size + 16} width={size + 16}>
-          <circle cx={size / 2 + 8} cy={size / 2 + 8} r={r - 2} fill="none" stroke="#FCA5A5" strokeWidth={4} strokeDasharray={c} strokeDashoffset={c - c * progress} strokeLinecap="round" />
-        </svg>
+    <div className="flex flex-col items-center gap-2 select-none" style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}>
+      <div className="relative grid place-items-center" style={{ width: box, height: box }}>
+        {active ? (
+          <svg className="pointer-events-none absolute inset-0 -rotate-90" height={box} width={box}>
+            <circle cx={box / 2} cy={box / 2} r={r} fill="none" stroke="#FDE68A" strokeWidth={6} strokeDasharray={c} strokeDashoffset={c - c * progress} strokeLinecap="round" />
+          </svg>
+        ) : null}
         <button
-          className="sos-pulse grid place-items-center rounded-full bg-bad text-white font-extrabold tracking-wider shadow-lg active:scale-95"
-          onPointerDown={() => {
-            start.current = performance.now()
-            raf.current = requestAnimationFrame(tick)
-          }}
-          onPointerLeave={stop}
-          onPointerUp={stop}
-          style={{ width: size, height: size, fontSize: size * 0.24, touchAction: 'none' }}
+          aria-label={label}
+          className={cx('grid place-items-center rounded-full text-white font-extrabold tracking-wider shadow-lg', active ? 'bg-red-800 ring-4 ring-amber-300' : 'sos-pulse bg-bad')}
+          onContextMenu={(e) => e.preventDefault()}
+          onMouseDown={begin}
+          onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* old WebView */ } begin() }}
+          onTouchStart={begin}
+          style={{ width: size, height: size, fontSize: size * 0.24, touchAction: 'none', transform: `scale(${scale})`, transition: active ? 'none' : 'transform .15s', WebkitTouchCallout: 'none' }}
           type="button"
         >
-          {label}
+          {active ? <span className="flex flex-col items-center leading-none"><span style={{ fontSize: size * 0.34 }}>{left}</span><span className="mt-0.5" style={{ fontSize: size * 0.13 }}>{label}</span></span> : label}
         </button>
       </div>
       {hint ? <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-300">{hint}</span> : null}

@@ -212,6 +212,8 @@ const STRINGS = {
   chooseCategory: { en: 'Choose what happened', hi: 'चुनें क्या हुआ' },
   noGpsSend: { en: 'No GPS — it will be sent without location', hi: 'GPS नहीं — बिना लोकेशन के भेजा जाएगा' },
   errMic: { en: 'Allow microphone for this app in phone settings.', hi: 'फ़ोन की सेटिंग में इस ऐप को माइक्रोफ़ोन की अनुमति दें।' },
+  showSecret: { en: 'Show what I typed', hi: 'जो लिखा वह दिखाएं' },
+  hideSecret: { en: 'Hide what I typed', hi: 'जो लिखा वह छिपाएं' },
   speakToWrite: { en: 'Speak — we will write it', hi: 'बोलिए — हम लिख देंगे' },
   listeningNow: { en: 'Listening… speak now', hi: 'सुन रहे हैं… अब बोलिए' },
   errSpeechUnsupported: { en: 'Voice typing is not available on this phone (needs the Google app). Please type or record a voice note.', hi: 'इस फ़ोन पर बोलकर लिखना उपलब्ध नहीं है (Google ऐप ज़रूरी है)। टाइप करें या वॉइस नोट रिकॉर्ड करें।' },

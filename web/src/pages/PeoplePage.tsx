@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, FileSpreadsheet, KeyRound, MapPin, Plus, ScanFace, Smartphone, UserCheck, UserX, Users } from 'lucide-react'
-import { Avatar, Button, Card, DataTable, EmptyState, Field, PageHead, StatusBadge } from '@jgp/ui'
+import { Avatar, Button, Card, DataTable, EmptyState, Field, PageHead, StatusBadge, PasswordInput } from '@jgp/ui'
 import { patch, post } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -210,7 +210,7 @@ function AddForm({ kind, sites, onClose, onSaved }: { kind: 'guards' | 'team'; s
           </Field>
         ) : null}
         <Field hint={guard ? '4–6 digits; tell the guard in person' : 'At least 8 characters; they must change it on first login'} label={guard ? 'PIN' : 'Temporary password'}>
-          <input className="input" inputMode={guard ? 'numeric' : undefined} onChange={set('secret')} required type="password" value={f.secret} />
+          <PasswordInput className="input" inputMode={guard ? 'numeric' : undefined} onChange={set('secret')} required value={f.secret} />
         </Field>
         <div className="md:col-span-3"><FormError error={error} /></div>
         <div className="flex gap-2 md:col-span-3"><Button disabled={busy} type="submit">{busy ? 'Saving…' : 'Save'}</Button><Button kind="ghost" onClick={onClose}>Cancel</Button></div>
@@ -240,7 +240,7 @@ function ResetForm({ user, onClose }: { user: GuardRow; onClose: () => void }) {
         <div className="flex items-center gap-3 text-sm"><b className="text-ok">Saved.</b> {guard ? 'Tell the guard the new PIN in person.' : 'They must choose their own password at next login.'}<Button kind="ghost" onClick={onClose} size="sm">Close</Button></div>
       ) : (
         <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
-          <Field hint={guard ? '4–6 digits' : 'At least 8 characters'} label={guard ? 'New PIN' : 'Temporary password'}><input className="input" onChange={(e) => setSecret(e.target.value)} required type="password" value={secret} /></Field>
+          <Field hint={guard ? '4–6 digits' : 'At least 8 characters'} label={guard ? 'New PIN' : 'Temporary password'}><PasswordInput className="input" onChange={(e) => setSecret(e.target.value)} required value={secret} /></Field>
           <Button disabled={busy} type="submit">Save</Button>
           <Button kind="ghost" onClick={onClose}>Cancel</Button>
           <div className="w-full"><FormError error={error} /></div>

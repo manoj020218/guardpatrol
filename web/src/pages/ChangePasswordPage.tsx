@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { KeyRound } from 'lucide-react'
-import { Button, Card, Field } from '@jgp/ui'
+import { Button, Card, Field, PasswordInput } from '@jgp/ui'
 import { post } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { FormError } from './FormError'
@@ -39,9 +39,9 @@ export function ChangePasswordPage({ forced }: { forced?: boolean }) {
           {forced ? (
             <div className="flex items-start gap-3"><KeyRound className="mt-1 text-amber-600" size={22} /><div><h1 className="text-xl font-extrabold">Choose your own password</h1><p className="text-sm text-slate-500">You logged in with a temporary password. Set a new one to continue.</p></div></div>
           ) : null}
-          <Field label={forced ? 'Temporary password' : 'Current password'}><input autoComplete="current-password" className="input" onChange={(e) => setCurrent(e.target.value)} required type="password" value={current} /></Field>
-          <Field hint="At least 8 characters" label="New password"><input autoComplete="new-password" className="input" minLength={8} onChange={(e) => setNext(e.target.value)} required type="password" value={next} /></Field>
-          <Field label="New password again"><input autoComplete="new-password" className="input" onChange={(e) => setAgain(e.target.value)} required type="password" value={again} /></Field>
+          <Field label={forced ? 'Temporary password' : 'Current password'}><PasswordInput autoComplete="current-password" className="input" onChange={(e) => setCurrent(e.target.value)} required value={current} /></Field>
+          <Field hint="At least 8 characters" label="New password"><PasswordInput autoComplete="new-password" className="input" minLength={8} onChange={(e) => setNext(e.target.value)} required value={next} /></Field>
+          <Field label="New password again"><PasswordInput autoComplete="new-password" className="input" onChange={(e) => setAgain(e.target.value)} required value={again} /></Field>
           {mismatch ? <p className="text-sm text-bad">The two passwords are not the same.</p> : null}
           {done && !forced ? <p className="text-sm font-semibold text-ok">Password changed.</p> : null}
           <FormError error={error} />

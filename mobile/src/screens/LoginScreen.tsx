@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { Button, G, cx } from '@jgp/ui'
+import { Button, G, cx, PasswordInput } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { Page } from './parts'
 
@@ -25,13 +25,13 @@ export function LoginScreen() {
           <div className="space-y-3">
             <div className={cx('text-center text-sm font-bold', G.muted)}>{t('staffLogin')}</div>
             <input autoCapitalize="none" autoComplete="username" className="input h-14 text-base" onChange={(e) => setWho(e.target.value)} placeholder={t('emailOrMobile')} required value={who} />
-            <input autoComplete="current-password" className="input h-14 text-base" onChange={(e) => setPassword(e.target.value)} placeholder={t('password')} required type="password" value={password} />
+            <PasswordInput hideLabel={t('hideSecret')} showLabel={t('showSecret')} autoComplete="current-password" className="input h-14 text-base" onChange={(e) => setPassword(e.target.value)} placeholder={t('password')} required value={password} />
             {loginError ? <p className="rounded-xl bg-bad-soft px-3 py-2 text-sm font-semibold text-bad" role="alert">{loginError}</p> : null}
           </div>
         ) : (
         <div className="space-y-3">
           <input autoComplete="tel" className="input h-14 text-lg tracking-wide" inputMode="tel" maxLength={14} onChange={(e) => setMobile(e.target.value)} placeholder={t('mobile')} required value={mobile} />
-          <input autoComplete="current-password" className="input h-14 text-center text-2xl tracking-[.6em] placeholder:text-base placeholder:tracking-normal" inputMode="numeric" maxLength={6} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={t('pin')} required type="password" value={pin} />
+          <PasswordInput hideLabel={t('hideSecret')} showLabel={t('showSecret')} autoComplete="current-password" className="input h-14 pl-12 text-center text-2xl tracking-[.6em] placeholder:text-base placeholder:tracking-normal" inputMode="numeric" maxLength={6} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder={t('pin')} required value={pin} />
           {loginError ? <p className="rounded-xl bg-bad-soft px-3 py-2 text-sm font-semibold text-bad" role="alert">{loginError}</p> : null}
         </div>
         )}

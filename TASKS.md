@@ -19,9 +19,9 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] users API with plan limits (guards, admins)
 - [x] web: login, forced password change, role menu, overview, guards, team & clients, subscription page + banners
 - [x] tenant isolation test suite (plugin + API level)
-- [x] billing platform (`Billing at IOT soft` repo, branch `feature/guardpatrol-bridge`, not merged/deployed): product seed, signup → bridge provision (90-day trial), usage ingest, superadmin list/extend/activate/suspend/unsuspend/sync → bridge subscription; 10 tests + live check against this API
+- [x] billing platform (`Billing at IOT soft` repo, merged to master + deployed on iotsoft.in 2026-12-15): product seed, signup → bridge provision (90-day trial), usage ingest, superadmin list/extend/activate/suspend/unsuspend/sync → bridge subscription; 10 tests + live check against this API
 - [x] owner confirmed paid-plan limits 500 guards / 100 sites / 20 admins / 5000 checkpoints (13 Dec 2026)
-- [ ] deploy: VPS (owner confirms) — nginx `guardpatrol.iotsoft.in`, PM2 API, Mongo db `guardpatrol`, env secrets
+- [x] deploy: trial VPS 154.61.69.200 (2026-12-14) — nginx `guardpatrol.iotsoft.in`, PM2 API, Mongo db `guardpatrol`, env secrets
 
 ## M2 Guards and attendance
 - [x] API: one phone per guard (first PIN login binds; admin "allow new phone") — OTP on new phone waits for the WhatsApp provider
@@ -34,7 +34,7 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] mobile app skeleton (Capacitor 7), login, i18n, offline store — `mobile/` (2026-12-13)
 - [x] mobile: face enrol screen with cap-face-liveness (+ plugin change: return a small JPEG thumbnail; Hindi face screen)
 - [x] mobile: check-in/out face + GPS, offline queue (EdgeFolio offlineQueue pattern) — tested on Redmi 23076RN4BI
-- [ ] mobile: signed release APK (ARM only) once the VPS API is live; Hindi check of the new app + face-screen strings
+- [x] mobile: signed release AAB/APK (0.1.1, target SDK 36); Hindi check of the new app + face-screen strings
 - [x] shifts (night = start date), guard shift, holidays, agency rules (late / early / OT / half day), monthly grid, corrections (guard app, supervisor, admin), payroll Excel + EdgeFolio ALOG file (2026-12-13)
 - [ ] owner: Hindi check of the History “Report a wrong day” strings (HINDI_STRINGS rows 165–179)
 
@@ -74,9 +74,13 @@ Legend: [ ] pending · [~] in progress · [x] done. Milestone details: PROJECT_P
 - [x] docs: INSTALL, DEPLOY, BACKUP, API, BUILD_ANDROID, KNOWN_LIMITATIONS, PHONE_TESTS, guard privacy draft
 - [x] upload key `guardpatrol` + signed AAB / APK 0.1.0 (builds/)
 - [ ] owner: battery 8 h on 2 phones, permissions Android 10–15, kill / reboot (docs/PHONE_TESTS.md)
-- [ ] owner: review privacy notice → publish at /privacy; Play Console listing + data safety + declarations
+- [x] privacy notice live at /privacy/ (+ #delete-data); Play Console listing, data safety, content rating, declarations; closed test Alpha release 2 (0.1.1) staged
+- [ ] owner: foreground-service video (unlisted YouTube) → Claude fills the declaration → owner presses Send for review
+- [x] Play review account: User.reviewMode on the demo guard (no geofence, face auto-approved, any phone; fake GPS still refused)
+- [ ] owner: phone-test speak-to-write in incident note (0.1.1); Hindi rows 228–234
 
 ## M8 Marketing
-- [ ] marketing/index.html + legal pages + signup form
+- [x] marketing page + privacy page; self-serve signup /app/signup → billing → welcome email + WhatsApp with dashboard link (2026-12-15)
+- [ ] owner: one real signup end to end (then Claude removes the test agency); terms page
 - [ ] web demo mode (simulator + guard phone panel + presenter controls) → marketing/demo
 - [ ] datasheet + guard user guide PDFs; deploy script (owner runs)

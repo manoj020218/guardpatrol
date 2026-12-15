@@ -246,6 +246,8 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 232 | `errSpeechUnsupported` | Voice typing is not available on this phone (needs the Google app). Please type or record a voice note. | इस फ़ोन पर बोलकर लिखना उपलब्ध नहीं है (Google ऐप ज़रूरी है)। टाइप करें या वॉइस नोट रिकॉर्ड करें। | |
 | 233 | `errSpeechNet` | Voice typing needs internet. Record a voice note instead. | बोलकर लिखने के लिए इंटरनेट चाहिए। इसकी जगह वॉइस नोट रिकॉर्ड करें। | |
 | 234 | `errSpeechAgain` | Couldn't catch that — tap the mic and speak again. | आवाज़ समझ नहीं आई — माइक दबाकर फिर से बोलें। | |
+| 235 | `showSecret` | Show what I typed | जो लिखा वह दिखाएं | |
+| 236 | `hideSecret` | Hide what I typed | जो लिखा वह छिपाएं | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

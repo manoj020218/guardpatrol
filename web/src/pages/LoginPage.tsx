@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, ShieldCheck } from 'lucide-react'
-import { Button, Field } from '@jgp/ui'
+import { Button, Field, PasswordInput } from '@jgp/ui'
 import { useAuth } from '../lib/auth'
 import { FormError } from './FormError'
 import { InstallCard } from './InstallCard'
@@ -50,7 +50,7 @@ export function LoginPage() {
             <p className="mt-1 text-xs font-semibold text-slate-400">Patrol proof clients trust: face check-in, QR rounds, GPS, SOS.</p>
           </div>
           <Field label="Email or mobile number"><input autoComplete="username" autoFocus={!params.get('u')} className="input" onChange={(e) => setId(e.target.value)} required value={id} /></Field>
-          <Field label="Password"><input autoComplete="current-password" autoFocus={Boolean(params.get('u'))} className="input" onChange={(e) => setPw(e.target.value)} required type="password" value={pw} /></Field>
+          <Field label="Password"><PasswordInput autoComplete="current-password" autoFocus={Boolean(params.get('u'))} className="input" onChange={(e) => setPw(e.target.value)} required value={pw} /></Field>
           <FormError error={error} />
           <Button disabled={busy} full size="lg" type="submit">{busy ? 'Logging in…' : 'Log in'}</Button>
           <p className="text-center text-sm text-slate-500">New security agency? <Link className="font-bold text-navy underline" to="/signup">Start a 3-month free trial</Link></p>
