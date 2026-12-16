@@ -116,6 +116,14 @@ class QrScanActivity : ComponentActivity() {
         bottom.addView(torchBtn, LinearLayout.LayoutParams(0, dp(56f).toInt(), 1f).apply { marginEnd = dp(8f).toInt() })
         bottom.addView(cancel, LinearLayout.LayoutParams(0, dp(56f).toInt(), 1f))
         root.addView(bottom, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        // Edge-to-edge (Android 15+): keep Torch / Cancel above the navigation bar, plus 15 dp more room.
+        val baseBottom = dp(28f + 15f).toInt()
+        bottom.setPadding(dp(16f).toInt(), 0, dp(16f).toInt(), baseBottom)
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            val nav = if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.systemBars()).bottom else @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+            bottom.setPadding(dp(16f).toInt(), 0, dp(16f).toInt(), baseBottom + nav)
+            insets
+        }
         return root
     }
 
