@@ -89,6 +89,8 @@ function IncidentDetail({ id, canManage, siteName, onClose, onChange }: { id: st
   const d = useApi<{ incident: IncidentRow }>(`/incidents/${id}`)
   const staff = useApi<{ users: UserRow[] }>(canManage ? '/users' : null)
   const [action, setAction] = useState<string | null>(null)
+  const [assignDraft, setAssignDraft] = useState<string | null>(null)
+  const [sevDraft, setSevDraft] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -97,12 +99,23 @@ function IncidentDetail({ id, canManage, siteName, onClose, onChange }: { id: st
   if (!i) return <div className="mb-3"><FormError error={d.error} /></div>
   const save = async (body: Record<string, unknown>) => {
     setBusy(true); setError(null)
-    try { await patch(`/incidents/${i.id}`, body); setNote(''); await Promise.all([d.reload(), onChange()]) } catch (e) { setError(e) } finally { setBusy(false) }
+    try { await patch(`/incidents/${i.id}`, body); setNote(''); setAssignDraft(null); setSevDraft(null); await Promise.all([d.reload(), onChange()]) } catch (e) { setError(e) } finally { setBusy(false) }
   }
   const next = INCIDENT_FLOW.filter((s) => canMove(i.status, s) && INCIDENT_FLOW.indexOf(s) === INCIDENT_FLOW.indexOf(i.status) + 1)
   const reopen = i.status === 'resolved'
   const supervisors = (staff.data?.users ?? []).filter((u) => (u.role === 'supervisor' || u.role === 'agency_admin') && u.status === 'active')
   const act = action ?? i.action ?? ''
+  const assignVal = assignDraft ?? i.assignedTo ?? ''
+  const sevVal = sevDraft ?? i.severity
+  /** Everything changed on this card but not saved yet; sent with whichever button is pressed. */
+  const edits = {
+    ...(assignVal !== (i.assignedTo ?? '') ? { assignedTo: assignVal || null } : {}),
+    ...(sevVal !== i.severity ? { severity: sevVal } : {}),
+    ...(act !== (i.action ?? '') ? { action: act } : {}),
+    ...(note ? { note } : {}),
+  }
+  const dirty = Object.keys(edits).length > 0
+  const dirtyCls = ' !border-amber-500 !bg-amber-50'
   return (
     <div className="mb-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
       <Card action={<Button icon={X} kind="ghost" onClick={onClose} size="sm" />} title={`${i.ref} · ${i.title}`}>
@@ -119,18 +132,20 @@ function IncidentDetail({ id, canManage, siteName, onClose, onChange }: { id: st
         {canManage ? (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Assign to"><select className="input" disabled={busy || i.status === 'closed'} onChange={(e) => void save({ assignedTo: e.target.value || null })} value={i.assignedTo ?? ''}><option value="">— Nobody —</option>{supervisors.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}{i.assignedTo && !supervisors.some((u) => u.id === i.assignedTo) ? <option value={i.assignedTo}>{i.assignedName}</option> : null}</select></Field>
-              <Field label="Severity"><select className="input" disabled={busy || i.status === 'closed'} onChange={(e) => void save({ severity: e.target.value })} value={i.severity}>{SEVERITIES.map((s) => <option key={s} value={s}>{SEV_LABEL[s]}</option>)}</select></Field>
+              <Field label="Assign to"><select className={'input' + (assignVal !== (i.assignedTo ?? '') ? dirtyCls : '')} disabled={busy || i.status === 'closed'} onChange={(e) => setAssignDraft(e.target.value)} value={assignVal}><option value="">— Nobody —</option>{supervisors.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}{i.assignedTo && !supervisors.some((u) => u.id === i.assignedTo) ? <option value={i.assignedTo}>{i.assignedName}</option> : null}</select></Field>
+              <Field label="Severity"><select className={'input' + (sevVal !== i.severity ? dirtyCls : '')} disabled={busy || i.status === 'closed'} onChange={(e) => setSevDraft(e.target.value)} value={sevVal}>{SEVERITIES.map((s) => <option key={s} value={s}>{SEV_LABEL[s]}</option>)}</select></Field>
             </div>
             <Field hint="Needed before resolving" label="Corrective action"><textarea className="input mt-0 h-20 py-2" disabled={i.status === 'closed'} maxLength={1000} onChange={(e) => setAction(e.target.value)} placeholder="e.g. Lock replaced with heavy-duty padlock; maintenance informed." value={act} /></Field>
             <Field label="Note for the history (optional)"><input className="input" disabled={i.status === 'closed'} maxLength={500} onChange={(e) => setNote(e.target.value)} value={note} /></Field>
             <div className="mt-2"><FormError error={error} /></div>
             {i.status !== 'closed' ? (
               <div className="mt-3 flex flex-wrap gap-2">
-                {act !== (i.action ?? '') ? <Button disabled={busy} kind="ghost" onClick={() => void save({ action: act, ...(note ? { note } : {}) })}>Save action</Button> : note ? <Button disabled={busy} kind="ghost" onClick={() => void save({ note })}>Add note</Button> : null}
-                {reopen ? <Button disabled={busy} kind="ghost" onClick={() => void save({ status: 'investigating', ...(note ? { note } : {}) })}>Reopen</Button> : null}
-                {next.map((s) => <Button disabled={busy} key={s} kind="primary" onClick={() => void save({ status: s, ...(act !== (i.action ?? '') ? { action: act } : {}), ...(note ? { note } : {}) })}>{NEXT_LABEL[s]}</Button>)}
-                {i.status !== 'resolved' && !next.includes('resolved') ? <Button disabled={busy} kind="ghost" onClick={() => void save({ status: 'resolved', ...(act !== (i.action ?? '') ? { action: act } : {}), ...(note ? { note } : {}) })}>Mark resolved</Button> : null}
+                {dirty ? <Button disabled={busy} kind="primary" onClick={() => void save(edits)}>{busy ? 'Saving…' : 'Save changes'}</Button> : null}
+                {dirty ? <Button disabled={busy} kind="ghost" onClick={() => { setAssignDraft(null); setSevDraft(null); setAction(null); setNote('') }}>Undo</Button> : null}
+                {reopen ? <Button disabled={busy} kind="ghost" onClick={() => void save({ ...edits, status: 'investigating' })}>Reopen</Button> : null}
+                {next.map((s) => <Button disabled={busy} key={s} kind={dirty ? 'ghost' : 'primary'} onClick={() => void save({ ...edits, status: s })}>{NEXT_LABEL[s]}</Button>)}
+                {i.status !== 'resolved' && !next.includes('resolved') ? <Button disabled={busy} kind="ghost" onClick={() => void save({ ...edits, status: 'resolved' })}>Mark resolved</Button> : null}
+                {dirty ? <p className="w-full text-xs text-amber-700">Unsaved changes — press Save changes.</p> : null}
               </div>
             ) : <p className="mt-2 text-xs text-slate-500">Closed incidents cannot be changed.</p>}
           </>

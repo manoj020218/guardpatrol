@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle2, FileSpreadsheet, KeyRound, MapPin, Plus, ScanFace, Smartphone, UserCheck, UserX, Users } from 'lucide-react'
+import { CheckCircle2, FileSpreadsheet, KeyRound, MapPin, Plus, Save, ScanFace, Smartphone, Undo2, UserCheck, UserX, Users } from 'lucide-react'
 import { Avatar, Button, Card, DataTable, EmptyState, Field, PageHead, StatusBadge, PasswordInput } from '@jgp/ui'
 import { patch, post } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -35,6 +35,41 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
   const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); await refresh() } catch (e) { setError(e) } }
   const closeForms = () => { setAdding(false); setResetFor(null); setSitesFor(null); setImporting(false) }
   const active = rows.filter((u) => u.status === 'active').length
+  /** Site / shift picks wait here until the admin presses Save (same habit as every other form). */
+  const [drafts, setDrafts] = useState<Record<string, { siteId: string; shiftId: string }>>({})
+  const [saving, setSaving] = useState(false)
+  const current = (u: GuardRow) => ({ siteId: u.siteIds[0] ?? '', shiftId: u.shiftId ?? '' })
+  const draftOf = (u: GuardRow) => drafts[u.id] ?? current(u)
+  const editDraft = (u: GuardRow, change: Partial<{ siteId: string; shiftId: string }>) => {
+    const next = { ...draftOf(u), ...change }
+    const now = current(u)
+    setDrafts((d) => {
+      const copy = { ...d }
+      if (next.siteId === now.siteId && next.shiftId === now.shiftId) delete copy[u.id]
+      else copy[u.id] = next
+      return copy
+    })
+  }
+  const changed = rows.filter((u) => drafts[u.id])
+  const saveDrafts = async (list: GuardRow[]) => {
+    setSaving(true); setError(null)
+    try {
+      for (const u of list) {
+        const d = drafts[u.id]
+        if (!d) continue
+        const now = current(u)
+        await patch(`/users/${u.id}`, {
+          ...(d.siteId !== now.siteId ? { siteIds: d.siteId ? [d.siteId] : [] } : {}),
+          ...(d.shiftId !== now.shiftId ? { shiftId: d.shiftId || null } : {}),
+        })
+        setDrafts((x) => { const copy = { ...x }; delete copy[u.id]; return copy })
+      }
+      await refresh()
+    } catch (e) { setError(e) } finally { setSaving(false) }
+  }
+  const undo = (u: GuardRow) => setDrafts((x) => { const copy = { ...x }; delete copy[u.id]; return copy })
+  const pickCls = 'input !h-8 !w-auto min-w-[10rem] max-w-[18rem] !py-0 text-xs [field-sizing:content]'
+  const dirtyCls = ' !border-amber-500 !bg-amber-50'
 
   const table = (
     <Card pad={false}>
@@ -46,14 +81,14 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
           rows={rows.map((u) => ({
             g: <span className="flex items-center gap-2.5"><Avatar name={u.name} size={30} /><span><b className="block text-sm">{u.name}</b><span className="text-xs text-slate-500">{[u.empId, u.phone].filter(Boolean).join(' · ')}</span></span></span>,
             site: (
-              <select aria-label={`Site of ${u.name}`} className="input !h-8 !py-0 text-xs" onChange={(e) => void act(() => patch(`/users/${u.id}`, { siteIds: e.target.value ? [e.target.value] : [] }))} value={u.siteIds[0] ?? ''}>
+              <select aria-label={`Site of ${u.name}`} className={pickCls + (draftOf(u).siteId !== current(u).siteId ? dirtyCls : '')} onChange={(e) => editDraft(u, { siteId: e.target.value })} title={sites.find((s) => s.id === draftOf(u).siteId)?.name} value={draftOf(u).siteId}>
                 <option value="">— No site —</option>
                 {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 {u.siteIds[0] && !sites.some((s) => s.id === u.siteIds[0]) ? <option value={u.siteIds[0]}>Archived site</option> : null}
               </select>
             ),
             shift: (
-              <select aria-label={`Shift of ${u.name}`} className="input !h-8 !py-0 text-xs" onChange={(e) => void act(() => patch(`/users/${u.id}`, { shiftId: e.target.value || null }))} value={u.shiftId ?? ''}>
+              <select aria-label={`Shift of ${u.name}`} className={pickCls + (draftOf(u).shiftId !== current(u).shiftId ? dirtyCls : '')} onChange={(e) => editDraft(u, { shiftId: e.target.value })} value={draftOf(u).shiftId}>
                 <option value="">{defaultShift ? `${defaultShift.name} (default)` : 'Default'}</option>
                 {shifts.filter((s) => !s.isDefault).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
@@ -63,6 +98,12 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
             s: <StatusBadge size="sm" tone={u.status === 'active' ? 'ok' : 'idle'}>{u.status === 'active' ? 'Active' : 'Disabled'}</StatusBadge>,
             x: (
               <span className="flex justify-end gap-1">
+                {drafts[u.id] ? (
+                  <>
+                    <Button disabled={saving} icon={Save} kind="primary" onClick={() => void saveDrafts([u])} size="sm">{saving ? 'Saving…' : 'Save'}</Button>
+                    <Button disabled={saving} icon={Undo2} kind="ghost" onClick={() => undo(u)} size="sm">Undo</Button>
+                  </>
+                ) : null}
                 {u.face?.state === 'approved' ? <Button icon={ScanFace} kind="ghost" onClick={() => void act(() => post(`/users/${u.id}/face`, { decision: 'redo', reason: 'Please register your face again' }))} size="sm">Face again</Button> : null}
                 {u.device ? <Button icon={Smartphone} kind="ghost" onClick={() => void act(() => post(`/users/${u.id}/device/release`, {}))} size="sm">Allow new phone</Button> : null}
                 <Button icon={KeyRound} kind="ghost" onClick={() => { closeForms(); setResetFor(u) }} size="sm">New PIN</Button>
@@ -105,6 +146,13 @@ export function PeoplePage({ kind, onChange }: { kind: 'guards' | 'team'; onChan
       {resetFor ? <ResetForm onClose={() => setResetFor(null)} user={resetFor} /> : null}
       {sitesFor ? <SitesForm onClose={() => setSitesFor(null)} onSaved={async () => { setSitesFor(null); await refresh() }} sites={sites} user={sitesFor} /> : null}
       <div className="mb-3"><FormError error={error ?? list.error} /></div>
+      {kind === 'guards' && changed.length ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <span className="flex-1">Unsaved change for {changed.map((u) => u.name).join(', ')}. Press Save so the guard's phone gets the new site / shift.</span>
+          <Button disabled={saving} icon={Save} kind="primary" onClick={() => void saveDrafts(changed)} size="sm">{saving ? 'Saving…' : changed.length > 1 ? `Save all (${changed.length})` : 'Save'}</Button>
+          <Button disabled={saving} kind="ghost" onClick={() => setDrafts({})} size="sm">Undo all</Button>
+        </div>
+      ) : null}
       {kind === 'guards' && pending.length ? (
         <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
           {table}
