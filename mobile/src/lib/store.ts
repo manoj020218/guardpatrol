@@ -19,4 +19,6 @@ export const K = {
   patrol: 'jgp.patrol',
   /** supervisor / admin using the phone for the SOS alarm: { name, role } */
   staff: 'jgp.staff',
+  /** `at` of the site / shift change the guard already tapped OK on (sent to the server when online). */
+  noticeSeen: 'jgp.noticeSeen',
 } as const

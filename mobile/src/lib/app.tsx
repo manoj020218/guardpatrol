@@ -18,7 +18,7 @@ export type Result =
 
 type Ctx = {
   lang: Lang; setLang: (l: Lang) => void; t: (k: StringKey, vars?: Record<string, string | number>) => string
-  phase: 'starting' | 'login' | 'ready'; boot: Boot | null; online: boolean; pending: number; gpsAcc: number | null; gpsOn: boolean | null
+  phase: 'starting' | 'login' | 'ready'; boot: Boot | null; noticeSeen: string | null; ackNotice: (at: string) => Promise<void>; online: boolean; pending: number; gpsAcc: number | null; gpsOn: boolean | null
   view: View; setView: (v: View) => void; busy: Busy; result: Result | null; clearResult: () => void
   loginError: string | null; deviceModel: string
   /** Set when a supervisor / admin uses this phone (SOS alarm mode). */
@@ -67,6 +67,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(true)
   const [staff, setStaff] = useState<Staff | null>(null)
   const template = useRef<number[] | null>(null)
+  const [noticeSeen, setNoticeSeen] = useState<string | null>(null)
+  const ackNotice = useCallback(async (at: string) => {
+    setNoticeSeen(at); await save(K.noticeSeen, at)
+    try { await post('/mobile/notice/seen', { at }) } catch { /* offline: sent again on the next refresh */ }
+  }, [])
 
   const errText = useCallback((e: unknown) => {
     const code = codeOf(e)
@@ -99,6 +104,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const b = await api<Boot & { ok: true }>('/mobile/bootstrap')
       await keepBoot(b)
+      // OK tapped while offline: tell the server now.
+      if (b.notice && b.notice.at === (await load<string>(K.noticeSeen))) void post('/mobile/notice/seen', { at: b.notice.at }).catch(() => undefined)
       if (b.face.state === 'approved') {
         const tpl = await api<{ embedding: number[] }>('/mobile/face/template')
         template.current = tpl.embedding
@@ -123,6 +130,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const d = await getDevice()
       setDevice(d.deviceUid); setDeviceModel(d.model)
       const l = await load<Lang>(K.lang); if (l) setLangState(l)
+      setNoticeSeen(await load<string>(K.noticeSeen))
       const st = await Network.getStatus(); setOnline(st.connected)
       void checkGps()
       await countPending()
@@ -172,6 +180,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const id = setInterval(() => void sync(), 60_000)
     return () => clearInterval(id)
   }, [pending, online, active, sync])
+
+  // Site / shift change from the admin reaches an open app within a few minutes (no push service).
+  useEffect(() => {
+    if (staff || phase !== 'ready' || !online || !active) return
+    const id = setInterval(() => void refresh().catch(() => undefined), 3 * 60_000)
+    return () => clearInterval(id)
+  }, [staff, phase, online, active, refresh])
 
   // Volume Up pressed 3 times (MainActivity) → SOS screen, same as holding the button. Guards only, once set up.
   useEffect(() => {
@@ -295,7 +310,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const value: Ctx = {
-    lang, setLang, t, phase, boot, online, pending, gpsAcc, gpsOn, view, setView, busy, result, clearResult: () => setResult(null), loginError, deviceModel,
+    lang, setLang, t, phase, boot, noticeSeen, ackNotice, online, pending, gpsAcc, gpsOn, view, setView, busy, result, clearResult: () => setResult(null), loginError, deviceModel,
     staff, login, loginStaff, logout, startWatch, refresh: () => refresh().catch(() => undefined), enrol, startDuty: () => punch('in'), endDuty: () => punch('out'), uploadNow: sync,
   }
   return <C.Provider value={value}>{children}</C.Provider>

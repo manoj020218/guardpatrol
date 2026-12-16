@@ -4,7 +4,7 @@ import { LoginScreen } from './screens/LoginScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
 import { MenuScreen } from './screens/MenuScreen'
-import { BusyOverlay, ResultScreen } from './screens/Overlays'
+import { BusyOverlay, PostingNoticeScreen, ResultScreen } from './screens/Overlays'
 import { RoundScreen, ScanResultScreen } from './screens/PatrolScreens'
 import { IncidentScreen } from './screens/IncidentScreen'
 import { SosScreen } from './screens/SosScreen'
@@ -19,6 +19,7 @@ export function App() {
   return (
     <>
       {phase === 'login' ? <LoginScreen /> : staff ? <SupervisorApp /> : view === 'sos' ? <SosScreen /> : result ? <ResultScreen /> : answer ? <ScanResultScreen /> : view === 'round' ? <RoundScreen /> : view === 'incident' ? <IncidentScreen /> : view === 'handover' ? <HandoverScreen /> : view === 'history' ? <HistoryScreen /> : view === 'menu' ? <MenuScreen /> : <HomeScreen />}
+      {phase === 'ready' && !staff ? <PostingNoticeScreen /> : null}
       <BusyOverlay />
     </>
   )

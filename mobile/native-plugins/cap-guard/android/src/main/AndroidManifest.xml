@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Android 11+: find the phone's text-to-speech engine (spoken site / shift change alert). -->
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
     <application>
         <activity
             android:name="com.iotsoft.guardpatrol.capguard.QrScanActivity"

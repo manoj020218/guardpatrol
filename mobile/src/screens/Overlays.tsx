@@ -1,4 +1,6 @@
-import { CheckCircle2, Loader2, MapPin, ScanFace, XCircle } from 'lucide-react'
+import { useEffect } from 'react'
+import { BellRing, CheckCircle2, Loader2, MapPin, ScanFace, XCircle } from 'lucide-react'
+import { GuardDevice } from '@jgp/cap-guard'
 import { Button, G, VerifyChip, cx } from '@jgp/ui'
 import { useApp } from '../lib/app'
 import { Page, hhmm } from './parts'
@@ -50,5 +52,51 @@ export function ResultScreen() {
       </div>
       <div className="p-5"><Button full kind="primary" onClick={clearResult} size="xl">OK</Button></div>
     </Page>
+  )
+}
+
+/**
+ * Admin moved this guard to another site / shift: full-screen card with beeps, vibration and the change spoken
+ * aloud, until the guard taps OK (the admin sees "Guard saw the change"). Repeats the sound every 60 s while open.
+ */
+export function PostingNoticeScreen() {
+  const { boot, noticeSeen, ackNotice, t, lang, view } = useApp()
+  const n = boot?.notice
+  const show = !!n && n.at !== noticeSeen && view !== 'sos'
+  const siteTo = n?.sites?.to.join(', ') || null
+  const shiftTo = n?.shift?.to ?? null
+  const say = [siteTo ? t('noticeSaySite', { x: siteTo }) : null, shiftTo ? t('noticeSayShift', { x: shiftTo }) : null].filter(Boolean).join(' ')
+  useEffect(() => {
+    if (!show) return
+    const ring = () => { navigator.vibrate?.([500, 200, 500, 200, 500]); void GuardDevice.announce({ text: say, lang }).catch(() => undefined) }
+    ring()
+    const id = setInterval(ring, 60_000)
+    return () => clearInterval(id)
+  }, [show, say, lang])
+  if (!show || !n) return null
+  const d = new Date(n.at).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col bg-navy text-white">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
+        <BellRing className="animate-pulse text-amber" size={72} />
+        <h1 className="text-2xl font-extrabold">{t('noticeTitle')}</h1>
+        {n.sites ? (
+          <div className="w-full rounded-2xl bg-white/10 p-4">
+            <div className="text-xs font-bold uppercase tracking-wide text-amber">{t('noticeSite')}</div>
+            <div className="mt-1 text-2xl font-extrabold">{siteTo}</div>
+            {n.sites.from.length ? <div className="mt-1 text-sm text-white/70">{t('noticeWas', { x: n.sites.from.join(', ') })}</div> : null}
+          </div>
+        ) : null}
+        {n.shift ? (
+          <div className="w-full rounded-2xl bg-white/10 p-4">
+            <div className="text-xs font-bold uppercase tracking-wide text-amber">{t('noticeShift')}</div>
+            <div className="mt-1 text-xl font-extrabold">{shiftTo ?? '—'}</div>
+            {n.shift.from ? <div className="mt-1 text-sm text-white/70">{t('noticeWas', { x: n.shift.from })}</div> : null}
+          </div>
+        ) : null}
+        <p className="text-sm text-white/80">{t('noticeWhen', { d })}</p>
+      </div>
+      <div className="p-5"><Button full kind="accent" onClick={() => void ackNotice(n.at)} size="xl">{t('noticeOk')}</Button></div>
+    </div>
   )
 }

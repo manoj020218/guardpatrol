@@ -253,6 +253,14 @@ const STRINGS = {
   gotIt: { en: 'Got it', hi: 'समझ गया' },
   newAgency: { en: 'New security agency?', hi: 'नई सिक्योरिटी एजेंसी?' },
   newAgencyLine: { en: 'Run your guards with face, GPS and QR proof — free for 3 months', hi: 'अपने गार्ड चेहरा, GPS और QR सबूत के साथ चलाएं — 3 महीने फ़्री' },
+  noticeTitle: { en: "Your duty has changed", hi: "आपकी ड्यूटी बदल गई है" },
+  noticeSite: { en: "New site", hi: "नई साइट" },
+  noticeShift: { en: "New shift", hi: "नई शिफ्ट" },
+  noticeWas: { en: "Earlier: {x}", hi: "पहले: {x}" },
+  noticeWhen: { en: "Changed by your agency on {d}. It applies from your next duty.", hi: "आपकी एजेंसी ने {d} को बदला। यह आपकी अगली ड्यूटी से लागू है।" },
+  noticeOk: { en: "OK, understood", hi: "ठीक है, समझ गया" },
+  noticeSaySite: { en: "Attention. Your duty site has changed. New site: {x}.", hi: "ध्यान दें। आपकी ड्यूटी की साइट बदल गई है। नई साइट: {x}।" },
+  noticeSayShift: { en: "Your shift has changed. New shift: {x}.", hi: "आपकी शिफ्ट बदल गई है। नई शिफ्ट: {x}।" },
 } as const
 
 export type StringKey = keyof typeof STRINGS

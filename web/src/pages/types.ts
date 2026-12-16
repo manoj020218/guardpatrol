@@ -7,7 +7,7 @@ export type SubscriptionInfo = {
   features: string[]
 }
 
-export type UserRow = { id: string; role: Role; name: string; email: string | null; phone: string | null; empId: string | null; siteIds: string[]; shiftId?: string | null; status: 'active' | 'disabled'; lastLoginAt: string | null }
+export type UserRow = { id: string; role: Role; name: string; email: string | null; phone: string | null; empId: string | null; siteIds: string[]; shiftId?: string | null; status: 'active' | 'disabled'; lastLoginAt: string | null; posting?: { at: string; seenAt: string | null } | null }
 
 export type Emergency = { label: string; number: string; onSos: boolean }
 export type Site = { id: string; name: string; clientName: string | null; address: string | null; lat: number; lng: number; radiusM: number; minAccuracyM: number; timezone: string; emergency: Emergency[]; status: 'active' | 'archived' }

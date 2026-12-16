@@ -259,6 +259,14 @@ Notes: SOS, GPS, QR, OTP, PIN, ID are kept in English letters on purpose (guards
 | 245 | `gotIt` | Got it | समझ गया | |
 | 246 | `newAgency` | New security agency? | नई सिक्योरिटी एजेंसी? | |
 | 247 | `newAgencyLine` | Run your guards with face, GPS and QR proof — free for 3 months | अपने गार्ड चेहरा, GPS और QR सबूत के साथ चलाएं — 3 महीने फ़्री | |
+| 248 | `noticeTitle` | Your duty has changed | आपकी ड्यूटी बदल गई है | |
+| 249 | `noticeSite` | New site | नई साइट | |
+| 250 | `noticeShift` | New shift | नई शिफ्ट | |
+| 251 | `noticeWas` | Earlier: {x} | पहले: {x} | |
+| 252 | `noticeWhen` | Changed by your agency on {d}. It applies from your next duty. | आपकी एजेंसी ने {d} को बदला। यह आपकी अगली ड्यूटी से लागू है। | |
+| 253 | `noticeOk` | OK, understood | ठीक है, समझ गया | |
+| 254 | `noticeSaySite` | Attention. Your duty site has changed. New site: {x}. | ध्यान दें। आपकी ड्यूटी की साइट बदल गई है। नई साइट: {x}। | |
+| 255 | `noticeSayShift` | Your shift has changed. New shift: {x}. | आपकी शिफ्ट बदल गई है। नई शिफ्ट: {x}। | |
 
 ## Face screen (native, Android) — 13 Dec 2026, please check
 

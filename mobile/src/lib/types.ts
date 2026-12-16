@@ -8,4 +8,7 @@ export type Boot = {
   face: { state: 'none' | 'pending' | 'approved' | 'rejected'; rejectReason: string | null }
   duty: Duty | null
   serverTime: string
+  /** Admin changed this guard's site / shift and the guard has not tapped OK yet. */
+  notice?: PostingNotice | null
 }
+export type PostingNotice = { at: string; sites: { from: string[]; to: string[] } | null; shift: { from: string | null; to: string | null } | null }

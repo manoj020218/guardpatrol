@@ -62,6 +62,8 @@ export interface GuardDevicePlugin {
   openAutostart(): Promise<{ makerPage: boolean }>
   /** tel: / whatsapp: / https: link handed to Android. */
   openUrl(options: { url: string }): Promise<void>
+  /** Beeps, then speaks the text (lang 'hi' | 'en'). For the site / shift change alert. */
+  announce(options: { text: string; lang: 'hi' | 'en' }): Promise<void>
 }
 
 export interface SosWatchStatus {

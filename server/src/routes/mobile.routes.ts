@@ -11,6 +11,7 @@ import { FaceTemplate } from '../models/FaceTemplate'
 import { Site } from '../models/Site'
 import { Tenant, settingsOf } from '../models/Tenant'
 import { User } from '../models/User'
+import { Shift } from '../models/Shift'
 import { authenticate, requirePermission } from '../middleware/auth'
 import { requireBoundDevice } from '../middleware/device'
 import { validateBody } from '../middleware/validate'
@@ -45,14 +46,16 @@ mobileRouter.get('/bootstrap', asyncHandler(async (req, res) => {
     Site.find({ _id: { $in: me.siteIds }, status: 'active' }).lean(),
     FaceTemplate.findOne({ userId: me.id }, { state: 1, rejectReason: 1 }).lean(),
     Attendance.findOne({ guardId: me.id, status: 'on_duty' }).lean(),
-    User.findById(me.id, { empId: 1, phone: 1 }).lean(),
+    User.findById(me.id, { empId: 1, phone: 1, shiftId: 1, postingNotice: 1 }).lean(),
     // For the guard's own WhatsApp / call button on the SOS screen (works with our server down).
     User.find({ role: 'supervisor', status: 'active', siteIds: { $in: me.siteIds }, phone: { $type: 'string' } }, { name: 1, phone: 1, siteIds: 1 }).limit(20).lean(),
   ])
   if (!tenant) throw AppError.notFound('Agency')
+  const notice = await postingNotice(self, sites.map((s) => s.name))
   res.json({
     ok: true,
     me: { id: me.id, name: me.name, empId: self?.empId ?? null, phone: self?.phone ?? null },
+    notice,
     agency: { name: tenant.name, ...(({ keepFacePhotos: _k, ...rest }) => rest)(settingsOf(tenant)) },
     sites: sites.map((s) => reviewSite(s, me.reviewMode)).map((s) => ({ id: String(s._id), name: s.name, lat: s.lat, lng: s.lng, radiusM: s.radiusM, minAccuracyM: s.minAccuracyM, timezone: s.timezone, sos: sosNumbers(s, tenant.defaultEmergency), supervisors: sups.filter((u) => (u.siteIds ?? []).map(String).includes(String(s._id))).slice(0, 2).map((u) => ({ name: u.name, phone: u.phone })) })),
     face: { state: face?.state ?? 'none', rejectReason: face?.rejectReason ?? null },
@@ -60,6 +63,23 @@ mobileRouter.get('/bootstrap', asyncHandler(async (req, res) => {
     serverTime: new Date().toISOString(),
   })
 }))
+
+type NoticeSrc = { shiftId?: unknown; postingNotice?: { at?: Date | null; sitesChanged?: boolean | null; fromSiteIds?: unknown[]; shiftChanged?: boolean | null; fromShiftId?: unknown; seenAt?: Date | null } | null } | null
+/** Site / shift change the guard has not confirmed yet → shown on the phone with sound. */
+async function postingNotice(self: NoticeSrc, siteNames: string[]) {
+  const n = self?.postingNotice
+  if (!n?.at || n.seenAt) return null
+  const shiftName = async (id: unknown) => {
+    const sh = id ? await Shift.findById(id, { name: 1 }).lean() : await Shift.findOne({ isDefault: true }, { name: 1 }).lean()
+    return sh?.name ?? null
+  }
+  const from = n.sitesChanged && n.fromSiteIds?.length ? (await Site.find({ _id: { $in: n.fromSiteIds } }, { name: 1 }).lean()).map((s) => s.name) : []
+  return {
+    at: n.at.toISOString(),
+    sites: n.sitesChanged ? { from, to: siteNames } : null,
+    shift: n.shiftChanged ? { from: await shiftName(n.fromShiftId), to: await shiftName(self?.shiftId) } : null,
+  }
+}
 
 const embedding = z.array(z.number().finite().min(-1.0001).max(1.0001)).length(FACE_DIM)
 const enrolBody = z.object({
@@ -208,6 +228,14 @@ mobileRouter.post('/sos/:id/safe', objectIdParam, asyncHandler(async (req, res) 
 }))
 
 /* Wake-up alarm + phone-off watch: the phone's background service gets its own key while on duty. */
+/** Guard tapped "OK" on the site / shift change card. `at` = the notice they saw (a newer change stays unseen). */
+mobileRouter.post('/notice/seen', validateBody(z.object({ at: z.string().datetime() }).strict()), asyncHandler(async (req, res) => {
+  const at = new Date((req.body as { at: string }).at)
+  const r = await User.updateOne({ _id: req.user!.id, 'postingNotice.at': at, 'postingNotice.seenAt': null }, { $set: { 'postingNotice.seenAt': new Date() } })
+  if (r.modifiedCount) await audit(req, { tenantId: req.user!.tenantId, action: 'user.posting_seen', targetType: 'user', targetId: req.user!.id })
+  res.json({ ok: true })
+}))
+
 mobileRouter.post('/duty/watch', asyncHandler(async (req, res) => {
   res.status(201).json({ ok: true, token: await newDutyWatch(req, req.headers['x-device-uid'] as string | undefined) })
 }))

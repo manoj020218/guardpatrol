@@ -51,8 +51,9 @@ async function assertLimit(tenantId: string, role: string): Promise<void> {
   if ((role === 'agency_admin' || role === 'supervisor') && usage.admins >= t.limits.admins) throw AppError.limit(`Your plan allows ${t.limits.admins} admins and supervisors.`)
 }
 
-const view = (u: { _id: unknown; role: string; name: string; email?: string | null; phone?: string | null; empId?: string | null; siteIds?: unknown[]; shiftId?: unknown; status: string; lastLoginAt?: Date | null }) => ({
+const view = (u: { _id: unknown; role: string; name: string; email?: string | null; phone?: string | null; empId?: string | null; siteIds?: unknown[]; shiftId?: unknown; status: string; lastLoginAt?: Date | null; postingNotice?: { at?: Date | null; seenAt?: Date | null } | null }) => ({
   id: String(u._id), role: u.role, name: u.name, email: u.email ?? null, phone: u.phone ?? null, empId: u.empId ?? null, siteIds: (u.siteIds ?? []).map(String), shiftId: u.shiftId ? String(u.shiftId) : null, status: u.status, lastLoginAt: u.lastLoginAt ?? null,
+  posting: u.postingNotice?.at ? { at: u.postingNotice.at, seenAt: u.postingNotice.seenAt ?? null } : null,
 })
 
 usersRouter.get('/', asyncHandler(async (req, res) => {
@@ -186,10 +187,28 @@ usersRouter.patch('/:id', validateBody(patchBody), asyncHandler(async (req, res)
   await assertSites(b.siteIds)
   if (b.shiftId !== undefined && u.role !== 'guard') throw AppError.badRequest('Only guards have a shift', 'NOT_GUARD')
   await assertShift(b.shiftId)
+  const oldSites = (u.siteIds ?? []).map(String)
+  const oldShift = u.shiftId ? String(u.shiftId) : null
   if (b.shiftId !== undefined) u.set('shiftId', b.shiftId ?? undefined)
   if (b.name !== undefined) u.name = b.name
   if (b.empId !== undefined) u.empId = b.empId
   if (b.siteIds) u.siteIds = b.siteIds.map((s) => new Types.ObjectId(s)) as unknown as typeof u.siteIds
+  if (u.role === 'guard') {
+    const sitesChanged = !!b.siteIds && b.siteIds.length > 0 && [...new Set(b.siteIds)].sort().join() !== [...oldSites].sort().join()
+    const shiftChanged = b.shiftId !== undefined && (b.shiftId ?? null) !== oldShift
+    if (sitesChanged || shiftChanged) {
+      // Keep the guard's "from" of a change not yet seen, so two quick edits still read "A → C".
+      const prev = u.postingNotice && !u.postingNotice.seenAt ? u.postingNotice : null
+      u.set('postingNotice', {
+        at: new Date(),
+        sitesChanged: sitesChanged || !!prev?.sitesChanged,
+        fromSiteIds: prev?.sitesChanged ? prev.fromSiteIds : oldSites.map((s) => new Types.ObjectId(s)),
+        shiftChanged: shiftChanged || !!prev?.shiftChanged,
+        fromShiftId: prev?.shiftChanged ? prev.fromShiftId : (oldShift ? new Types.ObjectId(oldShift) : undefined),
+        seenAt: undefined,
+      })
+    }
+  }
   if (b.status) u.status = b.status
   if (b.resetSecret) {
     if (u.role === 'guard') {

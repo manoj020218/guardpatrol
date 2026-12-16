@@ -39,4 +39,8 @@ export class GuardDeviceWeb extends WebPlugin implements GuardDevicePlugin {
   async allowBackground(): Promise<void> {}
   async openAutostart(): Promise<{ makerPage: boolean }> { return { makerPage: false } }
   async openUrl({ url }: { url: string }): Promise<void> { window.open(url, '_blank') }
+  /** Browser: speech synthesis if the browser has it. */
+  async announce(o: { text: string; lang: 'hi' | 'en' }): Promise<void> {
+    try { const u = new SpeechSynthesisUtterance(o.text); u.lang = o.lang === 'en' ? 'en-IN' : 'hi-IN'; speechSynthesis.speak(u) } catch { /* no speech */ }
+  }
 }

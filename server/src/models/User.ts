@@ -22,6 +22,11 @@ const userSchema = new Schema(
     status: { type: String, enum: ['active', 'disabled'], default: 'active' },
     mustChangePassword: { type: Boolean, default: false },
     lastLoginAt: Date,
+    /** Guards: admin changed the site or shift; the phone shows it (with sound) until the guard taps "OK". */
+    postingNotice: {
+      type: new Schema({ at: Date, fromSiteIds: [Schema.Types.ObjectId], sitesChanged: Boolean, fromShiftId: Schema.Types.ObjectId, shiftChanged: Boolean, seenAt: Date }, { _id: false }),
+      default: undefined,
+    },
     /** Google Play review account only: no site geofence, face auto-approved, any phone. Set by script, never in the UI. */
     reviewMode: { type: Boolean, default: false },
   },

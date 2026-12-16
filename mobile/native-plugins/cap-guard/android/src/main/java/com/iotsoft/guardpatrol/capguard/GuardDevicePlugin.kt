@@ -26,6 +26,12 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import java.time.Instant
+import java.util.Locale
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
 
 @CapacitorPlugin(
     name = "GuardDevice",
@@ -258,4 +264,33 @@ class GuardDevicePlugin : Plugin() {
             call.resolve()
         } catch (e: Exception) { call.reject("No app can open this", "NO_APP") }
     }
+
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+
+    /**
+     * Site / shift changed: 3 beeps, then the message spoken aloud (Hindi or English voice of the phone).
+     * Plays on the notification stream, so it follows the phone's ring volume. No voice installed → beeps only.
+     */
+    @PluginMethod
+    fun announce(call: PluginCall) {
+        val text = call.getString("text") ?: ""
+        val lang = call.getString("lang") ?: "hi"
+        try { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 100).startTone(ToneGenerator.TONE_PROP_BEEP2, 1200) } catch (_: Exception) { }
+        val speak = {
+            val t = tts
+            if (t != null && ttsReady && text.isNotEmpty()) {
+                val loc = if (lang == "en") Locale("en", "IN") else Locale("hi", "IN")
+                val ok = t.setLanguage(loc)
+                if (ok >= TextToSpeech.LANG_AVAILABLE || lang == "en") t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jgp-notice")
+            }
+        }
+        val h = Handler(Looper.getMainLooper())
+        if (tts == null) {
+            tts = TextToSpeech(context.applicationContext) { status -> ttsReady = status == TextToSpeech.SUCCESS; h.postDelayed({ speak() }, 1300) }
+        } else h.postDelayed({ speak() }, 1300)
+        call.resolve()
+    }
+
+    override fun handleOnDestroy() { try { tts?.shutdown() } catch (_: Exception) { }; tts = null; super.handleOnDestroy() }
 }
