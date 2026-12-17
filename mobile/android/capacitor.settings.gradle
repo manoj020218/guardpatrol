@@ -14,6 +14,9 @@ project(':capacitor-network').projectDir = new File('../../node_modules/.pnpm/@c
 include ':capacitor-preferences'
 project(':capacitor-preferences').projectDir = new File('../../node_modules/.pnpm/@capacitor+preferences@7.0.4_@capacitor+core@7.6.11/node_modules/@capacitor/preferences/android')
 
+include ':capacitor-push-notifications'
+project(':capacitor-push-notifications').projectDir = new File('../../node_modules/.pnpm/@capacitor+push-notifications@7.0.7_@capacitor+core@7.6.11/node_modules/@capacitor/push-notifications/android')
+
 include ':jgp-cap-face-liveness'
 project(':jgp-cap-face-liveness').projectDir = new File('../native-plugins/cap-face-liveness/android')
 

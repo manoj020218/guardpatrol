@@ -21,4 +21,6 @@ export const K = {
   staff: 'jgp.staff',
   /** `at` of the site / shift change the guard already tapped OK on (sent to the server when online). */
   noticeSeen: 'jgp.noticeSeen',
+  /** last Firebase push token sent to the server */
+  pushToken: 'jgp.pushToken',
 } as const

@@ -22,6 +22,8 @@ const userSchema = new Schema(
     status: { type: String, enum: ['active', 'disabled'], default: 'active' },
     mustChangePassword: { type: Boolean, default: false },
     lastLoginAt: Date,
+    /** Firebase push token of the guard's phone (one bound phone per guard). */
+    push: { type: new Schema({ token: String, at: Date }, { _id: false }), default: undefined },
     /** Guards: admin changed the site or shift; the phone shows it (with sound) until the guard taps "OK". */
     postingNotice: {
       type: new Schema({ at: Date, fromSiteIds: [Schema.Types.ObjectId], sitesChanged: Boolean, fromShiftId: Schema.Types.ObjectId, shiftChanged: Boolean, seenAt: Date }, { _id: false }),
@@ -36,6 +38,7 @@ userSchema.plugin(tenantPlugin)
 userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } })
 userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: 'string' } } })
 userSchema.index({ tenantId: 1, role: 1, status: 1 })
+userSchema.index({ 'push.token': 1 }, { sparse: true })
 
 export type UserShape = InferSchemaType<typeof userSchema>
 export type UserDoc = HydratedDocument<UserShape>

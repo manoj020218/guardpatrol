@@ -11,6 +11,7 @@ import { FaceTemplate } from '../models/FaceTemplate'
 import { Site } from '../models/Site'
 import { Tenant, settingsOf } from '../models/Tenant'
 import { User } from '../models/User'
+import { runUnscoped } from '../db/tenantContext'
 import { Shift } from '../models/Shift'
 import { authenticate, requirePermission } from '../middleware/auth'
 import { requireBoundDevice } from '../middleware/device'
@@ -233,6 +234,14 @@ mobileRouter.post('/notice/seen', validateBody(z.object({ at: z.string().datetim
   const at = new Date((req.body as { at: string }).at)
   const r = await User.updateOne({ _id: req.user!.id, 'postingNotice.at': at, 'postingNotice.seenAt': null }, { $set: { 'postingNotice.seenAt': new Date() } })
   if (r.modifiedCount) await audit(req, { tenantId: req.user!.tenantId, action: 'user.posting_seen', targetType: 'user', targetId: req.user!.id })
+  res.json({ ok: true })
+}))
+
+/** Firebase push token of this phone (site / shift change alert with the app closed). One phone → one guard. */
+mobileRouter.post('/push-token', validateBody(z.object({ token: z.string().min(20).max(4096) }).strict()), asyncHandler(async (req, res) => {
+  const token = (req.body as { token: string }).token
+  await runUnscoped(() => User.updateMany({ 'push.token': token, _id: { $ne: req.user!.id } }, { $unset: { push: 1 } }))
+  await User.updateOne({ _id: req.user!.id }, { $set: { push: { token, at: new Date() } } })
   res.json({ ok: true })
 }))
 

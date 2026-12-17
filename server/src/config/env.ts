@@ -20,6 +20,8 @@ const schema = z.object({
   SMTP_URL: z.string().default(''),
   MAIL_FROM: z.string().default('Jenix Guard Patrol <no-reply@iotsoft.in>'),
   LOG_LEVEL: z.string().default('info'),
+  /** Firebase service-account JSON file (push to guard phones). Empty = no push; the app still checks on open. */
+  FCM_SERVICE_ACCOUNT_FILE: z.string().default(''),
 })
 
 const parsed = schema.safeParse(process.env)

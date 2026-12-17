@@ -10,3 +10,8 @@ local.properties
 
 server/load/prof/
 server/load/*.log
+
+# Firebase (push): app config stays local; the service-account key is a secret and never goes in git
+mobile/android/app/google-services.json
+*service-account*.json
+fcm-sa.json

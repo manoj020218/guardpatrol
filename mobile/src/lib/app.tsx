@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { App as CapApp } from '@capacitor/app'
 import { Network } from '@capacitor/network'
+import { Capacitor } from '@capacitor/core'
+import { PushNotifications } from '@capacitor/push-notifications'
 import { checkGeofence, faceScorePct, makeT, type Lang, type StringKey } from '@jgp/shared'
 import { GuardDevice } from '@jgp/cap-guard'
 import { ApiError, NetworkError, api, apiBase, clearTokens, hasSession, post, setDevice, setTokens } from './api'
@@ -46,6 +48,8 @@ const uuid = (): string => {
   const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
+
+const isNativeApp = () => Capacitor.isNativePlatform()
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>('hi')
@@ -180,6 +184,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const id = setInterval(() => void sync(), 60_000)
     return () => clearInterval(id)
   }, [pending, online, active, sync])
+
+  // Push (Firebase): site / shift change reaches the phone with the app closed. Guards only, once logged in.
+  const guardId = boot?.me.id ?? null
+  useEffect(() => {
+    if (!__PUSH__ || staff || phase !== 'ready' || !guardId || !isNativeApp()) return
+    const subs = [
+      PushNotifications.addListener('registration', (r) => {
+        void (async () => {
+          const last = await load<string>(K.pushToken)
+          if (last === `${guardId}:${r.value}`) return
+          try { await post('/mobile/push-token', { token: r.value }); await save(K.pushToken, `${guardId}:${r.value}`) } catch { /* offline: sent on the next start */ }
+        })()
+      }),
+      // App open: fetch the change now (the card with sound shows itself).
+      PushNotifications.addListener('pushNotificationReceived', () => { void refresh().catch(() => undefined) }),
+      PushNotifications.addListener('pushNotificationActionPerformed', () => { void refresh().catch(() => undefined) }),
+    ]
+    void (async () => {
+      try {
+        let p = await PushNotifications.checkPermissions()
+        if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') p = await PushNotifications.requestPermissions()
+        if (p.receive !== 'granted') return
+        await PushNotifications.createChannel({ id: 'duty_changes', name: 'Duty changes', description: 'Your site or shift was changed', importance: 5, visibility: 1, vibration: true })
+        await PushNotifications.register()
+      } catch { /* no Google Play services: the app still checks on open */ }
+    })()
+    return () => { subs.forEach((p) => void p.then((h) => h.remove())) }
+  }, [staff, phase, guardId, refresh])
 
   // Site / shift change from the admin reaches an open app within a few minutes (no push service).
   useEffect(() => {

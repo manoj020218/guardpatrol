@@ -15,6 +15,8 @@ import { audit } from '../services/audit.service'
 import { countUsage } from '../services/usage.service'
 import { checkImport, importTemplate, shiftIdByName, siteIdByName } from '../services/guardImport.service'
 import { asyncHandler } from '../utils/asyncHandler'
+import { sendPush } from '../services/push.service'
+import { logger } from '../config/logger'
 import { AppError } from '../utils/AppError'
 import { isPhone, normalizePhone } from '../utils/phone'
 
@@ -193,6 +195,7 @@ usersRouter.patch('/:id', validateBody(patchBody), asyncHandler(async (req, res)
   if (b.name !== undefined) u.name = b.name
   if (b.empId !== undefined) u.empId = b.empId
   if (b.siteIds) u.siteIds = b.siteIds.map((s) => new Types.ObjectId(s)) as unknown as typeof u.siteIds
+  let notify = false
   if (u.role === 'guard') {
     const sitesChanged = !!b.siteIds && b.siteIds.length > 0 && [...new Set(b.siteIds)].sort().join() !== [...oldSites].sort().join()
     const shiftChanged = b.shiftId !== undefined && (b.shiftId ?? null) !== oldShift
@@ -207,6 +210,7 @@ usersRouter.patch('/:id', validateBody(patchBody), asyncHandler(async (req, res)
         fromShiftId: prev?.shiftChanged ? prev.fromShiftId : (oldShift ? new Types.ObjectId(oldShift) : undefined),
         seenAt: undefined,
       })
+      notify = true
     }
   }
   if (b.status) u.status = b.status
@@ -221,6 +225,18 @@ usersRouter.patch('/:id', validateBody(patchBody), asyncHandler(async (req, res)
     }
   }
   await u.save()
+  if (notify && u.push?.token && u.status === 'active') void pushPostingChange(u.push.token, { name: u.name, siteIds: (u.siteIds ?? []).map(String), shiftId: u.shiftId ? String(u.shiftId) : null, sites: !!u.postingNotice?.sitesChanged, shift: !!u.postingNotice?.shiftChanged }).catch((e) => logger.warn({ err: (e as Error).message }, 'push: posting change'))
   await audit(req, { tenantId: req.user!.tenantId, action: 'user.updated', targetType: 'user', targetId: String(u._id), meta: { fields: Object.keys(b).filter((k) => k !== 'resetSecret'), secretReset: Boolean(b.resetSecret) } })
   res.json({ ok: true, user: view(u.toObject()) })
 }))
+
+/** Phone closed or in the background: a notification with sound; opening it shows the full alert card. */
+async function pushPostingChange(token: string, g: { name: string; siteIds: string[]; shiftId: string | null; sites: boolean; shift: boolean }) {
+  const site = g.sites ? (await Site.find({ _id: { $in: g.siteIds } }, { name: 1 }).lean()).map((s) => s.name).join(', ') : null
+  const shift = g.shift ? (g.shiftId ? await Shift.findById(g.shiftId, { name: 1 }).lean() : await Shift.findOne({ isDefault: true }, { name: 1 }).lean())?.name ?? null : null
+  const hi = [site ? `नई साइट: ${site}` : null, shift ? `नई शिफ्ट: ${shift}` : null].filter(Boolean).join(' · ')
+  const en = [site ? `New site: ${site}` : null, shift ? `New shift: ${shift}` : null].filter(Boolean).join(' · ')
+  await sendPush(token, { title: 'आपकी ड्यूटी बदल गई है · Duty changed', body: `${hi}
+${en}
+ऐप खोलकर "ठीक है" दबाएँ / Open the app and tap OK`, data: { kind: 'posting' } })
+}
