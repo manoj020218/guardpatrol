@@ -14,6 +14,11 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_duty" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/push_accent" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="duty_changes" />
+        <!-- Push: our service handles site / shift change (sound on the alarm stream), then hands on to Capacitor's. -->
+        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+        <service android:name=".DutyPushService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
 
         <activity
             android:screenOrientation="portrait"

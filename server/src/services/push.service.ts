@@ -41,7 +41,7 @@ async function accessToken(a: Account): Promise<string> {
 export const DUTY_CHANNEL = 'duty_changes'
 
 /** Sends one notification. Returns false when the phone's token is gone (then it is removed from the user). */
-export async function sendPush(token: string, msg: { title: string; body: string; data?: Record<string, string> }): Promise<boolean> {
+export async function sendPush(token: string, msg: { title?: string; body?: string; data?: Record<string, string>; dataOnly?: boolean }): Promise<boolean> {
   const a = loadAccount()
   if (!a) return false
   try {
@@ -49,12 +49,15 @@ export async function sendPush(token: string, msg: { title: string; body: string
       method: 'POST',
       headers: { Authorization: `Bearer ${await accessToken(a)}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: {
-          token,
-          notification: { title: msg.title, body: msg.body },
-          data: msg.data ?? {},
-          android: { priority: 'HIGH', ttl: '86400s', notification: { channel_id: DUTY_CHANNEL, sound: 'default', default_vibrate_timings: true, notification_priority: 'PRIORITY_MAX', visibility: 'PUBLIC' } },
-        },
+        // dataOnly: the app's own service shows the notification and plays the sound (works with the app closed).
+        message: msg.dataOnly
+          ? { token, data: msg.data ?? {}, android: { priority: 'HIGH', ttl: '86400s' } }
+          : {
+              token,
+              notification: { title: msg.title, body: msg.body },
+              data: msg.data ?? {},
+              android: { priority: 'HIGH', ttl: '86400s', notification: { channel_id: DUTY_CHANNEL, sound: 'default', default_vibrate_timings: true, notification_priority: 'PRIORITY_MAX', visibility: 'PUBLIC' } },
+            },
       }),
       signal: AbortSignal.timeout(10_000),
     })

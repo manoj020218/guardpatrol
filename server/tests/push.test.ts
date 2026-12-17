@@ -40,8 +40,11 @@ describe('push to the guard phone on a site change', () => {
     expect(String(call[0])).toContain('/projects/demo-proj/messages:send')
     const body = JSON.parse(String((call[1] as RequestInit).body))
     expect(body.message.token).toBe(token)
-    expect(body.message.notification.body).toContain('Hospital Block B')
-    expect(body.message.android.notification.channel_id).toBe('duty_changes')
+    expect(body.message.notification).toBeUndefined() // data only: the app plays the sound itself
+    expect(body.message.data).toMatchObject({ kind: 'posting' })
+    expect(body.message.data.say_hi).toContain('Hospital Block B')
+    expect(body.message.data.body_en).toContain('New site: Hospital Block B')
+    expect(body.message.android.priority).toBe('HIGH')
     spy.mockRestore()
   })
 })

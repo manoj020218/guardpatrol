@@ -236,7 +236,18 @@ async function pushPostingChange(token: string, g: { name: string; siteIds: stri
   const shift = g.shift ? (g.shiftId ? await Shift.findById(g.shiftId, { name: 1 }).lean() : await Shift.findOne({ isDefault: true }, { name: 1 }).lean())?.name ?? null : null
   const hi = [site ? `नई साइट: ${site}` : null, shift ? `नई शिफ्ट: ${shift}` : null].filter(Boolean).join(' · ')
   const en = [site ? `New site: ${site}` : null, shift ? `New shift: ${shift}` : null].filter(Boolean).join(' · ')
-  await sendPush(token, { title: 'आपकी ड्यूटी बदल गई है · Duty changed', body: `${hi}
-${en}
-ऐप खोलकर "ठीक है" दबाएँ / Open the app and tap OK`, data: { kind: 'posting' } })
+  // Same words the app's alert card speaks (i18n noticeSaySite / noticeSayShift).
+  const sayHi = [site ? `ध्यान दें। आपकी ड्यूटी की साइट बदल गई है। नई साइट: ${site}।` : null, shift ? `आपकी शिफ्ट बदल गई है। नई शिफ्ट: ${shift}।` : null].filter(Boolean).join(' ')
+  const sayEn = [site ? `Attention. Your duty site has changed. New site: ${site}.` : null, shift ? `Your shift has changed. New shift: ${shift}.` : null].filter(Boolean).join(' ')
+  await sendPush(token, {
+    dataOnly: true,
+    data: {
+      kind: 'posting',
+      title_hi: 'आपकी ड्यूटी बदल गई है', title_en: 'Your duty has changed',
+      body_hi: `${hi}
+ऐप खोलकर "ठीक है" दबाएँ`, body_en: `${en}
+Open the app and tap OK`,
+      say_hi: sayHi, say_en: sayEn,
+    },
+  })
 }
