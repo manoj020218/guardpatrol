@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Ban, Download, MapPin, Pencil, Plus, Printer, QrCode, RefreshCw, Trash2 } from 'lucide-react'
+import { Ban, Download, MapPin, Pencil, Plus, Printer, QrCode, RefreshCw, Share2, Trash2, X } from 'lucide-react'
 import { Button, Card, DataTable, EmptyState, Field, MapView, PageHead, StatusBadge, type MapPin as Pin } from '@jgp/ui'
 import { api, patch, post } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { labelsPdf, saveBlob } from '../lib/labels'
+import { canShareFile, labelsPdf, saveBlob, shareFile } from '../lib/labels'
 import { useApi } from '../lib/useApi'
 import { FormError } from './FormError'
 import { NextStep } from './SetupGuide'
@@ -31,13 +31,21 @@ export function CheckpointsPage() {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  /** Phones: the PDF waits here so the Share tap is a fresh tap (share sheets need one). */
+  const [ready, setReady] = useState<{ blob: Blob; name: string; count: number } | null>(null)
   const cps = list.data?.checkpoints ?? []
   const pins = useMemo<Pin[]>(() => cps.map((c, i) => ({ lat: c.lat, lng: c.lng, label: `${c.code} · ${c.name}`, tone: c.revoked ? 'idle' : c.critical ? 'bad' : 'brand', radius: c.radiusM, number: i + 1 })), [cps])
   const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); await list.reload() } catch (e) { setError(e) } }
   const print = async (which: CheckpointRow[], name: string) => {
     if (!site) return
     setBusy(true); setError(null)
-    try { saveBlob(await labelsPdf(which.filter((c) => c.token && !c.revoked).map((c) => ({ code: c.code, name: c.name, token: c.token!, site: site.name, version: c.version })), agencyName || 'Security agency'), name) } catch (e) { setError(e) } finally { setBusy(false) }
+    setReady(null)
+    try {
+      const labels = which.filter((c) => c.token && !c.revoked).map((c) => ({ code: c.code, name: c.name, token: c.token!, site: site.name, version: c.version }))
+      const blob = await labelsPdf(labels, agencyName || 'Security agency')
+      if (canShareFile(blob, name)) setReady({ blob, name, count: labels.length })
+      else saveBlob(blob, name)
+    } catch (e) { setError(e) } finally { setBusy(false) }
   }
   const nextCode = () => {
     const prefix = (site?.name ?? 'CP').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'CP'
@@ -54,6 +62,14 @@ export function CheckpointsPage() {
       />
       {draft && site ? <CheckpointForm draft={draft} key={draft.id ?? 'new'} onClose={() => setDraft(null)} onSaved={async () => { setDraft(null); await list.reload() }} pins={pins} site={site} /> : null}
       <div className="mb-3"><FormError error={error ?? list.error} /></div>
+      {ready ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-3" role="status">
+          <div className="min-w-0 flex-1 text-sm"><b>Labels ready</b> · {ready.count} label{ready.count === 1 ? '' : 's'} · {ready.name}<div className="text-xs text-slate-500">Share to WhatsApp, email or a printer app, or save it on this phone.</div></div>
+          <Button icon={Share2} kind="accent" onClick={() => void shareFile(ready.blob, ready.name, `QR labels · ${site?.name ?? ''}`).catch((e) => setError(e))} size="sm">Share</Button>
+          <Button icon={Download} kind="ghost" onClick={() => saveBlob(ready.blob, ready.name)} size="sm">Download</Button>
+          <button aria-label="Close" className="p-1 text-slate-400" onClick={() => setReady(null)} type="button"><X size={16} /></button>
+        </div>
+      ) : null}
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <Card pad={false}>
           {cps.length === 0 ? <EmptyState icon={QrCode} text="Add a checkpoint for each place guards must visit, then print the labels." title="No checkpoints at this site" /> : (

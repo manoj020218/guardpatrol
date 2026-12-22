@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { isStaleBuildError, reloadForUpdate } from './staleBuild'
 
 export type LabelInput = { code: string; name: string; token: string; site: string; version: number }
 
@@ -8,7 +9,14 @@ export type LabelInput = { code: string; name: string; token: string; site: stri
  * Vector text + a 600 px QR (≈ 42 mm printed) scans from about 30–50 cm.
  */
 export async function labelsPdf(labels: LabelInput[], agency: string): Promise<Blob> {
-  const { jsPDF } = await import('jspdf')
+  let jsPDF: typeof import('jspdf').jsPDF
+  try {
+    ({ jsPDF } = await import('jspdf'))
+  } catch (e) {
+    // Page open since before an update: the old PDF file is gone. Reload to the new version.
+    if (isStaleBuildError(e) && reloadForUpdate()) throw new Error('The app was updated. Reloading — tap Print again.')
+    throw new Error('Could not load the PDF maker. Check the internet and try again.')
+  }
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
   const W = 210, H = 297, M = 8, COLS = 2, ROWS = 4
   const cw = (W - 2 * M) / COLS, ch = (H - 2 * M) / ROWS
@@ -41,6 +49,30 @@ export async function labelsPdf(labels: LabelInput[], agency: string): Promise<B
     pdf.text(`${agency} · Scan with the Guard Patrol app only${l.version > 1 ? ` · v${l.version}` : ''}`, x + w / 2, y + h - 4, { align: 'center', maxWidth: w - 8 })
   }
   return pdf.output('blob')
+}
+
+/** Phones (Android Chrome, iPhone Safari) can hand the PDF to WhatsApp, Gmail, printer apps… */
+export function canShareFile(blob: Blob, filename: string): boolean {
+  try {
+    const file = new File([blob], filename, { type: 'application/pdf' })
+    // Touch phones only: on a computer a direct download is simpler.
+    const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false
+    return phone && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+  } catch {
+    return false
+  }
+}
+
+/** Opens the phone's share sheet. Must be called from a tap. Returns false if the user closed it. */
+export async function shareFile(blob: Blob, filename: string, title: string): Promise<boolean> {
+  const file = new File([blob], filename, { type: 'application/pdf' })
+  try {
+    await navigator.share({ files: [file], title, text: title })
+    return true
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return false
+    throw e
+  }
 }
 
 export function saveBlob(blob: Blob, filename: string): void {

@@ -5,8 +5,10 @@ import '@jgp/ui/styles.css'
 import { App } from './App'
 import { AuthProvider } from './lib/auth'
 import { setupInstall } from './lib/install'
+import { setupStaleBuildReload } from './lib/staleBuild'
 
 setupInstall()
+setupStaleBuildReload()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
