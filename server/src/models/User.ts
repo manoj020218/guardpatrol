@@ -21,6 +21,9 @@ const userSchema = new Schema(
     shiftId: { type: Schema.Types.ObjectId, ref: 'Shift' }, // guards; none = the agency's default shift
     status: { type: String, enum: ['active', 'disabled'], default: 'active' },
     mustChangePassword: { type: Boolean, default: false },
+    /** "Forgot password": SHA-256 of the one-time link token and when it stops working. */
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
     lastLoginAt: Date,
     /** Firebase push token of the guard's phone (one bound phone per guard). */
     push: { type: new Schema({ token: String, at: Date }, { _id: false }), default: undefined },
@@ -39,6 +42,7 @@ userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email:
 userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: 'string' } } })
 userSchema.index({ tenantId: 1, role: 1, status: 1 })
 userSchema.index({ 'push.token': 1 }, { sparse: true })
+userSchema.index({ resetTokenHash: 1 }, { sparse: true })
 
 export type UserShape = InferSchemaType<typeof userSchema>
 export type UserDoc = HydratedDocument<UserShape>

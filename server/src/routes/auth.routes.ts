@@ -9,6 +9,11 @@ import { runUnscoped, runWithTenant } from '../db/tenantContext'
 import { authenticate } from '../middleware/auth'
 import { validateBody } from '../middleware/validate'
 import { closeSession, hashSecret, openSession, rotateSession, signAccess, verifySecret } from '../services/auth.service'
+import { createHash, randomBytes } from 'node:crypto'
+import { Session } from '../models/Session'
+import { mailReady, sendMail } from '../services/mail.service'
+import { sendWhatsApp } from '../services/sos.service'
+import { logger } from '../config/logger'
 import { audit } from '../services/audit.service'
 import { asyncHandler } from '../utils/asyncHandler'
 import { AppError } from '../utils/AppError'
@@ -115,4 +120,60 @@ authRouter.post('/password', authenticate, validateBody(pwBody), asyncHandler(as
   await u.save()
   await audit(req, { tenantId: req.user!.tenantId, action: 'auth.password_changed', targetType: 'user', targetId: String(u._id) })
   res.json({ ok: true })
+}))
+
+// ---- Forgot password: one-time link by email (and WhatsApp), valid 30 minutes. ----
+
+const RESET_TTL_MS = 30 * 60_000
+const sha256hex = (v: string) => createHash('sha256').update(v).digest('hex')
+const forgotLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 5, standardHeaders: true, legacyHeaders: false, skip: () => env.NODE_ENV === 'test' })
+const forgotBody = z.object({ login: z.string().trim().min(3).max(120) })
+
+/**
+ * Always answers the same, so nobody can find out which emails / numbers have an account.
+ * Guards use a PIN: their agency resets it (People › Reset password).
+ */
+authRouter.post('/forgot', forgotLimiter, validateBody(forgotBody), asyncHandler(async (req, res) => {
+  const { login } = req.body as z.infer<typeof forgotBody>
+  const filter = login.includes('@') ? { email: login.toLowerCase() } : isPhone(login) ? { phone: normalizePhone(login) } : null
+  const user = filter ? await runUnscoped(() => User.findOne(filter)) : null
+  if (user && user.status === 'active' && user.role !== 'guard' && (user.email || user.phone)) {
+    const token = randomBytes(32).toString('base64url')
+    const tenantId = String(user.tenantId)
+    await runWithTenant(tenantId, () => User.updateOne({ _id: user._id }, { $set: { resetTokenHash: sha256hex(token), resetTokenExpires: new Date(Date.now() + RESET_TTL_MS) } }))
+    const link = `${env.APP_LOGIN_URL.replace(/\/$/, '')}/reset?t=${token}`
+    const text = [
+      `Hello ${user.name},`,
+      '',
+      'Someone (hopefully you) asked to reset your Guard Patrol password.',
+      `Open this link within 30 minutes to choose a new password:`,
+      link,
+      '',
+      'Did not ask for it? Ignore this message: your password stays the same.',
+      '',
+      'Guard Patrol by Jenix · Help: WhatsApp +91 72402 26566',
+    ].join('\n')
+    if (user.email && mailReady()) void sendMail({ to: [user.email], subject: 'Reset your Guard Patrol password', text }).catch((e) => logger.warn({ e: String(e) }, 'reset mail failed'))
+    if (user.phone) void sendWhatsApp([user.phone], text).catch(() => undefined)
+    await runWithTenant(tenantId, () => audit(req, { tenantId, action: 'auth.reset_requested', targetType: 'user', targetId: String(user._id), actorLabel: login }))
+  }
+  res.json({ ok: true })
+}))
+
+const resetBody = z.object({ token: z.string().min(20).max(200), next: z.string().min(8).max(200) })
+
+/** Sets the new password from the link; the link then stops working and every logged-in session is logged out. */
+authRouter.post('/reset', forgotLimiter, validateBody(resetBody), asyncHandler(async (req, res) => {
+  const { token, next } = req.body as z.infer<typeof resetBody>
+  const user = await runUnscoped(() => User.findOne({ resetTokenHash: sha256hex(token) }).select('+resetTokenExpires'))
+  if (!user || !user.resetTokenExpires || user.resetTokenExpires.getTime() < Date.now() || user.status !== 'active') {
+    throw AppError.badRequest('This reset link is old or already used. Ask for a new one.', 'RESET_INVALID')
+  }
+  const tenantId = String(user.tenantId)
+  await runWithTenant(tenantId, async () => {
+    await User.updateOne({ _id: user._id }, { $set: { passwordHash: await hashSecret(next), mustChangePassword: false }, $unset: { resetTokenHash: 1, resetTokenExpires: 1 } })
+    await Session.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() })
+    await audit(req, { tenantId, action: 'auth.password_reset', targetType: 'user', targetId: String(user._id), actorLabel: user.name })
+  })
+  res.json({ ok: true, login: user.email ?? user.phone ?? '' })
 }))

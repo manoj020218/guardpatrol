@@ -51,6 +51,7 @@ export function LoginPage() {
           </div>
           <Field label="Email or mobile number"><input autoComplete="username" autoFocus={!params.get('u')} className="input" onChange={(e) => setId(e.target.value)} required value={id} /></Field>
           <Field label="Password"><PasswordInput autoComplete="current-password" autoFocus={Boolean(params.get('u'))} className="input" onChange={(e) => setPw(e.target.value)} required value={pw} /></Field>
+          <div className="-mt-2 text-right"><Link className="text-sm font-semibold text-navy underline" to={`/forgot${id.includes('@') || /\d{10}/.test(id) ? `?u=${encodeURIComponent(id.trim())}` : ''}`}>Forgot password?</Link></div>
           <FormError error={error} />
           <Button disabled={busy} full size="lg" type="submit">{busy ? 'Logging in…' : 'Log in'}</Button>
           <p className="text-center text-sm text-slate-500">New security agency? <Link className="font-bold text-navy underline" to="/signup">Start a 3-month free trial</Link></p>
