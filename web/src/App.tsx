@@ -9,15 +9,15 @@ import { ForgotPasswordPage, ResetPasswordPage } from './pages/ForgotPasswordPag
 export function App() {
   const { me, ready } = useAuth()
   const { pathname } = useLocation()
-  // The reset link works even when someone is logged in on this browser.
+  // Reset link and "send a new link" work even when someone is logged in on this browser.
   if (pathname === '/reset') return <ResetPasswordPage />
+  if (pathname === '/forgot') return <ForgotPasswordPage />
   if (!ready) return <div className="grid h-screen place-items-center text-sm text-slate-500">Loading…</div>
   if (!me) {
     return (
       <Routes>
         <Route element={<LoginPage />} path="/login" />
         <Route element={<SignupPage />} path="/signup" />
-        <Route element={<ForgotPasswordPage />} path="/forgot" />
         <Route element={<Navigate replace to="/login" />} path="*" />
       </Routes>
     )
